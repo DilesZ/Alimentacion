@@ -3,7 +3,7 @@ import { generateMonthlyPlan } from "../lib/generator";
 import { GeneratorInput, MonthlyPlan } from "../types";
 
 export const initialInput: GeneratorInput = {
-  people: 2,
+  people: 1,
   days: 30,
   monthlyBudget: 250,
   restrictions: {

@@ -26,6 +26,7 @@ Regla de continuidad para futuros cambios:
 - Arquitectura actual: aplicacion dividida en paginas independientes con routing cliente.
 - Rutas principales: `/`, `/recetas`, `/calendario` y `/compras`.
 - Estado funcional: genera planes de 30 o 31 dias con 5 comidas por dia y los distribuye en vistas especializadas.
+- Valor por defecto al cargar: 1 persona, 30 días, 250€ por persona y mes (se puede cambiar entre 1 y 8 personas en el formulario).
 - Cobertura actual: calorias, macronutrientes y micronutrientes principales.
 - Fuente de datos: catalogo local en `src/data/catalog.ts`.
 - Integraciones externas: validacion cliente de disponibilidad de video YouTube cuando existe ID configurado.
@@ -57,6 +58,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 - Se activa soporte offline basico con `service worker` y manifiesto web.
 - Se mantiene la capa documental de continuidad con enlaces cruzados entre `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`.
 - Se añade licencia MIT, `vercel.json` para SPA, metadatos SEO (Open Graph y Twitter Card), `robots.txt` y `sitemap.xml`, exportación a PDF del plan mensual y de la lista de la compra (imprimir desde el navegador) y persistencia en `localStorage` del carrito y de los cambios manuales de recetas del calendario.
+- Se cambia el valor por defecto del plan a 1 persona (antes 2); el presupuesto sigue siendo 250€ por persona y mes.
 
 ## Arranque local
 
