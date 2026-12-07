@@ -14,6 +14,58 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0007] 2026-12-08 00:40:00 +01:00 - feat: mejora profunda, coherencia calendario-compras, SEO real, accesibilidad y PWA
+
+### Contexto previo
+
+Una auditoría profunda encontró incoherencias entre lo que se planifica, lo que se compra y lo que se muestra: la compra se calculaba sobre días sin boosters (los boosters no se compraban ni se pagaban); `applyBoosters` no actualizaba totales, duplicaba alimentos y violaba dietas (huevo, leche o pollo en modo vegano); las kcal/día por persona no se dividían por personas; el presupuesto de Compras estaba hardcodeado a 250; los cambios manuales del calendario no llegaban a la compra; `robots.txt` y `sitemap.xml` usaban el marcador `TU-DOMINIO`; el README y la documentación describían funciones que no existen (DashboardPage, UserPreferencesProvider, favoritos, ratings, timers, drag-and-drop); el catálogo tenía `gluten_free_bread` duplicado, etiquetas que contradecían los ingredientes y 18 `youtubeVideoId` huérfanos; había 0 `htmlFor`; el service worker cacheaba todas las navegaciones bajo `/`; y había 25 clases CSS muertas.
+
+### Cambios realizados
+
+- `src/lib/generator.ts`: `toShoppingList` y `buildWeeklyShopping` trabajan sobre días con boosters; `applyBoosters` actualiza `currentTotals`, no duplica `foodId` (Set `boostedFoodIds`, fusiona gramos) y filtra por dieta y alergias (`isBoosterFoodAllowed`); nuevos exports `toShoppingList`, `buildWeeklyShopping`, `buildShoppingFromDays` y `applyOverridesToDays`.
+- `src/app/PlannerProvider.tsx`: la generación inicial va en `try/catch` con un plan vacío seguro (`emptyPlan`) y el error visible, en vez de una caída en blanco.
+- `src/pages/HomePage.tsx`: kcal/día por persona dividiendo por personas; indicador «Cambios sin aplicar, pulsa Generar nuevo plan»; clamp de personas a 1-8 y presupuesto mínimo de 80.
+- `src/pages/CalendarPage.tsx`: resumen semanal por días visibles y por persona; aviso actualizado (los cambios manuales ya están incluidos en la compra).
+- `src/pages/ShoppingPage.tsx`: compra derivada de los días efectivos con overrides (clave `alimentacion:calendar-overrides-v1`), aviso de cambios manuales, disponibilidad y alternativas visibles, nota semanal vs. mensual, presupuesto desde `plan.input.monthlyBudget`, y carrito filtrado a productos vigentes.
+- `src/data/catalog.ts`: eliminado el duplicado de `gluten_free_bread`, quedándose con la PRIMERA entrada (proteína 5 g, fibra 6 g, con hierro y magnesio; la segunda, que ganaba en `foodMap`, tenía proteína 8 g, fibra 3 g y categoría incoherente), lo que cambia ligeramente nutrientes y coste frente al comportamiento anterior; `whole_pasta` con `alternativeIds` vaciado (`gluten_free_pasta` no existe); etiquetas corregidas (breakfast-avena y breakfast-fruta sin vegano, lunch-lentejas sin vegano, breakfast-tostada-huevo, lunch-pizza y dinner-pasta-carbonara sin vegetariano, breakfast-yogurt, snack-yogurt, snack-merienda-yogurt y dinner-sardinas sin sin_gluten, miel sin vegano); `youtubeVideoId` reducido a solo snack-yogurt.
+- `src/pages/RecipesPage.tsx`: filtro con media_manana y merienda; nutrición escalada por porciones; estado vacío real «Sin resultados».
+- `public/robots.txt` y `public/sitemap.xml`: dominio real `alimentacion-saludable-paiporta.vercel.app` en las 4 rutas, `lastmod` 2026-12-08, sin comentarios-guía.
+- `README.md`, `docs/tecnica.md`, `docs/manual-usuario.md` y `docs/mantenimiento.md`: borrados DashboardPage, UserPreferencesProvider, favoritos, ratings, comentarios, timers, drag-and-drop, checkout, lista inteligente, dashboard y «5 comidas» (son 4); demo en vivo con URL real; boosters reales documentados; `App.tsx` descrito como solo enrutado; paso 6 de preferencias eliminado; advertencia de que los precios no llevan fecha ni fuente.
+- `public/favicon.svg` y `public/og.svg` (nuevos); `index.html` con `og:url`, `og:image`, `twitter:image` (`summary_large_image`), favicon y apple-touch-icon; `public/manifest.webmanifest` con `id` e iconos SVG; `public/sw.js` v2 (navegaciones bajo su propia URL, network-first para navegaciones, límite ~50 entradas, APP_SHELL con favicon); `src/main.tsx` con `console.warn` si falla el registro del SW; `src/app/usePageMeta.ts` gestiona `og:url`/`og:image`/`twitter:image` y elimina el preload de data-URI.
+- `src/components/MainLayout.tsx`: skip link a `main#main-content`, `aria-label` dinámico y `aria-controls` en la hamburguesa.
+- `src/styles.css`: `:focus-visible` con outline visible, sin `outline:none`; skip-link; `prefers-reduced-motion`; contraste de secundarios a `#475569`; `.meal-name` a 2 líneas; móvil ≤640px con más aire; `:disabled` visible; 25 clases muertas eliminadas (checkout, video, timer, dashboard, draggable, unit-toggle, step-gallery, preference-list, availability-grid, chart-grid).
+- `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0007] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- Coherencia entre lo que se planifica, lo que se compra y lo que se muestra.
+- No cobrar ni comprar lo que no se compra (boosters y cambios manuales).
+- No prometer funciones que no existen en la documentación.
+- Accesibilidad y PWA reales sin coste.
+
+### Problemas resueltos
+
+- La compra ignoraba los boosters y los cambios manuales del calendario; la incoherencia central calendario-compras queda resuelta.
+- `applyBoosters` duplicaba alimentos, no actualizaba totales y violaba dietas y alergias.
+- Las kcal/día por persona no se dividían por personas y el presupuesto de Compras estaba hardcodeado a 250.
+- SEO con dominio ficticio (`TU-DOMINIO`) y documentación con funciones inexistentes.
+- Catálogo con duplicados, etiquetas contradictorias y vídeos huérfanos.
+- Accesibilidad ausente (0 `htmlFor`, sin skip link ni foco visible) y service worker que cacheaba todas las navegaciones bajo `/`.
+
+### Dependencias y configuracion
+
+- Dependencias anadidas: ninguna.
+- Dependencias eliminadas: ninguna (`recharts` NO se eliminó: quitarlo exigiría actualizar `package-lock.json` y no se hizo en este lote).
+- Configuraciones alteradas: ninguna (`vercel.json` intacto, rewrite SPA intacto).
+
+### Estado del proyecto
+
+- La aplicacion sigue siendo una SPA estatica sin backend ni variables de entorno.
+- El valor por defecto sigue siendo 1 persona, 30 días, 250€ por persona y mes.
+- Despliegue de producción en Vercel READY en el commit `a753c843` (último de código).
+- Verificación, con honestidad: el lote de contenido verificó `npm run build` en local (44 módulos, sin errores); el lote de diseño no pudo ejecutar el build local por un control de seguridad del runtime y verificó por otros medios (llaves CSS balanceadas, cambios revisados); el lote CORE verificó vía Vercel (despliegue READY).
+- Pendientes: PNG 192/512 y `favicon.ico` para instalabilidad PWA completa; `htmlFor` en Home/Recipes y `aria-live`; corregir el truncado del título en `CalendarPage.tsx` y hacer «Cambiar receta» con lista elegible; rehacer boosters con dosis calculadas; ampliar la piscina de recetas; tests del generador y CI; verificar precios con fecha y fuente.
+
 ## [0006] 2026-12-08 00:10:14 +01:00 - feat: valor por defecto del plan para 1 persona
 
 ### Contexto previo
