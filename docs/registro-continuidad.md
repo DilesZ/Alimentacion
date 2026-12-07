@@ -54,6 +54,123 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0005] 2026-12-07 23:46:00 +01:00 - feat: licencia MIT, despliegue en Vercel, exportacion a PDF y persistencia local
+
+### Contexto previo
+
+La aplicacion no tenia archivo `LICENSE` ni configuracion de despliegue (`vercel.json`). El README listaba una ruta `/dashboard` que no existe en `src/App.tsx` (las rutas reales son `/`, `/recetas`, `/calendario` y `/compras`) y mencionaba un `UserPreferencesProvider` que tampoco existe en `src/app` (solo existen `PlannerProvider.tsx` y `usePageMeta.ts`). No habia forma de exportar el plan mensual ni la lista de la compra a PDF, y el estado manual del carrito (`ShoppingPage`) y del calendario (`CalendarPage`) se perdia al recargar la pagina porque solo vivia en `useState`.
+
+### Cambios realizados
+
+- Archivo: `LICENSE`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: se crea la licencia MIT (2026, titular DilesZ) con el texto estandar.
+
+- Archivo: `vercel.json`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: se configura framework Vite, build `npm run build`, salida `dist` y rewrite de todas las rutas a `/index.html` para SPA.
+
+- Archivo: `public/robots.txt`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: se permite todo el rastreo y se declara el sitemap con el marcador `TU-DOMINIO`, a sustituir tras el primer despliegue.
+
+- Archivo: `public/sitemap.xml`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: se listan las 4 rutas reales (`/`, `/recetas`, `/calendario`, `/compras`) con el marcador de dominio `TU-DOMINIO`. No se incluye `/dashboard` porque no existe como ruta.
+
+- Archivo: `index.html`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: se anaden `og:type` (website) y Twitter Card (`summary`, titulo y descripcion). No se anade `og:image` porque no existe ninguna imagen para compartir.
+
+- Archivo: `src/lib/usePersistentState.ts`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: hook generico que envuelve `useState` con lectura y escritura en `localStorage` (JSON, con `try/catch`: si el valor guardado no es valido o el almacenamiento no esta disponible, usa el valor inicial y la app sigue funcionando).
+
+- Archivo: `src/lib/generator.ts`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: se exporta `getAllowedRecipesByMeal` (antes privada) para reutilizar en el calendario exactamente el mismo filtro de recetas permitidas del generador. No cambia la logica de generacion.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: los cambios manuales se guardan como `{"dia:tipoComida": idReceta}` en `localStorage` (clave `alimentacion:calendar-overrides-v1`) y la semana visible en `alimentacion:calendar-week-v1`. El boton «Cambiar receta» cicla solo entre recetas permitidas por las restricciones del plan y recalcula ingredientes (mismo escalado por personas y sustitucion sin gluten del generador) y nutrientes. Al regenerar el plan se limpian los cambios; en el primer montaje no se limpia nada para no borrar lo guardado. Se anaden los botones «Imprimir plan mensual» y «Restablecer cambios manuales», una nota que aclara que los cambios afectan solo al calendario y una seccion `print-only` con el plan mensual completo para imprimir.
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: el carrito pasa de `useState` a `usePersistentState` (clave `alimentacion:cart-v1`) y la semana elegida a `alimentacion:shopping-week-v1`. Se anaden los botones «Imprimir lista de la compra» y «Vaciar carrito» y una seccion `print-only` con la lista mensual completa y el carrito seleccionado.
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: se anaden estilos para `.hero-actions`, `.action-btn`, `.swap-btn`, `.changed-badge` y `.calendar-note`, y un bloque `@media print` que oculta cabecera, navegacion, botones y vistas interactivas y muestra solo `.print-only`.
+
+- Archivo: `README.md`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: badge de licencia MIT, correccion de la lista de rutas (se quita `/dashboard`), nueva seccion «Despliegue en Vercel (gratuito)» y actualizacion de los proximos pasos pendientes.
+
+- Archivo: `CHANGELOG.md`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: se anade la entrada [0005] con el resumen del cambio.
+
+### Razones del cambio
+
+- Dejar la app lista para desplegar gratis en Vercel sin 404 en rutas SPA.
+- Dar licencia clara al proyecto (MIT) para poder compartirlo y reutilizarlo.
+- Permitir exportar el plan y la compra a PDF sin anadir dependencias ni servicios de pago (imprimir desde el navegador).
+- Que el trabajo manual del usuario (carrito y cambios de recetas) no se pierda al recargar o cerrar la pagina.
+
+### Problemas resueltos
+
+- 404 al recargar rutas profundas en un hosting estatico.
+- Ausencia de licencia en el repositorio.
+- Imposibilidad de llevarse el plan mensual o la lista de la compra en papel o PDF.
+- Perdida del carrito y de los cambios del calendario entre sesiones.
+
+### Decisiones tecnicas tomadas
+
+- Exportar a PDF con `window.print()` y CSS de impresion, sin librerias nuevas: cero dependencias y cero coste.
+- Persistir en `localStorage` (mismo navegador) en vez de cuentas de usuario o backend: no requiere servidor ni datos personales.
+- Los cambios manuales del calendario afectan solo al calendario: la lista de la compra sigue generandose con el plan original. Recalcular tambien la compra queda como trabajo futuro porque exige mover la logica de `toShoppingList` fuera del generador.
+- El sitemap y `robots.txt` usan el marcador `TU-DOMINIO` hasta que exista la primera demo publicada; no se inventa ninguna URL de demo.
+- No se toca `package.json` ni `package-lock.json`: no hay dependencias nuevas ni cambio de version en esta mejora.
+
+### Dependencias anadidas o eliminadas
+
+- Anadidas: ninguna.
+- Eliminadas: ninguna.
+
+### Configuraciones alteradas
+
+- `vercel.json` (nuevo).
+- `index.html`.
+- `README.md`.
+
+### Proximos pasos pendientes
+
+- Publicar el primer despliegue en Vercel y anotar su URL real en el README, `public/robots.txt` y `public/sitemap.xml` (sustituir `TU-DOMINIO`).
+- Valorar que los cambios manuales del calendario recalculen tambien la lista de la compra.
+- Definir una estrategia de actualizacion semiautomatica del catalogo de supermercados.
+- Revisar si conviene separar el catalogo nutricional y el de precios en archivos independientes.
+- Evaluar persistencia de datos y cuentas de usuario.
+
+### Estado del proyecto
+
+- La aplicacion sigue siendo una SPA estatica sin backend ni variables de entorno.
+- Queda lista para el primer despliegue en Vercel; la demo publica sigue pendiente.
+- El build y el tipado se verifican en local antes de subir los cambios (ver entrada [0005] de `CHANGELOG.md`).
+
+---
+
 ## [0004] 2026-04-07 21:39:35 +02:00 - feat: reestructurar la SPA en paginas especializadas
 
 ### Contexto previo
