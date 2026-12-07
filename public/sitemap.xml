@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Sustituye TU-DOMINIO por el dominio definitivo de Vercel tras el primer despliegue. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://TU-DOMINIO.vercel.app/</loc></url>
-  <url><loc>https://TU-DOMINIO.vercel.app/recetas</loc></url>
-  <url><loc>https://TU-DOMINIO.vercel.app/calendario</loc></url>
-  <url><loc>https://TU-DOMINIO.vercel.app/compras</loc></url>
+  <url><loc>https://alimentacion-saludable-paiporta.vercel.app/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://alimentacion-saludable-paiporta.vercel.app/recetas</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://alimentacion-saludable-paiporta.vercel.app/calendario</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://alimentacion-saludable-paiporta.vercel.app/compras</loc><lastmod>2026-12-08</lastmod></url>
 </urlset>
