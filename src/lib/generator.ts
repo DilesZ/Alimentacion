@@ -78,6 +78,37 @@ const isRecipeAllowed = (recipe: Recipe, input: GeneratorInput) => {
   return true;
 };
 
+// Misma lógica que isRecipeAllowed pero para un único alimento (un booster):
+// si el alimento viola la dieta vegana/vegetariana, el modo sin gluten o
+// alguna alergia, no se puede añadir como refuerzo nutricional.
+const isBoosterFoodAllowed = (foodId: string, input: GeneratorInput): boolean => {
+  const food = foodMap[foodId];
+  if (!food) {
+    return false;
+  }
+
+  if (input.restrictions.vegan && !food.tags.includes("vegano")) {
+    return false;
+  }
+
+  if (!input.restrictions.vegan && input.restrictions.vegetarian && !food.tags.includes("vegetariano") && !food.tags.includes("vegano")) {
+    return false;
+  }
+
+  if (input.restrictions.glutenFree && food.allergens.includes("gluten")) {
+    return false;
+  }
+
+  if (input.restrictions.allergies.length > 0) {
+    const blocked = new Set(input.restrictions.allergies.map((allergy) => allergy.toLowerCase()));
+    if (food.allergens.some((allergen) => blocked.has(allergen.toLowerCase()))) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
 export const getAllowedRecipesByMeal = (input: GeneratorInput): Record<MealType, Recipe[]> => {
   const filtered = recipes.filter((recipe) => isRecipeAllowed(recipe, input) && isRecipePlanCompliant(recipe));
   const groups = mealOrder.reduce(
@@ -141,7 +172,7 @@ const buildDayPlan = (
   return { day: dayNumber, meals, totals };
 };
 
-const toShoppingList = (days: DayPlan[]): { shoppingList: ShoppingSectionGroup[]; totalEstimatedCost: number } => {
+export const toShoppingList = (days: DayPlan[]): { shoppingList: ShoppingSectionGroup[]; totalEstimatedCost: number } => {
   const gramsByFood = new Map<string, number>();
 
   for (const day of days) {
@@ -191,7 +222,7 @@ const toShoppingList = (days: DayPlan[]): { shoppingList: ShoppingSectionGroup[]
   return { shoppingList, totalEstimatedCost };
 };
 
-const buildWeeklyShopping = (days: DayPlan[]): WeeklyShoppingPlan[] => {
+export const buildWeeklyShopping = (days: DayPlan[]): WeeklyShoppingPlan[] => {
   const weeklyPlans: WeeklyShoppingPlan[] = [];
 
   for (let index = 0; index < days.length; index += 7) {
@@ -231,6 +262,66 @@ const buildWeeklyShopping = (days: DayPlan[]): WeeklyShoppingPlan[] => {
   return weeklyPlans;
 };
 
+// Lista de la compra completa (mensual + semanal) a partir de unos días
+// efectivos: sirve tanto para el plan generado como para el plan con los
+// cambios manuales del calendario ya aplicados.
+export const buildShoppingFromDays = (days: DayPlan[]): { shoppingList: ShoppingSectionGroup[]; totalEstimatedCost: number; weeklyShopping: WeeklyShoppingPlan[] } => {
+  const { shoppingList, totalEstimatedCost } = toShoppingList(days);
+  const weeklyShopping = buildWeeklyShopping(days);
+  return { shoppingList, totalEstimatedCost, weeklyShopping };
+};
+
+// Reconstruye los días efectivos aplicando los cambios manuales del
+// calendario (overrides "dia:tipoComida" -> id de receta). Misma lógica que
+// CalendarPage: solo recetas permitidas por las restricciones del plan,
+// ingredientes escalados por personas (con sustitución sin gluten) y
+// nutrientes recalculados. Los overrides que ya no existen o que apuntan
+// a la receta original se ignoran.
+export const applyOverridesToDays = (
+  days: DayPlan[],
+  overrides: Record<string, string>,
+  input: GeneratorInput
+): DayPlan[] => {
+  if (Object.keys(overrides).length === 0) {
+    return days;
+  }
+
+  const allowedByMeal = getAllowedRecipesByMeal(input);
+
+  return days.map((day) => {
+    let changed = false;
+    const meals = day.meals.map((meal) => {
+      const overrideId = overrides[`${day.day}:${meal.mealType}`];
+      if (!overrideId || overrideId === meal.recipe.id) {
+        return meal;
+      }
+      const replacement = allowedByMeal[meal.mealType]?.find((recipe) => recipe.id === overrideId);
+      if (!replacement) {
+        return meal;
+      }
+      changed = true;
+      const scaledIngredients = scaleRecipeIngredients(replacement, input.people, input.restrictions.glutenFree);
+      return {
+        ...meal,
+        recipe: replacement,
+        scaledIngredients,
+        nutrients: ingredientsToNutrients(scaledIngredients),
+        notes: [`Receta cambiada manualmente. Receta original: ${meal.recipe.title}.`]
+      };
+    });
+
+    if (!changed) {
+      return day;
+    }
+
+    return {
+      ...day,
+      meals,
+      totals: meals.reduce((total, meal) => addNutrients(total, meal.nutrients), emptyNutrients())
+    };
+  });
+};
+
 const calculateBudgetStatus = (totalCost: number, budget: number): MonthlyPlan["budgetStatus"] => {
   if (totalCost <= budget * 0.9) {
     return "dentro";
@@ -260,39 +351,74 @@ const nutrientBoosters: Record<string, { foodId: string; grams: number; nutrient
 const applyBoosters = (
   days: DayPlan[],
   monthlyTotals: ReturnType<typeof emptyNutrients>,
-  monthlyTarget: ReturnType<typeof defaultDailyTarget>
+  monthlyTarget: ReturnType<typeof defaultDailyTarget>,
+  input: GeneratorInput
 ): { boostedDays: DayPlan[]; boostedTotals: ReturnType<typeof emptyNutrients> } => {
   let currentTotals = { ...monthlyTotals };
-  let currentDays = days.map(day => ({ ...day, meals: day.meals.map(meal => ({ ...meal, scaledIngredients: [...meal.scaledIngredients] })) }));
-  
+  // Copia profunda de los ingredientes: al fusionar un booster con un
+  // ingrediente que ya existe en el desayuno no se debe mutar el día original.
+  const currentDays = days.map((day) => ({
+    ...day,
+    meals: day.meals.map((meal) => ({
+      ...meal,
+      scaledIngredients: meal.scaledIngredients.map((ingredient) => ({ ...ingredient }))
+    }))
+  }));
+  // Un mismo alimento solo se añade una vez como booster en todo el mes
+  // (por ejemplo el huevo cubre vitamina D y B12, las almendras vitamina E
+  // y magnesio): así no aparece duplicado en el mismo día.
+  const boostedFoodIds = new Set<string>();
+
   const nutrientKeys = Object.keys(monthlyTarget) as (keyof typeof monthlyTarget)[];
-  
+
   for (const nutrientKey of nutrientKeys) {
     const target = monthlyTarget[nutrientKey];
     const current = currentTotals[nutrientKey] ?? 0;
-    const coverage = (current / target) * 100;
-    
+    const coverage = target > 0 ? (current / target) * 100 : 100;
+
     if (coverage < 90 && nutrientBoosters[nutrientKey]) {
       const booster = nutrientBoosters[nutrientKey];
+      // No repetir el mismo alimento y no añadir boosters que violen
+      // la dieta o las alergias (en modo vegano nunca se añade huevo,
+      // leche ni pollo).
+      if (boostedFoodIds.has(booster.foodId) || !isBoosterFoodAllowed(booster.foodId, input)) {
+        continue;
+      }
+      boostedFoodIds.add(booster.foodId);
       const nutrients = ingredientsToNutrients([{ foodId: booster.foodId, grams: booster.grams }]);
-      
+
+      let boostedDayCount = 0;
       for (let dayIndex = 0; dayIndex < currentDays.length; dayIndex++) {
         const breakfast = currentDays[dayIndex].meals.find(m => m.mealType === "desayuno");
         if (breakfast) {
-          breakfast.scaledIngredients.push({ foodId: booster.foodId, grams: booster.grams });
+          // Si el desayuno ya lleva ese alimento, se fusionan los gramos
+          // en la misma línea en vez de añadir el alimento dos veces.
+          const existing = breakfast.scaledIngredients.find((ingredient) => ingredient.foodId === booster.foodId);
+          if (existing) {
+            existing.grams = round(existing.grams + booster.grams);
+          } else {
+            breakfast.scaledIngredients.push({ foodId: booster.foodId, grams: booster.grams });
+          }
           breakfast.nutrients = addNutrients(breakfast.nutrients, nutrients);
+          boostedDayCount++;
         }
+      }
+
+      // Actualizar los totales acumulados tras cada booster, para que el
+      // siguiente nutriente se evalúe con la cobertura real ya reforzada.
+      if (boostedDayCount > 0) {
+        currentTotals = addNutrients(currentTotals, multiplyNutrients(nutrients, boostedDayCount));
       }
     }
   }
-  
+
   const boostedDaysWithTotals = currentDays.map(day => {
     const totals = day.meals.reduce((acc, meal) => addNutrients(acc, meal.nutrients), emptyNutrients());
     return { ...day, totals };
   });
-  
+
   const finalTotals = boostedDaysWithTotals.reduce((acc, day) => addNutrients(acc, day.totals), emptyNutrients());
-  
+
   return { boostedDays: boostedDaysWithTotals, boostedTotals: finalTotals };
 };
 
@@ -312,12 +438,13 @@ export const generateMonthlyPlan = (input: GeneratorInput): MonthlyPlan => {
   const days = Array.from({ length: input.days }, (_, index) => buildDayPlan(index + 1, availableRecipes, input, perPersonTarget));
 
   const monthlyTotals = days.reduce((totals, day) => addNutrients(totals, day.totals), emptyNutrients());
-  
-  const { boostedDays, boostedTotals } = applyBoosters(days, monthlyTotals, monthlyTarget);
-  
+
+  const { boostedDays, boostedTotals } = applyBoosters(days, monthlyTotals, monthlyTarget, input);
+
   const nutrientProgress = buildProgress(boostedTotals, monthlyTarget);
-  const { shoppingList, totalEstimatedCost } = toShoppingList(days);
-  const weeklyShopping = buildWeeklyShopping(days);
+  // La compra se calcula sobre los días CON boosters, para que los
+  // alimentos añadidos como refuerzo (y su coste) aparezcan en la lista.
+  const { shoppingList, totalEstimatedCost, weeklyShopping } = buildShoppingFromDays(boostedDays);
 
   return {
     input,
