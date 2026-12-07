@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { usePageMeta } from "../app/usePageMeta";
 import { usePlanner } from "../app/PlannerProvider";
 import { usePersistentState } from "../lib/usePersistentState";
+import { applyOverridesToDays, buildShoppingFromDays } from "../lib/generator";
 import { getPageIllustration } from "../lib/media";
 import { formatNumber } from "../lib/nutrition";
 
@@ -12,6 +13,10 @@ export default function ShoppingPage() {
   // El carrito y la semana elegida se guardan en localStorage y sobreviven entre sesiones.
   const [cart, setCart] = usePersistentState<CartState>("alimentacion:cart-v1", {});
   const [selectedWeek, setSelectedWeek] = usePersistentState<number>("alimentacion:shopping-week-v1", 1);
+  // Cambios manuales del calendario (misma clave que CalendarPage):
+  // la compra se deriva de los días efectivos, no del plan original.
+  const [overrides] = usePersistentState<Record<string, string>>("alimentacion:calendar-overrides-v1", {});
+  const hasOverrides = Object.keys(overrides).length > 0;
 
   usePageMeta({
     title: "Compras | Planificador Nutricional Saludable",
@@ -20,15 +25,21 @@ export default function ShoppingPage() {
     preloadImage: getPageIllustration("compras")
   });
 
+  const effectiveDays = useMemo(
+    () => applyOverridesToDays(plan.days, overrides, plan.input),
+    [overrides, plan.days, plan.input]
+  );
+  const effectiveShopping = useMemo(() => buildShoppingFromDays(effectiveDays), [effectiveDays]);
+
   const flatItems = useMemo(
     () =>
-      plan.shoppingList.flatMap((group) =>
+      effectiveShopping.shoppingList.flatMap((group) =>
         group.items.map((item) => ({
           ...item,
           groupLabel: `${group.chain} · ${group.section}`
         }))
       ),
-    [plan.shoppingList]
+    [effectiveShopping.shoppingList]
   );
 
   const cartItems = useMemo(
@@ -43,10 +54,12 @@ export default function ShoppingPage() {
   );
 
   const cartTotal = cartItems.reduce((sum, item) => sum + item.selectedPacks * (item.estimatedCost / item.packsNeeded), 0);
-  const perPersonTotal = plan.input.people > 0 ? plan.totalEstimatedCost / plan.input.people : plan.totalEstimatedCost;
-  const budgetOk = perPersonTotal <= 250;
+  const perPersonTotal = plan.input.people > 0 ? effectiveShopping.totalEstimatedCost / plan.input.people : effectiveShopping.totalEstimatedCost;
+  // El presupuesto es el del plan (por persona y mes), no un valor fijo.
+  const monthlyBudget = plan.input.monthlyBudget > 0 ? plan.input.monthlyBudget : 250;
+  const budgetOk = perPersonTotal <= monthlyBudget;
 
-  const currentWeek = plan.weeklyShopping.find(w => w.week === selectedWeek) || plan.weeklyShopping[0];
+  const currentWeek = effectiveShopping.weeklyShopping.find(w => w.week === selectedWeek) || effectiveShopping.weeklyShopping[0];
 
   const updateCart = (item: { foodId: string; estimatedCost: number; packsNeeded: number }, delta: number) => {
     setCart((current) => {
@@ -55,7 +68,10 @@ export default function ShoppingPage() {
     });
   };
 
-  const totalSelected = Object.values(cart).reduce((a, b) => a + b, 0);
+  // Solo cuentan los productos que siguen en la lista actual: si un cambio
+  // manual del calendario sacó un alimento de la lista, su carrito guardado
+  // ya no suma al total seleccionado.
+  const totalSelected = cartItems.reduce((sum, item) => sum + item.selectedPacks, 0);
 
   return (
     <div className="page-grid">
@@ -64,8 +80,11 @@ export default function ShoppingPage() {
         <div className="hero-content">
           <h1>Lista de Compras</h1>
           <p className="hero-subtitle">
-            {flatItems.length} productos · {formatNumber(plan.totalEstimatedCost)}€ total
+            {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)}€ total mes
           </p>
+          {hasOverrides && (
+            <p className="calendar-note">✏️ La lista incluye tus cambios manuales del calendario</p>
+          )}
           <div className="hero-actions no-print">
             <button className="action-btn" type="button" onClick={() => window.print()}>
               🖨️ Imprimir lista de la compra
@@ -84,7 +103,7 @@ export default function ShoppingPage() {
         <div className="stat-card-large stat-cost">
           <div className="stat-icon">💰</div>
           <div className="stat-info">
-            <span className="stat-value">{formatNumber(plan.totalEstimatedCost)}€</span>
+            <span className="stat-value">{formatNumber(effectiveShopping.totalEstimatedCost)}€</span>
             <span className="stat-label">Total mes</span>
           </div>
         </div>
@@ -101,14 +120,14 @@ export default function ShoppingPage() {
         <div className="stat-card-large stat-products">
           <div className="stat-icon">📦</div>
           <div className="stat-info">
-            <span className="stat-value">{plan.shoppingList.length}</span>
+            <span className="stat-value">{effectiveShopping.shoppingList.length}</span>
             <span className="stat-label">grupos</span>
           </div>
         </div>
         <div className="stat-card-large stat-weeks">
           <div className="stat-icon">📅</div>
           <div className="stat-info">
-            <span className="stat-value">{plan.weeklyShopping.length}</span>
+            <span className="stat-value">{effectiveShopping.weeklyShopping.length}</span>
             <span className="stat-label">semanas</span>
           </div>
         </div>
@@ -117,7 +136,7 @@ export default function ShoppingPage() {
       {/* SELECTOR DE SEMANA */}
       <section className="week-selector panel">
         <div className="week-tabs">
-          {plan.weeklyShopping.map((week) => (
+          {effectiveShopping.weeklyShopping.map((week) => (
             <button
               key={week.week}
               className={`week-tab ${selectedWeek === week.week ? "active" : ""}`}
@@ -135,65 +154,80 @@ export default function ShoppingPage() {
         {/* LISTA DE COMPRA POR SECCIONES */}
         <section className="shopping-list panel">
           <h2>🛒 Lista de compra - Semana {selectedWeek}</h2>
-          
-          {currentWeek.shoppingList.map((group) => (
-            <div key={`${group.chain}-${group.section}`} className="shopping-section">
-              <div className="section-header">
-                <span className="section-chain">{group.chain === "Mercadona" ? "🏪" : "🏬"} {group.chain}</span>
-                <span className="section-name">{group.section}</span>
-              </div>
-              
-              <div className="section-items">
-                {group.items.map((item) => {
-                  const productUrl = item.url 
-                    ? item.url 
-                    : (item.chain === "Mercadona" 
-                      ? `https://tienda.mercadona.es/search?term=${encodeURIComponent(item.productName)}`
-                      : `https://www.consum.es/search?q=${encodeURIComponent(item.productName)}`);
-                  
-                  return (
-                    <div key={item.foodId} className="shopping-item">
-                      <div className="item-info">
-                        <a 
-                          href={productUrl} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="item-name item-link"
-                        >
-                          {item.productName} ↗
-                        </a>
-                        <span className="item-details">
-                          {formatNumber(item.gramsNeeded)}g · {item.packsNeeded} {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)}€
-                        </span>
-                      </div>
-                      <div className="item-controls">
-                        <button 
-                          className="qty-btn" 
-                          onClick={() => updateCart(item, -1)}
-                          disabled={(cart[item.foodId] ?? 0) === 0}
-                        >
-                          −
-                        </button>
-                        <span className="qty-value">{cart[item.foodId] ?? 0}</span>
-                        <button 
-                          className="qty-btn" 
-                          onClick={() => updateCart(item, 1)}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+
+          {currentWeek ? (
+            <>
+              <p className="calendar-note">
+                Esta es la lista semanal de la semana {selectedWeek} ({formatNumber(currentWeek.estimatedCost)}€). El total mensual ({formatNumber(effectiveShopping.totalEstimatedCost)}€) es la compra de todo el mes calculada de una vez. La suma de las semanas puede superar el total mensual porque cada semana redondea los envases al alza por separado, mientras que el total mensual redondea una sola vez sobre todo el mes.
+              </p>
+              {currentWeek.shoppingList.map((group) => (
+                <div key={`${group.chain}-${group.section}`} className="shopping-section">
+                  <div className="section-header">
+                    <span className="section-chain">{group.chain === "Mercadona" ? "🏪" : "🏬"} {group.chain}</span>
+                    <span className="section-name">{group.section}</span>
+                  </div>
+
+                  <div className="section-items">
+                    {group.items.map((item) => {
+                      const productUrl = item.url
+                        ? item.url
+                        : (item.chain === "Mercadona"
+                          ? `https://tienda.mercadona.es/search?term=${encodeURIComponent(item.productName)}`
+                          : `https://www.consum.es/search?q=${encodeURIComponent(item.productName)}`);
+
+                      return (
+                        <div key={item.foodId} className="shopping-item">
+                          <div className="item-info">
+                            <a
+                              href={productUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="item-name item-link"
+                            >
+                              {item.productName} ↗
+                            </a>
+                            <span className="item-details">
+                              {formatNumber(item.gramsNeeded)}g · {item.packsNeeded} {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)}€
+                            </span>
+                            <span className="item-details">
+                              Disponibilidad: {item.availability === "alta" ? "Alta" : "Media"}
+                            </span>
+                            {item.alternatives.length > 0 ? (
+                              <span className="item-details">Alternativas: {item.alternatives.join(", ")}</span>
+                            ) : null}
+                          </div>
+                          <div className="item-controls">
+                            <button
+                              className="qty-btn"
+                              onClick={() => updateCart(item, -1)}
+                              disabled={(cart[item.foodId] ?? 0) === 0}
+                            >
+                              −
+                            </button>
+                            <span className="qty-value">{cart[item.foodId] ?? 0}</span>
+                            <button
+                              className="qty-btn"
+                              onClick={() => updateCart(item, 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p>No hay lista de compra disponible para esta semana.</p>
+          )}
         </section>
 
         {/* RESUMEN LATERAL */}
         <aside className="shopping-summary panel">
           <h3>📋 Resumen</h3>
-          
+
           <div className="summary-stats">
             <div className="summary-stat">
               <span className="summary-label">Productos seleccionados</span>
@@ -220,13 +254,13 @@ export default function ShoppingPage() {
 
           <div className="budget-indicator">
             <div className="budget-bar">
-              <div 
-                className="budget-fill" 
-                style={{ width: `${Math.min((perPersonTotal / 250) * 100, 100)}%` }}
+              <div
+                className="budget-fill"
+                style={{ width: `${Math.min((perPersonTotal / monthlyBudget) * 100, 100)}%` }}
               />
             </div>
             <span className="budget-text">
-              {perPersonTotal}€ / 250€ objetivo por persona
+              {formatNumber(perPersonTotal)}€ / {formatNumber(monthlyBudget)}€ objetivo por persona
             </span>
           </div>
         </aside>
@@ -236,9 +270,9 @@ export default function ShoppingPage() {
       <section className="print-only" aria-hidden="true">
         <h1>Lista de la compra mensual — Planificador Nutricional Saludable</h1>
         <p>
-          {flatItems.length} productos · {formatNumber(plan.totalEstimatedCost)}€ total estimado · {plan.input.people} personas
+          {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)}€ total estimado · {plan.input.people} personas
         </p>
-        {plan.shoppingList.map((group) => (
+        {effectiveShopping.shoppingList.map((group) => (
           <div key={`${group.chain}-${group.section}`} className="print-group">
             <h2>
               {group.chain} · {group.section}
