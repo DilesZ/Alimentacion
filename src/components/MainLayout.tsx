@@ -36,6 +36,9 @@ export function MainLayout() {
 
   return (
     <div className="site-shell">
+      <a className="skip-link" href="#main-content">
+        Saltar al contenido
+      </a>
       <header className="site-header">
         <Link className="brand" to="/">
           <span className="brand-mark">PS</span>
@@ -48,8 +51,9 @@ export function MainLayout() {
         <button
           className="hamburger-button"
           type="button"
-          aria-label="Abrir menu principal"
+          aria-label={mobileMenuOpen ? "Cerrar menu principal" : "Abrir menu principal"}
           aria-expanded={mobileMenuOpen}
+          aria-controls="main-nav"
           onClick={() => setMobileMenuOpen((value) => !value)}
         >
           <span />
@@ -57,7 +61,7 @@ export function MainLayout() {
           <span />
         </button>
 
-        <nav className={mobileMenuOpen ? "main-nav nav-open" : "main-nav"}>
+        <nav id="main-nav" aria-label="Navegación principal" className={mobileMenuOpen ? "main-nav nav-open" : "main-nav"}>
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -82,9 +86,9 @@ export function MainLayout() {
           ))}
         </nav>
 
-        <div key={location.pathname} className="page-transition">
+        <main key={location.pathname} id="main-content" className="page-transition" tabIndex={-1}>
           <Outlet />
-        </div>
+        </main>
       </div>
     </div>
   );

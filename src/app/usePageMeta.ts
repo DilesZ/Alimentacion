@@ -4,7 +4,12 @@ type PageMetaConfig = {
   title: string;
   description: string;
   keywords: string;
+  // Aceptado por compatibilidad con las páginas que aún lo pasan, pero ya
+  // NO se usa: antes se hacía preload de una data-URI SVG, que es inútil
+  // (las data-URI no se descargan por red) y ensuciaba el <head>.
   preloadImage?: string;
+  // Imagen Open Graph/Twitter para esta ruta. Por defecto, /og.svg.
+  ogImage?: string;
 };
 
 const ensureMeta = (selector: string, create: () => HTMLMetaElement) => {
@@ -29,7 +34,7 @@ const ensureLink = (selector: string, create: () => HTMLLinkElement) => {
   return element;
 };
 
-export function usePageMeta({ title, description, keywords, preloadImage }: PageMetaConfig) {
+export function usePageMeta({ title, description, keywords, ogImage }: PageMetaConfig) {
   useEffect(() => {
     document.title = title;
 
@@ -61,26 +66,40 @@ export function usePageMeta({ title, description, keywords, preloadImage }: Page
     });
     ogDescription.content = description;
 
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+
+    const ogUrl = ensureMeta('meta[property="og:url"]', () => {
+      const meta = document.createElement("meta");
+      meta.setAttribute("property", "og:url");
+      return meta;
+    });
+    ogUrl.content = canonicalUrl;
+
+    const imageUrl = ogImage ?? `${window.location.origin}/og.svg`;
+
+    const ogImageMeta = ensureMeta('meta[property="og:image"]', () => {
+      const meta = document.createElement("meta");
+      meta.setAttribute("property", "og:image");
+      return meta;
+    });
+    ogImageMeta.content = imageUrl;
+
+    const twitterImage = ensureMeta('meta[name="twitter:image"]', () => {
+      const meta = document.createElement("meta");
+      meta.name = "twitter:image";
+      return meta;
+    });
+    twitterImage.content = imageUrl;
+
     const canonical = ensureLink('link[rel="canonical"]', () => {
       const link = document.createElement("link");
       link.rel = "canonical";
       return link;
     });
-    canonical.href = `${window.location.origin}${window.location.pathname}`;
+    canonical.href = canonicalUrl;
 
-    const preloadLink = ensureLink('link[data-critical-image="true"]', () => {
-      const link = document.createElement("link");
-      link.rel = "preload";
-      link.as = "image";
-      link.dataset.criticalImage = "true";
-      return link;
-    });
-    preloadLink.href = preloadImage ?? "";
-
-    return () => {
-      if (!preloadImage) {
-        preloadLink.removeAttribute("href");
-      }
-    };
-  }, [description, keywords, preloadImage, title]);
+    // Limpieza: si una versión anterior dejó el preload de la data-URI,
+    // se elimina para no dejar un <link> sin href en el <head>.
+    document.head.querySelector('link[data-critical-image="true"]')?.remove();
+  }, [description, keywords, ogImage, title]);
 }
