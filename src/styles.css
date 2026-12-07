@@ -2319,6 +2319,83 @@ th {
   font-weight: 600;
 }
 
+/* Lista de recetas elegibles de "Cambiar receta" (calendario) */
+.swap-options {
+  margin: 4px 0 12px 0;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.swap-options-title {
+  margin: 0 0 8px 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.swap-options-list {
+  list-style: none;
+  margin: 0 0 8px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.swap-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swap-option:hover {
+  border-color: #0f766e;
+}
+
+.swap-option:disabled {
+  cursor: default;
+  opacity: 0.65;
+  background: #f1f5f9;
+}
+
+.swap-option-title {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.swap-option-meta {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.swap-option-current {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #92400e;
+}
+
+.swap-cancel {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
 .calendar-note {
   margin-top: 12px;
   font-size: 0.9rem;
