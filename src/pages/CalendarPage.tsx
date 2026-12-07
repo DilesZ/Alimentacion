@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePageMeta } from "../app/usePageMeta";
 import { usePlanner } from "../app/PlannerProvider";
+import { getAllowedRecipesByMeal } from "../lib/generator";
+import { usePersistentState } from "../lib/usePersistentState";
 import { foodMap, mealLabels } from "../data/catalog";
 import { getPageIllustration } from "../lib/media";
-import { formatNumber, percentage } from "../lib/nutrition";
-import { DayPlan } from "../types";
+import { addNutrients, emptyNutrients, formatNumber, ingredientsToNutrients, percentage, round } from "../lib/nutrition";
+import { MealType, Recipe } from "../types";
 
 const mealIcons: Record<string, string> = {
   desayuno: "🌅",
@@ -13,10 +15,23 @@ const mealIcons: Record<string, string> = {
   cena: "🌙"
 };
 
+// Mismo escalado que el generador (src/lib/generator.ts): gramos por persona
+// y sustitución sin gluten, para que una receta cambiada a mano tenga los
+// mismos nutrientes que si la hubiera elegido el generador.
+const scaleSwappedIngredients = (recipe: Recipe, people: number, glutenFree: boolean) =>
+  recipe.ingredients.map((ingredient) => {
+    let foodId = ingredient.foodId;
+    if (glutenFree && foodId === "whole_bread") foodId = "gluten_free_bread";
+    if (glutenFree && foodId === "whole_pasta") foodId = "gluten_free_pasta";
+    return { ...ingredient, foodId, grams: round(ingredient.grams * people) };
+  });
+
 export default function CalendarPage() {
   const { plan } = usePlanner();
-  const [calendarDays, setCalendarDays] = useState<DayPlan[]>(plan.days);
-  const [weekIndex, setWeekIndex] = useState(0);
+  // Cambios manuales: "dia:tipoComida" -> id de la receta elegida a mano.
+  // Se guardan en localStorage y sobreviven entre sesiones.
+  const [overrides, setOverrides] = usePersistentState<Record<string, string>>("alimentacion:calendar-overrides-v1", {});
+  const [weekIndex, setWeekIndex] = usePersistentState<number>("alimentacion:calendar-week-v1", 0);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   usePageMeta({
@@ -26,10 +41,54 @@ export default function CalendarPage() {
     preloadImage: getPageIllustration("calendario")
   });
 
+  // Al regenerar el plan (nuevo plan.days) los cambios manuales dejan de
+  // tener sentido y se limpian. En el primer montaje no se limpia nada,
+  // para no borrar los cambios guardados en localStorage.
+  const prevPlanDaysRef = useRef(plan.days);
   useEffect(() => {
-    setCalendarDays(plan.days);
-    setWeekIndex(0);
-  }, [plan.days]);
+    if (prevPlanDaysRef.current !== plan.days) {
+      prevPlanDaysRef.current = plan.days;
+      setWeekIndex(0);
+      setOverrides({});
+    }
+  }, [plan.days, setOverrides, setWeekIndex]);
+
+  const calendarDays = useMemo(() => {
+    if (Object.keys(overrides).length === 0) {
+      return plan.days;
+    }
+    const allowedByMeal = getAllowedRecipesByMeal(plan.input);
+    return plan.days.map((day) => {
+      let changed = false;
+      const meals = day.meals.map((meal) => {
+        const overrideId = overrides[`${day.day}:${meal.mealType}`];
+        if (!overrideId || overrideId === meal.recipe.id) {
+          return meal;
+        }
+        const replacement = allowedByMeal[meal.mealType]?.find((recipe) => recipe.id === overrideId);
+        if (!replacement) {
+          return meal;
+        }
+        changed = true;
+        const scaledIngredients = scaleSwappedIngredients(replacement, plan.input.people, plan.input.restrictions.glutenFree);
+        return {
+          ...meal,
+          recipe: replacement,
+          scaledIngredients,
+          nutrients: ingredientsToNutrients(scaledIngredients),
+          notes: [`Receta cambiada manualmente. Receta original: ${meal.recipe.title}.`]
+        };
+      });
+      if (!changed) {
+        return day;
+      }
+      return {
+        ...day,
+        meals,
+        totals: meals.reduce((total, meal) => addNutrients(total, meal.nutrients), emptyNutrients())
+      };
+    });
+  }, [overrides, plan.days, plan.input]);
 
   const weekCount = Math.ceil(calendarDays.length / 7);
   const visibleWeek = useMemo(() => calendarDays.slice(weekIndex * 7, weekIndex * 7 + 7), [calendarDays, weekIndex]);
@@ -38,6 +97,26 @@ export default function CalendarPage() {
 
   const weekCalories = visibleWeek.reduce((sum, day) => sum + day.totals.calories, 0);
   const weekProtein = visibleWeek.reduce((sum, day) => sum + day.totals.protein, 0);
+
+  const hasOverrides = Object.keys(overrides).length > 0;
+
+  const swapMeal = (day: number, mealType: MealType) => {
+    const current = calendarDays.find((d) => d.day === day)?.meals.find((m) => m.mealType === mealType);
+    if (!current) {
+      return;
+    }
+    // Solo se ofrecen recetas permitidas por las restricciones del plan
+    // (mismo filtro que usa el generador), y se cicla por ellas.
+    const allowed = getAllowedRecipesByMeal(plan.input)[mealType] ?? [];
+    if (allowed.length < 2) {
+      return;
+    }
+    const currentIndex = allowed.findIndex((recipe) => recipe.id === current.recipe.id);
+    const next = allowed[(currentIndex + 1) % allowed.length];
+    setOverrides((prev) => ({ ...prev, [`${day}:${mealType}`]: next.id }));
+  };
+
+  const resetOverrides = () => setOverrides({});
 
   return (
     <div className="page-grid">
@@ -48,6 +127,22 @@ export default function CalendarPage() {
           <p className="hero-subtitle">
             {plan.days.length} días · {weekCount} semanas
           </p>
+          <div className="hero-actions no-print">
+            <button className="action-btn" type="button" onClick={() => window.print()}>
+              🖨️ Imprimir plan mensual
+            </button>
+            {hasOverrides && (
+              <button className="action-btn action-btn-secondary" type="button" onClick={resetOverrides}>
+                Restablecer cambios manuales
+              </button>
+            )}
+          </div>
+          {hasOverrides && (
+            <p className="calendar-note">
+              Has cambiado recetas a mano: estos cambios se guardan en este navegador y afectan solo al calendario.
+              La lista de la compra sigue generándose con el plan original.
+            </p>
+          )}
         </div>
       </section>
 
@@ -168,6 +263,15 @@ export default function CalendarPage() {
 
                 <h4>{meal.recipe.title}</h4>
 
+                <div className="detail-meal-actions no-print">
+                  <button className="swap-btn" type="button" onClick={() => swapMeal(selectedDayData.day, meal.mealType)}>
+                    🔄 Cambiar receta
+                  </button>
+                  {overrides[`${selectedDayData.day}:${meal.mealType}`] ? (
+                    <span className="changed-badge">Cambiada por ti</span>
+                  ) : null}
+                </div>
+
                 <div className="detail-nutrients">
                   <span>🔥 {formatNumber(meal.nutrients.calories)} kcal</span>
                   <span>🥩 {formatNumber(meal.nutrients.protein)}g</span>
@@ -189,6 +293,26 @@ export default function CalendarPage() {
           </div>
         </section>
       )}
+
+      {/* VERSIÓN PARA IMPRIMIR (PDF): solo visible en @media print */}
+      <section className="print-only" aria-hidden="true">
+        <h1>Plan mensual — Planificador Nutricional Saludable</h1>
+        <p>
+          {plan.days.length} días · {plan.input.people} personas · {formatNumber(plan.input.monthlyBudget)} € por persona y mes
+        </p>
+        {calendarDays.map((day) => (
+          <div key={day.day} className="print-day">
+            <h2>Día {day.day} — {formatNumber(day.totals.calories)} kcal</h2>
+            <ul>
+              {day.meals.map((meal) => (
+                <li key={meal.mealType}>
+                  {mealLabels[meal.mealType]}: {meal.recipe.title} ({formatNumber(meal.nutrients.calories)} kcal, {meal.recipe.preparationMinutes} min)
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }
