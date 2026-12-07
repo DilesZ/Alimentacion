@@ -92,8 +92,9 @@ export default function RecipesPage() {
       <section className="panel compact-form">
         <div className="form-row">
           <div className="form-group search-group">
-            <label>🔍 Buscar</label>
+            <label htmlFor="recipes-search">🔍 Buscar</label>
             <input
+              id="recipes-search"
               type="search"
               value={search}
               placeholder="Buscar receta o ingrediente..."
@@ -102,8 +103,8 @@ export default function RecipesPage() {
           </div>
 
           <div className="form-group">
-            <label>🍽️ Tipo</label>
-            <select value={mealTypeFilter} onChange={(event) => setMealTypeFilter(event.target.value as typeof mealTypeFilter)}>
+            <label htmlFor="recipes-meal-type">🍽️ Tipo</label>
+            <select id="recipes-meal-type" value={mealTypeFilter} onChange={(event) => setMealTypeFilter(event.target.value as typeof mealTypeFilter)}>
               {allMealTypes.map((option) => (
                 <option key={option} value={option}>
                   {option === "todas" ? "Todos" : mealLabels[option]}
@@ -113,8 +114,8 @@ export default function RecipesPage() {
           </div>
 
           <div className="form-group">
-            <label>🥗 Dieta</label>
-            <select value={dietFilter} onChange={(event) => setDietFilter(event.target.value)}>
+            <label htmlFor="recipes-diet">🥗 Dieta</label>
+            <select id="recipes-diet" value={dietFilter} onChange={(event) => setDietFilter(event.target.value)}>
               <option value="todas">Todas</option>
               <option value="vegetariano">Vegetariano</option>
               <option value="vegano">Vegano</option>
@@ -126,7 +127,7 @@ export default function RecipesPage() {
 
       {/* RECETA SELECCIONADA - GRANDE Y VISUAL */}
       {selectedRecipe && recipeNutrition ? (
-      <section className="selected-recipe">
+      <section className="selected-recipe" aria-live="polite">
         <div className="recipe-hero-card">
           <img
             className="recipe-main-image"
@@ -178,8 +179,9 @@ export default function RecipesPage() {
           <div className="detail-card ingredients-card">
             <h3>🥕 Ingredientes</h3>
             <div className="servings-control">
-              <label>Porciones:</label>
+              <label htmlFor="recipe-servings">Porciones:</label>
               <input
+                id="recipe-servings"
                 type="number"
                 min={1}
                 max={8}
@@ -211,7 +213,7 @@ export default function RecipesPage() {
         </div>
       </section>
       ) : (
-      <section className="panel empty-state">
+      <section className="panel empty-state" aria-live="polite">
         <h2>Sin resultados</h2>
         <p>No hay recetas que coincidan con los filtros aplicados. Prueba a quitar filtros o a buscar otro ingrediente.</p>
       </section>
@@ -219,7 +221,7 @@ export default function RecipesPage() {
 
       {/* GALERIA DE RECETAS */}
       <section className="recipes-gallery">
-        <h2>Todas las recetas ({filteredRecipes.length})</h2>
+        <h2 aria-live="polite">Todas las recetas ({filteredRecipes.length})</h2>
         <div className="gallery-grid">
           {filteredRecipes.map((recipe) => {
             const active = recipe.id === selectedRecipe?.id;
@@ -228,8 +230,10 @@ export default function RecipesPage() {
             return (
               <button
                 key={recipe.id}
+                type="button"
                 className={`gallery-card ${active ? "active" : ""}`}
                 onClick={() => setSelectedRecipeId(recipe.id)}
+                aria-pressed={active}
               >
                 <img src={getRecipeIllustration(recipe)} alt={recipe.title} />
                 <div className="gallery-card-content">
