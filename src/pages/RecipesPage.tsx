@@ -4,10 +4,12 @@ import { foodMap, mealLabels, recipes } from "../data/catalog";
 import { getPageIllustration, getRecipeIllustration } from "../lib/media";
 import { formatNumber, ingredientsToNutrients } from "../lib/nutrition";
 
-const allMealTypes = ["todas", "desayuno", "comida", "cena"] as const;
+const allMealTypes = ["todas", "desayuno", "media_manana", "comida", "merienda", "cena"] as const;
 const mealIcons: Record<string, string> = {
   desayuno: "🌅",
+  media_manana: "🥪",
   comida: "☀️",
+  merienda: "🍪",
   cena: "🌙"
 };
 
@@ -48,11 +50,21 @@ export default function RecipesPage() {
   }, [dietFilter, mealTypeFilter, search]);
 
   const selectedRecipe = useMemo(
-    () => filteredRecipes.find((recipe) => recipe.id === selectedRecipeId) ?? filteredRecipes[0] ?? recipes[0],
+    () => filteredRecipes.find((recipe) => recipe.id === selectedRecipeId) ?? filteredRecipes[0],
     [filteredRecipes, selectedRecipeId]
   );
 
-  const recipeNutrition = useMemo(() => ingredientsToNutrients(selectedRecipe.ingredients), [selectedRecipe]);
+  // La nutricion mostrada escala con las porciones, igual que los gramos
+  // de los ingredientes de la lista.
+  const recipeNutrition = useMemo(
+    () =>
+      selectedRecipe
+        ? ingredientsToNutrients(
+            selectedRecipe.ingredients.map((ingredient) => ({ ...ingredient, grams: ingredient.grams * servings }))
+          )
+        : null,
+    [selectedRecipe, servings]
+  );
 
   useEffect(() => {
     if (!filteredRecipes.some((recipe) => recipe.id === selectedRecipeId) && filteredRecipes[0]) {
@@ -61,7 +73,9 @@ export default function RecipesPage() {
   }, [filteredRecipes, selectedRecipeId]);
 
   useEffect(() => {
-    setServings(selectedRecipe.servings);
+    if (selectedRecipe) {
+      setServings(selectedRecipe.servings);
+    }
   }, [selectedRecipe]);
 
   return (
@@ -111,6 +125,7 @@ export default function RecipesPage() {
       </section>
 
       {/* RECETA SELECCIONADA - GRANDE Y VISUAL */}
+      {selectedRecipe && recipeNutrition ? (
       <section className="selected-recipe">
         <div className="recipe-hero-card">
           <img
@@ -195,13 +210,19 @@ export default function RecipesPage() {
           </div>
         </div>
       </section>
+      ) : (
+      <section className="panel empty-state">
+        <h2>Sin resultados</h2>
+        <p>No hay recetas que coincidan con los filtros aplicados. Prueba a quitar filtros o a buscar otro ingrediente.</p>
+      </section>
+      )}
 
       {/* GALERIA DE RECETAS */}
       <section className="recipes-gallery">
         <h2>Todas las recetas ({filteredRecipes.length})</h2>
         <div className="gallery-grid">
           {filteredRecipes.map((recipe) => {
-            const active = recipe.id === selectedRecipe.id;
+            const active = recipe.id === selectedRecipe?.id;
             const nutrition = ingredientsToNutrients(recipe.ingredients);
 
             return (
