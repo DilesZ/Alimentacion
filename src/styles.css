@@ -2424,3 +2424,126 @@ th {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Acciones de imprimir y restablecer (calendario y compras) */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.action-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #0f766e;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 600;
+}
+
+.action-btn-secondary {
+  background: #fff;
+  color: #0f766e;
+}
+
+.detail-meal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.swap-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.changed-badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.calendar-note {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+/* Solo visible al imprimir (exportar a PDF desde el navegador) */
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .site-header,
+  .breadcrumbs,
+  .hamburger-button,
+  .hero-section,
+  .week-tabs-container,
+  .week-summary,
+  .week-selector,
+  .quick-stats,
+  .shopping-summary,
+  .no-print,
+  button {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .site-shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .page-grid {
+    display: block;
+  }
+
+  .calendar-grid-view,
+  .day-detail,
+  .shopping-content {
+    display: none !important;
+  }
+
+  .print-day,
+  .print-group,
+  .print-cart {
+    break-inside: avoid;
+    margin-bottom: 12px;
+  }
+
+  .print-only h1 {
+    font-size: 20px;
+  }
+
+  .print-only h2 {
+    font-size: 15px;
+    margin: 10px 0 4px;
+  }
+
+  .print-only ul {
+    margin: 0 0 8px;
+    padding-left: 18px;
+  }
+
+  .print-only a {
+    text-decoration: none;
+    color: #000;
+  }
+}
