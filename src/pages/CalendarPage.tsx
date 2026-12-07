@@ -97,6 +97,13 @@ export default function CalendarPage() {
 
   const weekCalories = visibleWeek.reduce((sum, day) => sum + day.totals.calories, 0);
   const weekProtein = visibleWeek.reduce((sum, day) => sum + day.totals.protein, 0);
+  // Los totales de la semana son del hogar completo: se dividen por el
+  // número de días visibles (la última semana puede tener menos de 7)
+  // y por personas, para mostrar kcal/proteína por persona y día.
+  const visibleDayCount = Math.max(1, visibleWeek.length);
+  const peopleCount = plan.input.people > 0 ? plan.input.people : 1;
+  const weekCaloriesPerPersonPerDay = weekCalories / visibleDayCount / peopleCount;
+  const weekProteinPerPersonPerDay = weekProtein / visibleDayCount / peopleCount;
 
   const hasOverrides = Object.keys(overrides).length > 0;
 
@@ -139,8 +146,7 @@ export default function CalendarPage() {
           </div>
           {hasOverrides && (
             <p className="calendar-note">
-              Has cambiado recetas a mano: estos cambios se guardan en este navegador y afectan solo al calendario.
-              La lista de la compra sigue generándose con el plan original.
+              Has cambiado recetas a mano: estos cambios se guardan en este navegador y ya están incluidos en la lista de la compra.
             </p>
           )}
         </div>
@@ -149,14 +155,14 @@ export default function CalendarPage() {
       {/* SELECCION DE SEMANA */}
       <section className="week-tabs-container">
         <div className="week-nav">
-          <button 
-            className="nav-btn" 
+          <button
+            className="nav-btn"
             onClick={() => setWeekIndex(v => Math.max(0, v - 1))}
             disabled={weekIndex === 0}
           >
             ◀
           </button>
-          
+
           <div className="week-pills">
             {Array.from({ length: weekCount }, (_, i) => (
               <button
@@ -169,8 +175,8 @@ export default function CalendarPage() {
             ))}
           </div>
 
-          <button 
-            className="nav-btn" 
+          <button
+            className="nav-btn"
             onClick={() => setWeekIndex(v => Math.min(weekCount - 1, v + 1))}
             disabled={weekIndex === weekCount - 1}
           >
@@ -184,15 +190,15 @@ export default function CalendarPage() {
         <div className="summary-card">
           <span className="summary-icon">🔥</span>
           <div className="summary-content">
-            <span className="summary-value">{formatNumber(weekCalories / 7)}</span>
-            <span className="summary-label">kcal/día</span>
+            <span className="summary-value">{formatNumber(weekCaloriesPerPersonPerDay)}</span>
+            <span className="summary-label">kcal/día persona</span>
           </div>
         </div>
         <div className="summary-card">
           <span className="summary-icon">🥩</span>
           <div className="summary-content">
-            <span className="summary-value">{formatNumber(weekProtein / 7)}</span>
-            <span className="summary-label">g proteína/día</span>
+            <span className="summary-value">{formatNumber(weekProteinPerPersonPerDay)}</span>
+            <span className="summary-label">g proteína/día persona</span>
           </div>
         </div>
         <div className="summary-card">
@@ -211,8 +217,8 @@ export default function CalendarPage() {
           const isSelected = selectedDay === day.day;
 
           return (
-            <div 
-              key={day.day} 
+            <div
+              key={day.day}
               className={`day-card ${isSelected ? "selected" : ""}`}
               onClick={() => setSelectedDay(isSelected ? null : day.day)}
             >
