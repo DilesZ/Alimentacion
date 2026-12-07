@@ -33,6 +33,8 @@ export default function CalendarPage() {
   const [overrides, setOverrides] = usePersistentState<Record<string, string>>("alimentacion:calendar-overrides-v1", {});
   const [weekIndex, setWeekIndex] = usePersistentState<number>("alimentacion:calendar-week-v1", 0);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  // Hueco con la lista de recetas elegibles abierta ("Día:tipoComida").
+  const [swapTarget, setSwapTarget] = useState<{ day: number; mealType: MealType } | null>(null);
 
   usePageMeta({
     title: "Calendario | Planificador Nutricional Saludable",
@@ -107,20 +109,14 @@ export default function CalendarPage() {
 
   const hasOverrides = Object.keys(overrides).length > 0;
 
-  const swapMeal = (day: number, mealType: MealType) => {
-    const current = calendarDays.find((d) => d.day === day)?.meals.find((m) => m.mealType === mealType);
-    if (!current) {
-      return;
-    }
-    // Solo se ofrecen recetas permitidas por las restricciones del plan
-    // (mismo filtro que usa el generador), y se cicla por ellas.
-    const allowed = getAllowedRecipesByMeal(plan.input)[mealType] ?? [];
-    if (allowed.length < 2) {
-      return;
-    }
-    const currentIndex = allowed.findIndex((recipe) => recipe.id === current.recipe.id);
-    const next = allowed[(currentIndex + 1) % allowed.length];
-    setOverrides((prev) => ({ ...prev, [`${day}:${mealType}`]: next.id }));
+  // Aplica la receta elegida en la lista de "Cambiar receta" para ese
+  // hueco. Solo se ofrecen recetas permitidas por las restricciones del
+  // plan (mismo filtro que usa el generador); calendarDays ya recalcula
+  // ingredientes/nutrientes escalados y el cambio persiste en
+  // localStorage a través de `overrides`.
+  const chooseRecipe = (day: number, mealType: MealType, recipeId: string) => {
+    setOverrides((prev) => ({ ...prev, [`${day}:${mealType}`]: recipeId }));
+    setSwapTarget(null);
   };
 
   const resetOverrides = () => setOverrides({});
@@ -145,7 +141,7 @@ export default function CalendarPage() {
             )}
           </div>
           {hasOverrides && (
-            <p className="calendar-note">
+            <p className="calendar-note" role="status" aria-live="polite">
               Has cambiado recetas a mano: estos cambios se guardan en este navegador y ya están incluidos en la lista de la compra.
             </p>
           )}
@@ -157,8 +153,10 @@ export default function CalendarPage() {
         <div className="week-nav">
           <button
             className="nav-btn"
+            type="button"
             onClick={() => setWeekIndex(v => Math.max(0, v - 1))}
             disabled={weekIndex === 0}
+            aria-label="Semana anterior"
           >
             ◀
           </button>
@@ -168,7 +166,10 @@ export default function CalendarPage() {
               <button
                 key={i}
                 className={`week-pill ${weekIndex === i ? "active" : ""}`}
+                type="button"
                 onClick={() => setWeekIndex(i)}
+                aria-pressed={weekIndex === i}
+                aria-label={`Ver semana ${i + 1}`}
               >
                 {i + 1}
               </button>
@@ -177,8 +178,10 @@ export default function CalendarPage() {
 
           <button
             className="nav-btn"
+            type="button"
             onClick={() => setWeekIndex(v => Math.min(weekCount - 1, v + 1))}
             disabled={weekIndex === weekCount - 1}
+            aria-label="Semana siguiente"
           >
             ▶
           </button>
@@ -220,7 +223,17 @@ export default function CalendarPage() {
             <div
               key={day.day}
               className={`day-card ${isSelected ? "selected" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
+              aria-label={`Día ${day.day}: ver detalle`}
               onClick={() => setSelectedDay(isSelected ? null : day.day)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedDay(isSelected ? null : day.day);
+                }
+              }}
             >
               <div className="day-header">
                 <span className="day-num">Día {day.day}</span>
@@ -233,7 +246,7 @@ export default function CalendarPage() {
                 {day.meals.map((meal) => (
                   <div key={meal.mealType} className="meal-row-compact">
                     <span className="meal-icon">{mealIcons[meal.mealType]}</span>
-                    <span className="meal-name">{meal.recipe.title.split(" ")[0]}</span>
+                    <span className="meal-name" title={meal.recipe.title}>{meal.recipe.title}</span>
                     <span className="meal-cal">{formatNumber(meal.nutrients.calories)}</span>
                   </div>
                 ))}
@@ -253,11 +266,14 @@ export default function CalendarPage() {
         <section className="day-detail panel">
           <div className="panel-header">
             <h2>📋 Detalle del Día {selectedDayData.day}</h2>
-            <button className="close-btn" onClick={() => setSelectedDay(null)}>✕</button>
+            <button className="close-btn" type="button" onClick={() => setSelectedDay(null)} aria-label="Cerrar detalle del día">✕</button>
           </div>
 
           <div className="day-detail-content">
-            {selectedDayData.meals.map((meal) => (
+            {selectedDayData.meals.map((meal) => {
+              const allowedRecipes = getAllowedRecipesByMeal(plan.input)[meal.mealType] ?? [];
+              const isSwapOpen = swapTarget?.day === selectedDayData.day && swapTarget?.mealType === meal.mealType;
+              return (
               <div key={meal.mealType} className="detail-meal">
                 <div className="detail-meal-header">
                   <span className="detail-meal-icon">{mealIcons[meal.mealType]}</span>
@@ -270,13 +286,60 @@ export default function CalendarPage() {
                 <h4>{meal.recipe.title}</h4>
 
                 <div className="detail-meal-actions no-print">
-                  <button className="swap-btn" type="button" onClick={() => swapMeal(selectedDayData.day, meal.mealType)}>
+                  <button
+                    className="swap-btn"
+                    type="button"
+                    onClick={() => setSwapTarget(isSwapOpen ? null : { day: selectedDayData.day, mealType: meal.mealType })}
+                    aria-expanded={isSwapOpen}
+                    aria-controls={`swap-options-${selectedDayData.day}-${meal.mealType}`}
+                  >
                     🔄 Cambiar receta
                   </button>
                   {overrides[`${selectedDayData.day}:${meal.mealType}`] ? (
                     <span className="changed-badge">Cambiada por ti</span>
                   ) : null}
                 </div>
+
+                {isSwapOpen ? (
+                  <div
+                    className="swap-options no-print"
+                    id={`swap-options-${selectedDayData.day}-${meal.mealType}`}
+                    role="group"
+                    aria-label={`Recetas disponibles para ${mealLabels[meal.mealType]} del día ${selectedDayData.day}`}
+                  >
+                    <p className="swap-options-title">
+                      Elige una receta ({allowedRecipes.length} disponibles para este hueco):
+                    </p>
+                    <ul className="swap-options-list">
+                      {allowedRecipes.map((option) => {
+                        const isCurrent = option.id === meal.recipe.id;
+                        const optionNutrients = ingredientsToNutrients(
+                          scaleSwappedIngredients(option, plan.input.people, plan.input.restrictions.glutenFree)
+                        );
+                        return (
+                          <li key={option.id}>
+                            <button
+                              type="button"
+                              className="swap-option"
+                              disabled={isCurrent}
+                              aria-current={isCurrent ? true : undefined}
+                              onClick={() => chooseRecipe(selectedDayData.day, meal.mealType, option.id)}
+                            >
+                              <span className="swap-option-title">{option.title}</span>
+                              <span className="swap-option-meta">
+                                ⏱️ {option.preparationMinutes} min · 🔥 {formatNumber(optionNutrients.calories)} kcal
+                              </span>
+                              {isCurrent ? <span className="swap-option-current">Receta actual</span> : null}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <button type="button" className="swap-cancel" onClick={() => setSwapTarget(null)}>
+                      Cancelar
+                    </button>
+                  </div>
+                ) : null}
 
                 <div className="detail-nutrients">
                   <span>🔥 {formatNumber(meal.nutrients.calories)} kcal</span>
@@ -295,7 +358,8 @@ export default function CalendarPage() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
