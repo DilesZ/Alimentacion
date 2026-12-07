@@ -376,17 +376,7 @@ export const foods: FoodItem[] = [
     allergens: ["gluten"],
     nutrientsPer100g: n({ calories: 348, protein: 13, carbs: 67, fat: 2.5, fiber: 8, iron: 3.6, magnesium: 85, zinc: 1.8 }),
     supermarkets: [product("Mercadona", "Pastas", 1.25, 500, "alta", "https://tienda.mercadona.es/product/35777/pasta-penne-integral-hacendado-paquete"), product("Consum", "Pastas", 1.35, 500)],
-    alternativeIds: ["gluten_free_pasta"]
-  },
-  {
-    id: "gluten_free_bread",
-    name: "Pan sin gluten",
-    category: "pan",
-    tags: ["vegetariano", "sin_gluten"],
-    allergens: [],
-    nutrientsPer100g: n({ calories: 265, protein: 8, carbs: 52, fat: 3, fiber: 3 }),
-    supermarkets: [product("Mercadona", "Especialidades sin gluten", 2.85, 300, "alta", "https://tienda.mercadona.es/product/82735/hogaza-sin-gluten-cortada-paquete"), product("Consum", "Especialidades sin gluten", 2.45, 400)],
-    alternativeIds: ["whole_pasta", "brown_rice"]
+    alternativeIds: []
   },
   // NUEVOS ALIMENTOS PARA RECETAS SIMPLES
   {
@@ -473,7 +463,7 @@ export const foods: FoodItem[] = [
     id: "honey",
     name: "Miel",
     category: "dulces",
-    tags: ["vegetariano", "vegano", "sin_gluten"],
+    tags: ["vegetariano", "sin_gluten"],
     allergens: [],
     nutrientsPer100g: n({ calories: 304, protein: 0.3, carbs: 82, fat: 0, iron: 0.4 }),
     supermarkets: [product("Mercadona", "Miel y derivados", 3.45, 500, "alta", "https://tienda.mercadona.es/product/15430/miel-flores-hacendado-bote"), product("Consum", "Miel", 3.65, 500)],
@@ -620,26 +610,11 @@ const encodeSvg = (svg: string) => `data:image/svg+xml;charset=UTF-8,${encodeURI
 const shorten = (value: string, maxLength: number) =>
   value.length <= maxLength ? value : `${value.slice(0, maxLength - 1).trimEnd()}...`;
 
+// Solo las recetas que existen en `recipes` pueden tener video.
+// Los IDs de video de recetas que no existen se eliminaron para no
+// mostrar videos huerfanos; no se inventan IDs nuevos.
 const recipeVideoIds: Partial<Record<string, string>> = {
-  "breakfast-oats": "iplL0Zw2BcU",
-  "breakfast-toast": "qxqJNRNrOvo",
-  "breakfast-smoothie": "S1dqNEi38UU",
-  "breakfast-chia": "muee5181ljs",
-  "snack-fruit-nuts": "Gm7HVLr93e4",
-  "snack-hummus": "UUXq_zjm_c4",
-  "snack-yogurt": "o3SxDMZTuKs",
-  "lunch-lentils": "qqTPr6Hsrd8",
-  "lunch-salmon": "bfQ14YiZolY",
-  "lunch-quinoa": "oCQUGFbyJ-k",
-  "lunch-chicken": "XVE2Agj0WG8",
-  "lunch-pasta": "77K7PO2QU2k",
-  "snack-toast": "StGLwtRSn9E",
-  "snack-smoothie": "0GqoDZStyS0",
-  "snack-yogurt-afternoon": "kp9k9Ty1gQw",
-  "dinner-tortilla": "GtKa_-X-eoo",
-  "dinner-tofu": "FRTqQ2zJRUU",
-  "dinner-sardines": "QXa4Twl_xWw",
-  "dinner-cream": "W3Gk_o9Tc-A"
+  "snack-yogurt": "o3SxDMZTuKs"
 };
 
 const buildRecipeCardSvg = (title: string, subtitle: string, accentKey: MealType) => {
@@ -766,7 +741,7 @@ export const recipes: Recipe[] = [
     "Yogur griego con miel, platano y galletas",
     "desayuno",
     3,
-    ["vegetariano", "sin_gluten"],
+    ["vegetariano"],
     [["greek_yogurt", 350], ["honey", 30], ["banana", 150], ["cookies", 40]],
     [
       "Sirve el yogur griego en un bol grande.",
@@ -805,7 +780,7 @@ export const recipes: Recipe[] = [
     "Tostadas con huevo frito y bacon",
     "desayuno",
     10,
-    ["vegetariano"],
+    [],
     [["whole_bread", 120], ["egg", 200], ["bacon", 80], ["cheese", 40], ["olive_oil", 10]],
     [
       "Tuesta las rebanadas de pan.",
@@ -831,7 +806,7 @@ export const recipes: Recipe[] = [
     "Fruta variada con frutos secos y miel",
     "desayuno",
     2,
-    ["vegetariano", "vegano", "sin_gluten"],
+    ["vegetariano", "sin_gluten"],
     [["apple", 200], ["banana", 150], ["orange", 200], ["almonds", 40], ["honey", 30]],
     [
       "Lava y pela la fruta.",
@@ -844,7 +819,7 @@ export const recipes: Recipe[] = [
     "Avena cocida con leche, miel y frutas",
     "desayuno",
     10,
-    ["vegetariano", "vegano"],
+    ["vegetariano"],
     [["oats", 120], ["milk", 400], ["honey", 30], ["banana", 150], ["apple", 100]],
     [
       "Hierve la avena con la leche a fuego lento 8 minutos.",
@@ -872,7 +847,7 @@ export const recipes: Recipe[] = [
     "Yogur con frutas y galletas",
     "media_manana",
     2,
-    ["vegetariano", "sin_gluten"],
+    ["vegetariano"],
     [["greek_yogurt", 250], ["banana", 150], ["cookies", 50]],
     [
       "Sirve el yogur en un bol.",
@@ -948,7 +923,7 @@ export const recipes: Recipe[] = [
     "Lentejas abundantes con arroz y huevo",
     "comida",
     30,
-    ["vegetariano", "vegano", "sin_gluten"],
+    ["vegetariano", "sin_gluten"],
     [["lentils", 300], ["rice", 180], ["egg", 100], ["carrot", 100], ["olive_oil", 15]],
     [
       "Cocina las lentejas hasta que estén tiernas.",
@@ -1013,7 +988,7 @@ export const recipes: Recipe[] = [
     "Pizza casera rápida",
     "comida",
     20,
-    ["vegetariano"],
+    [],
     [["flour", 150], ["tomato_sauce", 200], ["cheese", 120], ["ham", 100], ["olive_oil", 10]],
     [
       "Estira la masa de harina con agua y aceite.",
@@ -1119,7 +1094,7 @@ export const recipes: Recipe[] = [
     "Yogur con miel y galletas",
     "merienda",
     2,
-    ["vegetariano", "sin_gluten"],
+    ["vegetariano"],
     [["greek_yogurt", 250], ["honey", 30], ["cookies", 50]],
     [
       "Sirve el yogur.",
@@ -1351,7 +1326,7 @@ export const recipes: Recipe[] = [
     "Pasta carbonara cremosa",
     "cena",
     20,
-    ["vegetariano"],
+    [],
     [["whole_pasta", 200], ["egg", 150], ["bacon", 80], ["cheese", 50]],
     [
       "Cuece la pasta.",
@@ -1390,7 +1365,7 @@ export const recipes: Recipe[] = [
     "Sardinas con pan",
     "cena",
     15,
-    ["sin_gluten"],
+    [],
     [["sardines", 200], ["whole_bread", 120], ["olive_oil", 15]],
     [
       "Calienta las sardinas.",
