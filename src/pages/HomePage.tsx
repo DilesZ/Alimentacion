@@ -48,7 +48,7 @@ export default function HomePage() {
         <section className="panel">
           <h1>Tu Plan de Alimentación Mensual</h1>
           <p>No se pudo generar el plan. Revisa la configuración e inténtalo de nuevo.</p>
-          {error ? <p className="error-text">{error}</p> : null}
+          {error ? <p className="error-text" role="alert">{error}</p> : null}
           <button className="hero-button" onClick={generatePlan}>
             Reintentar
           </button>
@@ -75,7 +75,7 @@ export default function HomePage() {
       {/* RESUMEN RÁPIDO - Tarjetas grandes y visuales */}
       <section className="quick-stats">
         <div className="stat-card-large stat-cost">
-          <div className="stat-icon">💰</div>
+          <div className="stat-icon" aria-hidden="true">💰</div>
           <div className="stat-info">
             <span className="stat-value">{formatNumber(plan.totalEstimatedCost)}€</span>
             <span className="stat-label">Coste total</span>
@@ -84,12 +84,12 @@ export default function HomePage() {
         </div>
 
         <div className="stat-card-large stat-nutrients">
-          <div className="stat-icon">📊</div>
+          <div className="stat-icon" aria-hidden="true">📊</div>
           <div className="stat-info">
             <span className="stat-value">{avgCoverage}%</span>
             <span className="stat-label">Cobertura nutricional</span>
           </div>
-          <div className="nutrient-bars">
+          <div className="nutrient-bars" aria-hidden="true">
             {plan.nutrientProgress.slice(0, 6).map((item, _idx) => (
               <div key={item.nutrient} className="mini-bar">
                 <div
@@ -105,7 +105,7 @@ export default function HomePage() {
         </div>
 
         <div className="stat-card-large stat-energy">
-          <div className="stat-icon">⚡</div>
+          <div className="stat-icon" aria-hidden="true">⚡</div>
           <div className="stat-info">
             <span className="stat-value">{formatNumber(kcalPerPersonPerDay)}</span>
             <span className="stat-label">kcal/día persona</span>
@@ -113,7 +113,7 @@ export default function HomePage() {
         </div>
 
         <div className="stat-card-large stat-shopping">
-          <div className="stat-icon">🛒</div>
+          <div className="stat-icon" aria-hidden="true">🛒</div>
           <div className="stat-info">
             <span className="stat-value">{plan.shoppingList.reduce((sum, group) => sum + group.items.length, 0)}</span>
             <span className="stat-label">productos</span>
@@ -125,8 +125,9 @@ export default function HomePage() {
       <section className="panel compact-form">
         <div className="form-row">
           <div className="form-group">
-            <label>Personas</label>
+            <label htmlFor="form-people">Personas</label>
             <input
+              id="form-people"
               type="number"
               min={1}
               max={8}
@@ -136,8 +137,9 @@ export default function HomePage() {
           </div>
 
           <div className="form-group">
-            <label>Días</label>
+            <label htmlFor="form-days">Días</label>
             <select
+              id="form-days"
               value={formState.days}
               onChange={(event) => setFormState((current) => ({ ...current, days: Number(event.target.value) as 30 | 31 }))}
             >
@@ -147,8 +149,9 @@ export default function HomePage() {
           </div>
 
           <div className="form-group">
-            <label>Presupuesto/persona</label>
+            <label htmlFor="form-budget">Presupuesto/persona</label>
             <input
+              id="form-budget"
               type="number"
               min={80}
               step={10}
@@ -158,8 +161,9 @@ export default function HomePage() {
           </div>
 
           <div className="form-group">
-            <label>Alergias</label>
+            <label htmlFor="form-allergies">Alergias</label>
             <input
+              id="form-allergies"
               type="text"
               placeholder="gluten, soja..."
               value={allergyInput}
@@ -213,9 +217,9 @@ export default function HomePage() {
         </div>
 
         {hasUnappliedChanges ? (
-          <p className="unapplied-changes-note">⚠️ Cambios sin aplicar, pulsa Generar nuevo plan</p>
+          <p className="unapplied-changes-note" role="status" aria-live="polite">⚠️ Cambios sin aplicar, pulsa Generar nuevo plan</p>
         ) : null}
-        {error ? <p className="error-text">{error}</p> : null}
+        {error ? <p className="error-text" role="alert">{error}</p> : null}
       </section>
 
       {/* VISTA DIARIA PRINCIPAL */}
@@ -226,8 +230,11 @@ export default function HomePage() {
             {plan.days.slice(0, 7).map((day) => (
               <button
                 key={day.day}
+                type="button"
                 className={`day-button ${day.day === selectedDay ? "active" : ""}`}
                 onClick={() => setSelectedDay(day.day)}
+                aria-pressed={day.day === selectedDay}
+                aria-label={`Ver día ${day.day}`}
               >
                 {day.day}
               </button>
@@ -235,7 +242,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="day-content">
+        <div className="day-content" aria-live="polite">
           <div className="meals-timeline">
             {currentDay.meals.map((meal) => (
               <div key={`${currentDay.day}-${meal.mealType}`} className="timeline-meal">
