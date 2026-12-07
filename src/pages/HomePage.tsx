@@ -22,6 +22,40 @@ export default function HomePage() {
   const currentDay = useMemo(() => plan.days.find((day) => day.day === selectedDay) ?? plan.days[0], [plan, selectedDay]);
   const monthlyPerPerson = plan.input.people > 0 ? plan.totalEstimatedCost / plan.input.people : plan.totalEstimatedCost;
   const avgCoverage = Math.round(plan.nutrientProgress.reduce((sum, item) => sum + Math.min(item.percentage, 100), 0) / plan.nutrientProgress.length);
+  // kcal/día por persona: el total mensual es del hogar completo, así que
+  // se divide por días y también por personas.
+  const peopleCount = plan.input.people > 0 ? plan.input.people : 1;
+  const kcalPerPersonPerDay = plan.input.days > 0 ? plan.monthlyTotals.calories / plan.input.days / peopleCount : 0;
+
+  // El formulario muestra cambios que aún no se han aplicado al plan
+  // hasta pulsar "Generar nuevo plan" (incluidas las alergias escritas).
+  const parsedAllergies = allergyInput.split(",").map((item) => item.trim()).filter(Boolean);
+  const hasUnappliedChanges =
+    formState.people !== plan.input.people ||
+    formState.days !== plan.input.days ||
+    formState.monthlyBudget !== plan.input.monthlyBudget ||
+    formState.restrictions.vegetarian !== plan.input.restrictions.vegetarian ||
+    formState.restrictions.vegan !== plan.input.restrictions.vegan ||
+    formState.restrictions.glutenFree !== plan.input.restrictions.glutenFree ||
+    formState.preferences.join(",") !== plan.input.preferences.join(",") ||
+    parsedAllergies.join(",") !== plan.input.restrictions.allergies.join(",");
+
+  // Si el plan inicial falló (PlannerProvider usa un plan vacío seguro),
+  // se muestra el error con opción de reintentar en vez de romperse.
+  if (!currentDay) {
+    return (
+      <div className="page-grid">
+        <section className="panel">
+          <h1>Tu Plan de Alimentación Mensual</h1>
+          <p>No se pudo generar el plan. Revisa la configuración e inténtalo de nuevo.</p>
+          {error ? <p className="error-text">{error}</p> : null}
+          <button className="hero-button" onClick={generatePlan}>
+            Reintentar
+          </button>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="page-grid">
@@ -58,9 +92,9 @@ export default function HomePage() {
           <div className="nutrient-bars">
             {plan.nutrientProgress.slice(0, 6).map((item, _idx) => (
               <div key={item.nutrient} className="mini-bar">
-                <div 
-                  className="mini-bar-fill" 
-                  style={{ 
+                <div
+                  className="mini-bar-fill"
+                  style={{
                     width: `${Math.min(item.percentage, 100)}%`,
                     backgroundColor: COLORS[plan.nutrientProgress.indexOf(item) % COLORS.length]
                   }}
@@ -73,7 +107,7 @@ export default function HomePage() {
         <div className="stat-card-large stat-energy">
           <div className="stat-icon">⚡</div>
           <div className="stat-info">
-            <span className="stat-value">{formatNumber(plan.monthlyTotals.calories / plan.input.days)}</span>
+            <span className="stat-value">{formatNumber(kcalPerPersonPerDay)}</span>
             <span className="stat-label">kcal/día persona</span>
           </div>
         </div>
@@ -97,7 +131,7 @@ export default function HomePage() {
               min={1}
               max={8}
               value={formState.people}
-              onChange={(event) => setFormState((current) => ({ ...current, people: Number(event.target.value) || 1 }))}
+              onChange={(event) => setFormState((current) => ({ ...current, people: Math.min(8, Math.max(1, Number(event.target.value) || 1)) }))}
             />
           </div>
 
@@ -119,7 +153,7 @@ export default function HomePage() {
               min={80}
               step={10}
               value={formState.monthlyBudget}
-              onChange={(event) => setFormState((current) => ({ ...current, monthlyBudget: Number(event.target.value) || 0 }))}
+              onChange={(event) => setFormState((current) => ({ ...current, monthlyBudget: Math.max(80, Number(event.target.value) || 80) }))}
             />
           </div>
 
@@ -178,6 +212,9 @@ export default function HomePage() {
           </label>
         </div>
 
+        {hasUnappliedChanges ? (
+          <p className="unapplied-changes-note">⚠️ Cambios sin aplicar, pulsa Generar nuevo plan</p>
+        ) : null}
         {error ? <p className="error-text">{error}</p> : null}
       </section>
 
@@ -206,7 +243,7 @@ export default function HomePage() {
                   <span className="meal-type-badge">{mealLabels[meal.mealType]}</span>
                   <span className="meal-time-label">{meal.recipe.preparationMinutes} min</span>
                 </div>
-                
+
                 <div className="meal-details">
                   <h3>{meal.recipe.title}</h3>
                   <div className="meal-ingredients">
@@ -266,7 +303,7 @@ export default function HomePage() {
           <h2>📈 Cobertura de nutrientes</h2>
           <span className="panel-subtitle">Objetivos mensuales</span>
         </div>
-        
+
         <div className="simple-nutrient-grid">
           {plan.nutrientProgress.map((item) => (
             <div key={item.nutrient} className="nutrient-card">
@@ -277,9 +314,9 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="nutrient-bar">
-                <div 
-                  className="nutrient-bar-fill" 
-                  style={{ 
+                <div
+                  className="nutrient-bar-fill"
+                  style={{
                     width: `${Math.min(item.percentage, 100)}%`,
                     backgroundColor: item.percentage >= 90 ? "#10b981" : item.percentage >= 70 ? "#f59e0b" : "#ef4444"
                   }}
