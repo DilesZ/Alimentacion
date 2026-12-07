@@ -67,6 +67,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 - Se mantiene la capa documental de continuidad con enlaces cruzados entre `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`.
 - Se añade licencia MIT, `vercel.json` para SPA, metadatos SEO (Open Graph y Twitter Card), `robots.txt` y `sitemap.xml`, exportación a PDF del plan mensual y de la lista de la compra (imprimir desde el navegador) y persistencia en `localStorage` del carrito y de los cambios manuales de recetas del calendario.
 - Se cambia el valor por defecto del plan a 1 persona (antes 2); el presupuesto sigue siendo 250€ por persona y mes.
+- Mejora profunda: compra coherente con el calendario (boosters y cambios manuales incluidos), SEO con el dominio real, accesibilidad (skip link, foco visible, contraste) y PWA real (manifiesto y service worker v2).
 
 ## Arranque local
 
