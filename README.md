@@ -1,5 +1,7 @@
 # Planificador Nutricional Saludable
 
+[![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-green.svg)](./LICENSE)
+
 Aplicacion web en React + TypeScript para generar planes mensuales de alimentacion saludable con validacion nutricional, recetas, lista de compra y estimacion de coste para Mercadona y Consum de Paiporta.
 
 ## Documentacion de continuidad
@@ -22,15 +24,23 @@ Regla de continuidad para futuros cambios:
 
 - Tipo de aplicacion: SPA con Vite, React 18, TypeScript y `react-router-dom`.
 - Arquitectura actual: aplicacion dividida en paginas independientes con routing cliente.
-- Rutas principales: `/`, `/dashboard`, `/recetas`, `/calendario` y `/compras`.
+- Rutas principales: `/`, `/recetas`, `/calendario` y `/compras`.
 - Estado funcional: genera planes de 30 o 31 dias con 5 comidas por dia y los distribuye en vistas especializadas.
 - Cobertura actual: calorias, macronutrientes y micronutrientes principales.
 - Fuente de datos: catalogo local en `src/data/catalog.ts`.
 - Integraciones externas: validacion cliente de disponibilidad de video YouTube cuando existe ID configurado.
-- Despliegue previsto: hosting estatico compatible con Vite.
+- Despliegue previsto: Vercel (plan gratuito) con `vercel.json`.
 - UX actual: menu responsive con hamburguesa, breadcrumbs, dashboard demo, transiciones suaves, hover states y layouts adaptativos por breakpoint.
 - Rendimiento actual: lazy loading de paginas, galerias e iframes, imagenes SVG generadas localmente, metadatos dinamicos por ruta, `service worker` basico y build validado.
 - Validacion actual: build verificado correctamente con `powershell -NoProfile -Command "npm.cmd run build"`.
+
+## Despliegue en Vercel (gratuito)
+
+- Conecta el repositorio en Vercel con el framework **Vite** (se detecta automáticamente).
+- `vercel.json` ya incluye el build (`npm run build`), el directorio de salida (`dist`) y la redirección de todas las rutas a `/index.html`, para que `/recetas`, `/calendario` y `/compras` no den 404 al recargar.
+- No requiere variables de entorno: la app funciona solo con el catálogo local.
+- Demo pública: pendiente de publicar tras el primer despliegue. Cuando esté, añade aquí su URL y sustituye `TU-DOMINIO` en `public/robots.txt` y `public/sitemap.xml` por el dominio definitivo.
+- Licencia: MIT (ver `LICENSE`).
 
 ## Contexto previo
 
@@ -46,6 +56,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 - Se amplian las recetas con porciones, conversion metrica/imperial, rating por estrellas, comentarios, temporizador, galeria por pasos y lista inteligente de compra.
 - Se activa soporte offline basico con `service worker` y manifiesto web.
 - Se mantiene la capa documental de continuidad con enlaces cruzados entre `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`.
+- Se añade licencia MIT, `vercel.json` para SPA, metadatos SEO (Open Graph y Twitter Card), `robots.txt` y `sitemap.xml`, exportación a PDF del plan mensual y de la lista de la compra (imprimir desde el navegador) y persistencia en `localStorage` del carrito y de los cambios manuales de recetas del calendario.
 
 ## Arranque local
 
@@ -99,9 +110,9 @@ npm run build
 
 ## Proximos pasos pendientes
 
-- Verificar el flujo de despliegue real en Vercel o plataforma equivalente.
-- Persistir cambios manuales del calendario y del carrito entre sesiones.
+- Verificar el flujo de despliegue real en Vercel o plataforma equivalente. (Hecho en parte: `vercel.json` añadido; falta publicar la primera demo y anotar su URL.)
+- Persistir cambios manuales del calendario y del carrito entre sesiones. (Hecho: el carrito, la semana elegida y los cambios de recetas del calendario se guardan en `localStorage`.)
 - Evaluar persistencia de datos y cuentas de usuario.
 - Definir una estrategia de actualizacion semiautomatica del catalogo de supermercados.
-- Valorar exportacion a PDF del plan mensual y de la lista de compra.
+- Valorar exportacion a PDF del plan mensual y de la lista de compra. (Hecho: botones «Imprimir plan mensual» e «Imprimir lista de la compra» con CSS de impresión dedicado.)
 - Revisar si conviene separar el catalogo nutricional y el de precios en archivos independientes.
