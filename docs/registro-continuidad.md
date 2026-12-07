@@ -54,6 +54,120 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0008] 2026-12-08 00:55:54 +01:00 - feat: iconos PNG generados en el build, accesibilidad completa, boosters por dosis, 18 recetas nuevas, tests y CI
+
+### Contexto previo
+
+Tras [0007] quedaban 6 pendientes (ver CHANGELOG [0008]): iconos PNG/favicon.ico, accesibilidad en Inicio/Recetas, título truncado y «Cambiar receta» a ciegas, boosters por rediseñar, piscina de recetas pequeña y tests/CI/recharts. El trabajo se organizó en 4 lotes paralelos sin solapamiento de archivos. Tres lotes subieron a `main` antes de la orden de agrupar envíos (iconos, accesibilidad+calendario, boosters+recetas); el lote de tests+CI quedó preparado en local. David pidió entonces agrupar: verificar el build en local antes de subir y subir todo en 1-2 envíos grandes. El coordinador verificó en local (`npm ci`, `npm test`, `npm run build`) y subió el lote restante junto con esta documentación en un solo envío a `main`.
+
+### Cambios realizados
+
+- Archivo: `scripts/generate-icons.mjs`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: script Node sin dependencias con los 3 iconos en base64; `prebuild` lo ejecuta antes de `vite build` y materializa `public/icon-192.png`, `public/icon-512.png` y `public/favicon.ico` desde el SVG existente. Verificado en vivo: los 3 responden 200 con SHA256 idéntico al generado.
+
+- Archivo: `package.json`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: scripts `prebuild` (`node scripts/generate-icons.mjs`) y `test` (`node scripts/run-tests.mjs`); eliminada la dependencia `recharts`.
+
+- Archivo: `package-lock.json`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: eliminadas las 38 entradas del subárbol de `recharts` (0 usos en el repo); resto de versiones fijadas sin cambios. `npm ci` local OK con 74 paquetes.
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `htmlFor`/`id` en Personas (`form-people`), Días (`form-days`), Presupuesto (`form-budget`) y Alergias (`form-allergies`); `role="alert"` en errores; `role="status" aria-live="polite"` en «Cambios sin aplicar»; botones de día con `aria-pressed` y `aria-label`; `aria-live` en el contenido del día; emojis decorativos con `aria-hidden`.
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `htmlFor`/`id` en buscador, Tipo, Dieta y Porciones; `aria-live="polite"` en receta seleccionada, «Sin resultados» y contador «Todas las recetas (N)»; galería con `type="button"` y `aria-pressed`.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: eliminado `split(" ")[0]`, título completo con tooltip; «Cambiar receta» abre lista de elegibles (`getAllowedRecipesByMeal(plan.input)[mealType]`) con nombre, minutos y kcal, receta actual deshabilitada; aplica con overrides persistentes; tarjetas de día enfocables (`role="button"`, `tabIndex`, Enter/Espacio).
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: estilos nuevos solo para la lista de elegibles (`.swap-options`, `.swap-option` y estados); el CSS de 2 líneas del título ya existía.
+
+- Archivo: `src/lib/generator.ts`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `applyBoosters` rediseñado: dosis = min(déficit diario por persona / nutriente por 100 g, tope 25 % del objetivo diario / nutriente por 100 g), redondeada hacia abajo a múltiplos de 5 g, omitida si < 10 g; escalado por personas; fusión con la línea existente del desayuno; cada alimento se usa una sola vez como booster; candidatos por nutriente con filtro de dieta/alergias. Solo micronutrientes y fibra.
+
+- Archivo: `src/data/catalog.ts`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: 18 recetas nuevas (50 → 68) solo con alimentos del catálogo; 5 desayunos veganos, 8 comidas, 2 cenas veganas, 2 meriendas veganas, 1 media mañana vegana; todas compliant (≤20 min, ≤5 ingredientes, ≤3,5 €/ración).
+
+- Archivo: `src/lib/generator.ts` (disallowedFoodIds)
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `disallowedFoodIds` reducido a salmón (una ración de 200 g cuesta ~3,87 € y rompe el tope de 3,5 €/ración) y levadura nutricional (la más cara por gramo, disponibilidad media, B12 tan concentrada que pequeños errores la disparan). Eliminados sin motivo: aguacate, chía, hummus, quinoa, bebida de soja, tofu y champiñones UV.
+
+- Archivo: `test/generator.test.ts`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: 15 tests con `node:test` (input por defecto, escalado por personas, vegano, vegetariano, presupuesto, overrides y compra, duración 31 días). El test vegano que documentaba la imposibilidad del plan se convierte en test de plan vegano completo (5 desayunos veganos ya en catálogo); el coordinador lo corrigió antes de subir porque el lote de recetas ya estaba en `main`.
+
+- Archivo: `scripts/run-tests.mjs`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: empaqueta el test con esbuild (ya presente por Vite) y lo ejecuta con `node --test`; sin dependencias nuevas.
+
+- Archivo: `.github/workflows/ci.yml`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: workflow gratuito en cada push a `main`: checkout, Node 22, `npm ci`, `npm run build`, `npm test`.
+
+- Archivo: `docs/tecnica.md`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: documentada la fórmula de boosters y la revisión de `disallowedFoodIds`.
+
+### Razones del cambio
+
+- Completar los 6 pendientes de [0007] y dejar el proyecto con tests y CI, sin inventar datos y sin costes.
+
+### Problemas resueltos
+
+- Ver CHANGELOG [0008]: iconos PWA, accesibilidad, calendario, boosters, variedad de recetas, plan vegano imposible, sin tests/CI y dependencia sin uso.
+
+### Decisiones tecnicas tomadas
+
+- PNG generados en `prebuild` por la limitación de la API de texto de GitHub para binarios.
+- Tope de boosters del 25 % del objetivo diario, conservador y basado solo en datos del repo.
+- Tests con `node:test` + esbuild, sin vitest ni dependencias nuevas.
+- Subida final agrupada en un solo `push_files` con 8 archivos, tras verificación local completa.
+
+### Dependencias anadidas o eliminadas
+
+- Eliminadas runtime: `recharts`.
+- Anadidas: ninguna.
+
+### Configuraciones alteradas
+
+- `package.json`, `package-lock.json`, `.github/workflows/ci.yml` (nuevo).
+
+### Proximos pasos pendientes
+
+- Vitamina D (~55 %) y B12 vegana (~66 %): revisar el tope del 25 % solo para esos nutrientes o añadir una fuente de vitamina D al catálogo, con revisión nutricional.
+- Vigilar el primer run de GitHub Actions en verde tras esta subida.
+
+### Estado del proyecto
+
+- Los 6 pendientes de [0007] están completados; el lote final (tests, CI, `recharts`, docs) se subió en un solo envío a `main` tras pasar `npm ci`, 15 tests y build con 44 módulos en local.
+- La app sigue en vivo en https://alimentacion-saludable-paiporta.vercel.app con despliegue automático desde `main`.
+
+---
+
 ## [0007] 2026-12-08 00:40:00 +01:00 - feat: mejora profunda, coherencia calendario-compras, SEO real, accesibilidad y PWA
 
 ### Contexto previo

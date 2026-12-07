@@ -14,6 +14,64 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0008] 2026-12-08 00:55:54 +01:00 - feat: iconos PNG generados en el build, accesibilidad completa, boosters por dosis, 18 recetas nuevas, tests y CI
+
+### Contexto previo
+
+Tras la mejora profunda [0007] quedaban 6 pendientes: PNG 192/512 y favicon.ico (la API de GitHub solo admite texto y no sube binarios); labels sin `htmlFor` ni `aria-live` en Inicio y Recetas; título de receta truncado a la primera palabra en el calendario y «Cambiar receta» que ciclaba a ciegas; boosters con dosis fijas que no escalaban por personas y con la vitamina K apoyada en lechuga (0 mcg/100 g en el catálogo); piscina de recetas pequeña (comida 5, desayuno vegano 0 compliant, misma comida cada semana) y `disallowedFoodIds` sin justificar; sin tests ni CI y con `recharts` declarado sin uso. Además, cada escritura en GitHub pedía su propia aprobación, así que David pidió agrupar los cambios en pocos envíos y verificar el build en local antes de subir.
+
+### Cambios realizados
+
+- `scripts/generate-icons.mjs` (nuevo) y `package.json` (`prebuild`): iconos PNG 192/512 y favicon.ico generados en el build desde el SVG existente, sin dependencias nuevas; los PNG no existen como archivos en el repo porque la API de texto no admite binarios, se materializan en `public/` antes de `vite build`. `public/manifest.webmanifest` referencia los PNG (192 any, 512 any y maskable) e `index.html` enlaza `favicon.ico` y `apple-touch-icon` a `icon-192.png`.
+- `src/pages/HomePage.tsx` y `src/pages/RecipesPage.tsx`: `htmlFor`/`id` en todos los controles del formulario y de filtros/buscador; `aria-live="polite"` en avisos, resultados y contenido que cambia; `role="alert"` en errores; `aria-pressed` en botones de día y galería.
+- `src/pages/CalendarPage.tsx` y `src/styles.css`: título completo de la receta a 2 líneas (eliminado `split(" ")[0]`); «Cambiar receta» abre la lista de recetas elegibles para ese hueco (mismo filtro del generador, con nombre completo, minutos y kcal) y aplica el cambio con overrides persistentes; tarjetas de día enfocables por teclado.
+- `src/lib/generator.ts` y `src/data/catalog.ts`: boosters rediseñados con dosis calculada desde el déficit real (`déficitDiarioPorPersona / nutrientePor100g`), tope conservador del 25 % del objetivo diario por persona, escalado por personas y sin duplicar alimentos; 18 recetas nuevas (50 → 68) solo con alimentos del catálogo, todas compliant (≤20 min, ≤5 ingredientes, ≤3,5 €/ración); `disallowedFoodIds` reducido a salmón (coste) y levadura nutricional (coste/disponibilidad); el plan vegano ya se genera (antes fallaba por falta de desayuno).
+- `test/generator.test.ts` (nuevo), `scripts/run-tests.mjs` (nuevo) y `.github/workflows/ci.yml` (nuevo): 15 tests del generador con `node:test` y esbuild (sin dependencias nuevas), script `npm test`, y CI gratuita que hace `npm ci`, `npm run build` y `npm test` en cada push a `main`.
+- `package.json` y `package-lock.json`: eliminado `recharts` (0 usos en todo el repo, 38 entradas del lock); añadidos scripts `prebuild` y `test`. Verificación local antes de subir: `npm ci` OK (74 paquetes), `npm test` 15/15 en verde y `npm run build` OK (44 módulos).
+- `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0008] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- Completar los 6 pendientes de [0007] sin inventar datos nutricionales ni precios, y sin romper el build ni el despliegue gratuito.
+- Agrupar las subidas en un solo envío grande para no pedir aprobación archivo por archivo.
+
+### Problemas resueltos
+
+- Iconos PWA incompletos (solo SVG, sin PNG ni favicon.ico).
+- Controles sin etiqueta accesible y cambios de contenido no anunciados.
+- Título truncado y cambio de receta a ciegas en el calendario.
+- Boosters con dosis fijas, sin escalar por personas y con vitamina K imposible.
+- Plan vegano imposible de generar y variedad semanal escasa.
+- Sin tests ni CI; dependencia sin uso en el bundle.
+
+### Decisiones tecnicas tomadas
+
+- PNG generados en `prebuild` en vez de binarios en el repo, por la limitación de la API de texto de GitHub.
+- Tope de boosters del 25 % del objetivo diario, anotado como conservador y basado solo en datos del propio repo.
+- Tests con `node:test` + esbuild (ya presente por Vite), sin añadir vitest ni dependencias nuevas.
+- El test vegano que antes documentaba la imposibilidad del plan vegano se convierte en test de plan vegano completo, porque el catálogo ya tiene 5 desayunos veganos.
+
+### Dependencias anadidas o eliminadas
+
+- Eliminadas runtime: `recharts`.
+- Anadidas: ninguna.
+
+### Configuraciones alteradas
+
+- `package.json` (scripts `prebuild` y `test`; sin `recharts`).
+- `package-lock.json` (38 entradas del subárbol de `recharts` eliminadas).
+- `.github/workflows/ci.yml` (nuevo).
+
+### Proximos pasos pendientes
+
+- Vitamina D (~55 %) y B12 vegana (~66 %): el tope del 25 % impide cerrar esos déficits; revisar el tope solo para esos nutrientes o añadir una fuente de vitamina D al catálogo, con revisión nutricional.
+- Vigilar el primer run de GitHub Actions en verde (`npm ci` + build + tests) tras esta subida.
+
+### Estado del proyecto
+
+- Los 6 pendientes de [0007] están completados y verificados en local (`npm ci`, 15 tests, build con 44 módulos) antes de subir en un solo envío a `main`.
+- La app sigue en vivo en https://alimentacion-saludable-paiporta.vercel.app con despliegue automático desde `main`.
+
 ## [0007] 2026-12-08 00:40:00 +01:00 - feat: mejora profunda, coherencia calendario-compras, SEO real, accesibilidad y PWA
 
 ### Contexto previo

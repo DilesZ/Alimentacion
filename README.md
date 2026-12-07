@@ -43,7 +43,7 @@ Regla de continuidad para futuros cambios:
 - Despliegue: Vercel (plan gratuito) con `vercel.json`. La app esta publicada en https://alimentacion-saludable-paiporta.vercel.app y cada subida a `main` la redespliega.
 - UX actual: menu responsive con hamburguesa, breadcrumbs, transiciones suaves, hover states y layouts adaptativos por breakpoint.
 - Rendimiento actual: lazy loading de paginas, imagenes SVG generadas localmente, metadatos dinamicos por ruta, `service worker` basico y build validado.
-- Validacion actual: build verificado con `npm run build`.
+- Validacion actual: build verificado con `npm run build`; tests con `npm test` (15 tests del generador) y CI en GitHub Actions en cada push a `main`.
 
 ## Despliegue en Vercel (gratuito)
 
@@ -68,6 +68,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 - Se añade licencia MIT, `vercel.json` para SPA, metadatos SEO (Open Graph y Twitter Card), `robots.txt` y `sitemap.xml`, exportación a PDF del plan mensual y de la lista de la compra (imprimir desde el navegador) y persistencia en `localStorage` del carrito y de los cambios manuales de recetas del calendario.
 - Se cambia el valor por defecto del plan a 1 persona (antes 2); el presupuesto sigue siendo 250€ por persona y mes.
 - Mejora profunda: compra coherente con el calendario (boosters y cambios manuales incluidos), SEO con el dominio real, accesibilidad (skip link, foco visible, contraste) y PWA real (manifiesto y service worker v2).
+- Continuación [0008]: iconos PNG 192/512 y favicon.ico generados en el build (`scripts/generate-icons.mjs` con `prebuild`); etiquetas `htmlFor` y `aria-live` en Inicio y Recetas; calendario con título completo a 2 líneas y «Cambiar receta» con lista de recetas elegibles; boosters con dosis calculada desde el déficit (tope 25 % del objetivo diario) y 18 recetas nuevas (50 → 68), con el plan vegano ya generable; tests del generador (`npm test`, 15 tests) y CI en GitHub Actions; `recharts` eliminado (sin uso).
 
 ## Arranque local
 
@@ -84,12 +85,13 @@ npm run build
 
 ## Dependencias y configuracion actual
 
-- Dependencias runtime declaradas en `package.json`: `react`, `react-dom`, `react-router-dom`, `recharts`.
+- Dependencias runtime declaradas en `package.json`: `react`, `react-dom`, `react-router-dom`.
 - Dependencias de desarrollo: `typescript`, `vite`, `@vitejs/plugin-react`, `@types/react`, `@types/react-dom`.
 - Scripts disponibles:
   - `npm run dev`
   - `npm run build`
   - `npm run preview`
+  - `npm test`
 - Configuracion relevante:
   - `index.html` con metadatos base SEO y responsive.
   - `tsconfig.json` y `tsconfig.node.json` para compilacion TypeScript.
