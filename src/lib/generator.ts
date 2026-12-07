@@ -5,6 +5,7 @@ import {
   GeneratorInput,
   MealType,
   MonthlyPlan,
+  NutrientKey,
   Recipe,
   RecipeIngredient,
   ShoppingListItem,
@@ -23,17 +24,26 @@ const mealWeights: Record<MealType, number> = {
   cena: 0.3
 };
 
-const disallowedFoodIds = new Set([
-  "avocado",
-  "chia",
-  "hummus",
-  "nutritional_yeast",
-  "quinoa",
-  "salmon",
-  "soy_milk",
-  "tofu",
-  "uv_mushrooms"
-]);
+// Revisión de alimentos excluidos del plan (2026-12-08): solo se excluye un
+// alimento cuando hay un motivo concreto y documentado. Las alergias y las
+// dietas ya las filtran isRecipeAllowed / isBoosterFoodAllowed, así que no
+// hace falta bloquear aquí ningún alimento por esos motivos.
+// - salmon: COSTE. Una ración normal (200 g) cuesta ~3,87 € solo en salmón
+//   (5,80 € / 300 g en Mercadona) y rompería por sí sola el tope de
+//   3,5 €/ración de isRecipePlanCompliant.
+// - nutritional_yeast: COSTE POR GRAMO y DISPONIBILIDAD. Es el alimento más
+//   caro del catálogo por gramo (3,45 € / 150 g) y su disponibilidad es
+//   "media" en ambas cadenas; además su B12 es tan concentrada (17 mcg/100 g)
+//   que pequeñas variaciones en gramos disparan ese nutriente.
+// Eliminados de la lista por no tener motivo (2026-12-08):
+// - avocado, chia, hummus, quinoa, soy_milk, tofu, uv_mushrooms: de precio
+//   medio o bajo, disponibilidad alta y sin alérgenos más allá de los que ya
+//   filtra el sistema de alergias. Varios son clave en modo vegano: el tofu y
+//   la bebida de soja son las principales fuentes veganas de proteína, calcio
+//   y B12, y los champiñones UV son la única fuente vegana de vitamina D del
+//   catálogo además de la soja fortificada. Bloquearlos dejaba el plan vegano
+//   sin desayunos y sin apenas variedad.
+const disallowedFoodIds = new Set(["salmon", "nutritional_yeast"]);
 
 const preferredCuisineBonus = (recipe: Recipe, preferences: string[]) => {
   if (preferences.length === 0) {
@@ -334,18 +344,86 @@ const calculateBudgetStatus = (totalCost: number, budget: number): MonthlyPlan["
   return "excedido";
 };
 
-const nutrientBoosters: Record<string, { foodId: string; grams: number; nutrients: (keyof import("../types").NutrientSet)[] }> = {
-  vitaminD: { foodId: "egg", grams: 50, nutrients: ["vitaminD", "vitaminB12", "protein"] },
-  vitaminB12: { foodId: "egg", grams: 50, nutrients: ["vitaminB12", "protein"] },
-  calcium: { foodId: "milk", grams: 100, nutrients: ["calcium", "protein"] },
-  iron: { foodId: "lentils", grams: 50, nutrients: ["iron", "protein", "fiber"] },
-  vitaminC: { foodId: "orange", grams: 50, nutrients: ["vitaminC"] },
-  vitaminA: { foodId: "carrot", grams: 50, nutrients: ["vitaminA", "fiber"] },
-  vitaminE: { foodId: "almonds", grams: 15, nutrients: ["vitaminE", "fat"] },
-  vitaminK: { foodId: "lettuce", grams: 30, nutrients: ["vitaminK"] },
-  magnesium: { foodId: "almonds", grams: 20, nutrients: ["magnesium", "vitaminE"] },
-  zinc: { foodId: "chicken", grams: 30, nutrients: ["zinc", "protein"] },
-  fiber: { foodId: "lentils", grams: 30, nutrients: ["fiber", "iron"] }
+// ---------------------------------------------------------------------------
+// BOOSTERS (rediseño 2026-12-08)
+// ---------------------------------------------------------------------------
+// Antes los boosters eran gramos fijos inventados (p. ej. 50 g de huevo para
+// vitamina D) que no tenían en cuenta el déficit real, no se escalaban por
+// personas y, en el caso de la vitamina K, usaban lechuga, que en el catálogo
+// tiene 0 mcg de vitamina K por 100 g. Ahora la dosis se calcula desde los
+// nutrientes por 100 g del propio catálogo y el déficit real del plan.
+//
+// FÓRMULA (por persona y día, para cada nutriente con cobertura < 90 %):
+//   déficitDiarioPorPersona = (objetivoMensual - totalActual) / (días * personas)
+//   gramosParaCubrirDéficit = déficitDiarioPorPersona / (nutrientePor100g / 100)
+//   gramosTope = (0,25 * objetivoDiarioPorPersona) / (nutrientePor100g / 100)
+//   dosis = min(gramosParaCubrirDéficit, gramosTope), redondeada HACIA ABAJO
+//           a múltiplos de 5 g (así nunca se supera el objetivo ni el tope).
+//   Si la dosis queda por debajo de 10 g por persona y día, se omite: es una
+//   cantidad impracticable en cocina y en la lista de la compra.
+//
+// TOPE CONSERVADOR: un booster no aporta en un día más del 25 % del objetivo
+// diario por persona de ese nutriente. Es un tope conservador definido desde
+// el propio repo (no hay límites superiores de fuentes externas en el
+// catálogo): la dosis se limita además al déficit real cuando este es menor
+// que el tope, así que el nutriente nunca supera el objetivo por culpa de un
+// booster. En ningún caso un booster puede por sí solo disparar un nutriente
+// a valores absurdos.
+// La dosis final se escala por personas (gramosPorDía = dosis * personas) y
+// se añade al desayuno de cada día, fusionándose con la línea existente si el
+// desayuno ya lleva ese alimento (sin duplicar el mismo alimento en un día).
+// Cada alimento solo se usa una vez como booster en todo el mes: si un
+// alimento ya cubre un nutriente, el siguiente nutriente usa su siguiente
+// candidato. Los candidatos se prueban en orden y solo valen si respetan la
+// dieta y las alergias (isBoosterFoodAllowed) y si aportan algo de ese
+// nutriente en el catálogo (nutrientePor100g > 0).
+// ---------------------------------------------------------------------------
+
+// Solo se refuerzan micronutrientes y fibra: energía, proteínas, hidratos y
+// grasas dependen de la elección de recetas, no de un refuerzo puntual.
+const BOOSTER_COVERAGE_THRESHOLD = 90; // % de cobertura mensual por debajo de la cual se refuerza
+const BOOSTER_MAX_DAILY_SHARE = 0.25; // tope conservador: 25 % del objetivo diario por persona
+const BOOSTER_MIN_GRAMS_PER_PERSON = 10; // dosis mínima practicable por persona y día
+const BOOSTER_GRAM_STEP = 5; // la dosis se redondea hacia abajo a múltiplos de 5 g
+
+const nutrientBoosterCandidates: Record<string, string[]> = {
+  vitaminD: ["uv_mushrooms", "egg", "sardines"],
+  vitaminB12: ["egg", "sardines", "soy_milk"],
+  calcium: ["milk", "soy_milk", "tofu", "sardines"],
+  iron: ["lentils", "spinach", "cocoa_powder"],
+  vitaminC: ["orange", "kiwi", "broccoli"],
+  vitaminA: ["carrot", "sweet_potato", "spinach"],
+  vitaminE: ["almonds", "olive_oil"],
+  vitaminK: ["spinach", "broccoli", "olive_oil"],
+  magnesium: ["almonds", "cocoa_powder", "oats"],
+  zinc: ["chickpeas", "lentils", "chicken", "oats"],
+  fiber: ["lentils", "chickpeas", "oats", "almonds"]
+};
+
+// Dosis en gramos por persona y día para cubrir (hasta el tope) el déficit de
+// un nutriente con un alimento concreto. Devuelve null si el alimento no
+// aporta ese nutriente o si la dosis resultante no es practicable.
+const calculateBoosterGramsPerPerson = (
+  foodId: string,
+  nutrientKey: NutrientKey,
+  deficitPerPersonPerDay: number,
+  dailyTargetPerPerson: number
+): number | null => {
+  const food = foodMap[foodId];
+  if (!food) {
+    return null;
+  }
+
+  const per100g = food.nutrientsPer100g[nutrientKey];
+  if (!per100g || per100g <= 0) {
+    return null;
+  }
+
+  const gramsForDeficit = (deficitPerPersonPerDay / per100g) * 100;
+  const gramsForCap = ((BOOSTER_MAX_DAILY_SHARE * dailyTargetPerPerson) / per100g) * 100;
+  const grams = Math.floor(Math.min(gramsForDeficit, gramsForCap) / BOOSTER_GRAM_STEP) * BOOSTER_GRAM_STEP;
+
+  return grams >= BOOSTER_MIN_GRAMS_PER_PERSON ? grams : null;
 };
 
 const applyBoosters = (
@@ -372,43 +450,75 @@ const applyBoosters = (
   const nutrientKeys = Object.keys(monthlyTarget) as (keyof typeof monthlyTarget)[];
 
   for (const nutrientKey of nutrientKeys) {
+    const candidates = nutrientBoosterCandidates[nutrientKey];
+    if (!candidates) {
+      continue;
+    }
+
     const target = monthlyTarget[nutrientKey];
     const current = currentTotals[nutrientKey] ?? 0;
     const coverage = target > 0 ? (current / target) * 100 : 100;
 
-    if (coverage < 90 && nutrientBoosters[nutrientKey]) {
-      const booster = nutrientBoosters[nutrientKey];
-      // No repetir el mismo alimento y no añadir boosters que violen
-      // la dieta o las alergias (en modo vegano nunca se añade huevo,
-      // leche ni pollo).
-      if (boostedFoodIds.has(booster.foodId) || !isBoosterFoodAllowed(booster.foodId, input)) {
+    if (coverage >= BOOSTER_COVERAGE_THRESHOLD) {
+      continue;
+    }
+
+    // Déficit mensual repartido por persona y día, y objetivo diario por
+    // persona (el objetivo mensual ya incluye días y personas).
+    const deficitPerPersonPerDay = (target - current) / (input.days * input.people);
+    const dailyTargetPerPerson = target / (input.days * input.people);
+    if (deficitPerPersonPerDay <= 0 || dailyTargetPerPerson <= 0) {
+      continue;
+    }
+
+    // Primer candidato permitido por dieta/alergias, no usado ya como
+    // booster y con una dosis calculable y practicable.
+    let chosenFoodId: string | null = null;
+    let gramsPerPerson = 0;
+    for (const candidate of candidates) {
+      if (boostedFoodIds.has(candidate) || !isBoosterFoodAllowed(candidate, input)) {
         continue;
       }
-      boostedFoodIds.add(booster.foodId);
-      const nutrients = ingredientsToNutrients([{ foodId: booster.foodId, grams: booster.grams }]);
+      const grams = calculateBoosterGramsPerPerson(candidate, nutrientKey, deficitPerPersonPerDay, dailyTargetPerPerson);
+      if (grams === null) {
+        continue;
+      }
+      chosenFoodId = candidate;
+      gramsPerPerson = grams;
+      break;
+    }
 
-      let boostedDayCount = 0;
-      for (let dayIndex = 0; dayIndex < currentDays.length; dayIndex++) {
-        const breakfast = currentDays[dayIndex].meals.find(m => m.mealType === "desayuno");
-        if (breakfast) {
-          // Si el desayuno ya lleva ese alimento, se fusionan los gramos
-          // en la misma línea en vez de añadir el alimento dos veces.
-          const existing = breakfast.scaledIngredients.find((ingredient) => ingredient.foodId === booster.foodId);
-          if (existing) {
-            existing.grams = round(existing.grams + booster.grams);
-          } else {
-            breakfast.scaledIngredients.push({ foodId: booster.foodId, grams: booster.grams });
-          }
-          breakfast.nutrients = addNutrients(breakfast.nutrients, nutrients);
-          boostedDayCount++;
+    if (!chosenFoodId) {
+      continue;
+    }
+
+    boostedFoodIds.add(chosenFoodId);
+    // La dosis se escala por personas: el desayuno lleva la cantidad total
+    // del hogar, no la de una sola persona.
+    const gramsPerDay = gramsPerPerson * input.people;
+    const nutrients = ingredientsToNutrients([{ foodId: chosenFoodId, grams: gramsPerDay }]);
+
+    let boostedDayCount = 0;
+    for (let dayIndex = 0; dayIndex < currentDays.length; dayIndex++) {
+      const breakfast = currentDays[dayIndex].meals.find(m => m.mealType === "desayuno");
+      if (breakfast) {
+        // Si el desayuno ya lleva ese alimento, se fusionan los gramos
+        // en la misma línea en vez de añadir el alimento dos veces.
+        const existing = breakfast.scaledIngredients.find((ingredient) => ingredient.foodId === chosenFoodId);
+        if (existing) {
+          existing.grams = round(existing.grams + gramsPerDay);
+        } else {
+          breakfast.scaledIngredients.push({ foodId: chosenFoodId, grams: gramsPerDay });
         }
+        breakfast.nutrients = addNutrients(breakfast.nutrients, nutrients);
+        boostedDayCount++;
       }
+    }
 
-      // Actualizar los totales acumulados tras cada booster, para que el
-      // siguiente nutriente se evalúe con la cobertura real ya reforzada.
-      if (boostedDayCount > 0) {
-        currentTotals = addNutrients(currentTotals, multiplyNutrients(nutrients, boostedDayCount));
-      }
+    // Actualizar los totales acumulados tras cada booster, para que el
+    // siguiente nutriente se evalúe con la cobertura real ya reforzada.
+    if (boostedDayCount > 0) {
+      currentTotals = addNutrients(currentTotals, multiplyNutrients(nutrients, boostedDayCount));
     }
   }
 

@@ -840,6 +840,74 @@ export const recipes: Recipe[] = [
       "Sirve la tortilla con el pan y el queso."
     ]
   ),
+  // DESAYUNOS VEGANOS (2026-12-08): antes no había ninguno que pasara el
+  // filtro vegano (la fruta con miel no es vegana), así que el plan vegano
+  // no se podía generar. Todos usan solo alimentos con etiqueta "vegano".
+  recipe(
+    "breakfast-soja-cacao",
+    "Bebida de soja con cacao, platano y mermelada",
+    "desayuno",
+    5,
+    ["vegano", "sin_gluten"],
+    [["soy_milk", 300], ["cocoa_powder", 15], ["banana", 150], ["mermelada", 30]],
+    [
+      "Calienta un poco la bebida de soja.",
+      "Anade el cacao y mezcla bien.",
+      "Sirve con platano en rodajas y mermelada."
+    ]
+  ),
+  recipe(
+    "breakfast-bol-fruta",
+    "Bol de fruta con almendras y chia",
+    "desayuno",
+    5,
+    ["vegano", "sin_gluten"],
+    [["banana", 150], ["apple", 150], ["orange", 150], ["almonds", 30], ["chia", 15]],
+    [
+      "Lava y pela la fruta.",
+      "Cortala en trozos y ponla en un bol.",
+      "Anade las almendras y la chia por encima."
+    ]
+  ),
+  recipe(
+    "breakfast-tofu-revuelto",
+    "Tofu revuelto con tomate y espinacas",
+    "desayuno",
+    10,
+    ["vegano", "sin_gluten"],
+    [["tofu", 150], ["tomato", 100], ["spinach", 50], ["olive_oil", 10]],
+    [
+      "Desmenuza el tofu con un tenedor.",
+      "Saltéalo con el tomate y las espinacas en aceite.",
+      "Sirve caliente."
+    ]
+  ),
+  recipe(
+    "breakfast-batido-soja",
+    "Batido de soja con platano, cacao y almendras",
+    "desayuno",
+    3,
+    ["vegano", "sin_gluten"],
+    [["soy_milk", 300], ["banana", 150], ["cocoa_powder", 10], ["almonds", 20]],
+    [
+      "Pon la bebida de soja y el platano en la batidora.",
+      "Anade el cacao y las almendras.",
+      "Bate y sirve frio."
+    ]
+  ),
+  recipe(
+    "breakfast-quinoa-fruta",
+    "Quinoa con bebida de soja y fruta",
+    "desayuno",
+    15,
+    ["vegano", "sin_gluten"],
+    [["quinoa", 150], ["soy_milk", 200], ["banana", 100], ["apple", 100]],
+    [
+      "Cuece la quinoa y dejala templar.",
+      "Anade la bebida de soja.",
+      "Sirve con platano y manzana en trozos."
+    ]
+  ),
 
   // SNACKS / MEDIA MAÑANA - mas abundantes
   recipe(
@@ -888,6 +956,19 @@ export const recipes: Recipe[] = [
     [
       "Come la barrita.",
       "Añade una fruta."
+    ]
+  ),
+  recipe(
+    "snack-chia-soja",
+    "Bebida de soja con chia y platano",
+    "media_manana",
+    5,
+    ["vegano", "sin_gluten"],
+    [["soy_milk", 250], ["chia", 20], ["banana", 100]],
+    [
+      "Mezcla la bebida de soja con la chia.",
+      "Deja reposar 3 minutos.",
+      "Anade el platano en rodajas."
     ]
   ),
 
@@ -1087,6 +1168,114 @@ export const recipes: Recipe[] = [
       "Sirve con ensalada y aceite."
     ]
   ),
+  // COMIDAS NUEVAS (2026-12-08): solo 5 de las 15 comidas pasaban
+  // isRecipePlanCompliant (<=20 min, <=5 ingredientes, <=3,5 €/ración), así
+  // que la misma comida se repetía cada semana. Con estas 8, las comidas
+  // compatibles pasan de 5 a 13 y la rotación semanal varía.
+  recipe(
+    "lunch-garbanzos-tomate",
+    "Garbanzos con tomate, cebolla y zanahoria",
+    "comida",
+    15,
+    ["vegano", "sin_gluten"],
+    [["chickpeas", 300], ["tomato_sauce", 200], ["onion", 100], ["carrot", 100], ["olive_oil", 10]],
+    [
+      "Sofríe la cebolla y la zanahoria en aceite.",
+      "Añade los garbanzos y la salsa de tomate.",
+      "Cocina 10 minutos y sirve."
+    ]
+  ),
+  recipe(
+    "lunch-arroz-lentejas",
+    "Arroz con lentejas y verduras",
+    "comida",
+    20,
+    ["vegano", "sin_gluten"],
+    [["rice", 200], ["lentils", 250], ["carrot", 100], ["onion", 80], ["olive_oil", 10]],
+    [
+      "Cuece el arroz por un lado y las lentejas por otro.",
+      "Sofríe la cebolla y la zanahoria.",
+      "Mezcla todo y sirve."
+    ]
+  ),
+  recipe(
+    "lunch-tofu-verduras",
+    "Tofu salteado con brocoli, arroz integral y tomate",
+    "comida",
+    15,
+    ["vegano", "sin_gluten"],
+    [["tofu", 200], ["broccoli", 150], ["brown_rice", 150], ["tomato", 100], ["olive_oil", 10]],
+    [
+      "Cuece el arroz integral.",
+      "Saltea el tofu en dados con el brócoli.",
+      "Sirve con el arroz y el tomate."
+    ]
+  ),
+  recipe(
+    "lunch-ensalada-garbanzos",
+    "Ensalada de garbanzos con lechuga y tomate",
+    "comida",
+    10,
+    ["vegano", "sin_gluten"],
+    [["chickpeas", 250], ["lettuce", 100], ["tomato", 150], ["onion", 50], ["olive_oil", 10]],
+    [
+      "Lava y corta la lechuga, el tomate y la cebolla.",
+      "Añade los garbanzos.",
+      "Aliña con aceite y sirve."
+    ]
+  ),
+  recipe(
+    "lunch-pasta-brocoli",
+    "Pasta integral con brocoli y tomate",
+    "comida",
+    20,
+    ["vegetariano"],
+    [["whole_pasta", 200], ["broccoli", 150], ["tomato_sauce", 200], ["olive_oil", 10]],
+    [
+      "Cuece la pasta y el brócoli.",
+      "Calienta la salsa de tomate.",
+      "Mezcla todo y añade un poco de aceite."
+    ]
+  ),
+  recipe(
+    "lunch-pollo-arroz-rapido",
+    "Pollo a la plancha con arroz y zanahoria",
+    "comida",
+    20,
+    ["sin_gluten"],
+    [["chicken", 150], ["rice", 200], ["carrot", 100], ["olive_oil", 10]],
+    [
+      "Cuece el arroz.",
+      "Cocina el pollo a la plancha.",
+      "Sirve con la zanahoria salteada."
+    ]
+  ),
+  recipe(
+    "lunch-pisto-huevo",
+    "Pisto de patata y tomate con huevo",
+    "comida",
+    20,
+    ["vegetariano", "sin_gluten"],
+    [["potato", 250], ["tomato", 150], ["onion", 100], ["egg", 100], ["olive_oil", 15]],
+    [
+      "Sofríe la cebolla y la patata en aceite.",
+      "Añade el tomate y cocina 10 minutos.",
+      "Sirve con el huevo."
+    ]
+  ),
+  recipe(
+    "lunch-quinoa-verduras",
+    "Quinoa con boniato, brocoli y tomate",
+    "comida",
+    20,
+    ["vegano", "sin_gluten"],
+    [["quinoa", 200], ["sweet_potato", 150], ["broccoli", 100], ["tomato", 100], ["olive_oil", 10]],
+    [
+      "Cuece la quinoa.",
+      "Asa el boniato en dados y cuece el brócoli.",
+      "Mezcla todo con el tomate y el aceite."
+    ]
+  ),
 
   // MERIENDAS - algo dulce y abundante
   recipe(
@@ -1213,6 +1402,31 @@ export const recipes: Recipe[] = [
       "Derrites el chocolate en un vaso.",
       "Añade la leche caliente.",
       "Remueve y sirve."
+    ]
+  ),
+  recipe(
+    "snack-soja-cacao",
+    "Bebida de soja con cacao y platano",
+    "merienda",
+    2,
+    ["vegano", "sin_gluten"],
+    [["soy_milk", 300], ["cocoa_powder", 15], ["banana", 100]],
+    [
+      "Mezcla la bebida de soja con el cacao.",
+      "Anade el platano en rodajas.",
+      "Sirve frio o templado."
+    ]
+  ),
+  recipe(
+    "snack-hummus-verdura",
+    "Hummus con zanahoria y tomate",
+    "merienda",
+    5,
+    ["vegano", "sin_gluten"],
+    [["hummus", 100], ["carrot", 100], ["tomato", 100]],
+    [
+      "Corta la zanahoria en bastones y el tomate en gajos.",
+      "Sirve con el hummus para mojar."
     ]
   ),
 
@@ -1371,6 +1585,32 @@ export const recipes: Recipe[] = [
       "Calienta las sardinas.",
       "Tosta el pan.",
       "Come insieme con aceite."
+    ]
+  ),
+  recipe(
+    "dinner-tofu-plancha",
+    "Tofu a la plancha con boniato y brocoli",
+    "cena",
+    15,
+    ["vegano", "sin_gluten"],
+    [["tofu", 200], ["sweet_potato", 200], ["broccoli", 100], ["olive_oil", 10]],
+    [
+      "Asa el boniato en dados.",
+      "Cocina el tofu a la plancha.",
+      "Sirve con el brócoli y aceite."
+    ]
+  ),
+  recipe(
+    "dinner-garbanzos-espinacas",
+    "Garbanzos con espinacas y tomate",
+    "cena",
+    15,
+    ["vegano", "sin_gluten"],
+    [["chickpeas", 250], ["spinach", 100], ["tomato", 100], ["onion", 50], ["olive_oil", 10]],
+    [
+      "Sofríe la cebolla en aceite.",
+      "Añade los garbanzos, las espinacas y el tomate.",
+      "Cocina 10 minutos y sirve."
     ]
   )
 ];
