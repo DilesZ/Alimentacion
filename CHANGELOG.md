@@ -14,6 +14,37 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0006] 2026-12-08 00:10:14 +01:00 - feat: valor por defecto del plan para 1 persona
+
+### Contexto previo
+
+El valor inicial del generador era de 2 personas (`people: 2` en `src/app/PlannerProvider.tsx`), con 30 días y 250€ de presupuesto mensual por persona. David pidió que el valor por defecto sea para una sola persona. No había ninguna mención a "2 personas" como valor por defecto en `README.md`, `docs/` ni `CHANGELOG.md`, así que no hubo que corregir textos antiguos, solo dejar explícito el nuevo valor por defecto.
+
+### Cambios realizados
+
+- `src/app/PlannerProvider.tsx`: `initialInput.people` pasa de 2 a 1. No se cambia `monthlyBudget` (250€, por persona), ni `days` (30), ni restricciones, ni preferencias.
+- `README.md`: se añade el valor por defecto al cargar (1 persona, 30 días, 250€ por persona y mes) y un punto en «Cambios realizados».
+- `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0006] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- El uso habitual de David es para una sola persona; el formulario ya permite cambiarlo entre 1 y 8, pero el valor inicial debe reflejar ese uso.
+- El presupuesto es por persona, así que no cambia: con 1 persona el presupuesto total del plan es 250€/mes y el coste estimado se reduce aproximadamente a la mitad respecto a 2 personas.
+
+### Problemas resueltos
+
+- El plan generado al cargar la app por primera vez era para 2 personas, con el doble de cantidades y de coste estimado.
+
+### Dependencias y configuracion
+
+- Dependencias anadidas: ninguna.
+- Configuraciones alteradas: ninguna.
+
+### Estado del proyecto
+
+- La aplicacion sigue siendo una SPA estatica sin backend ni variables de entorno.
+- El valor por defecto es 1 persona; el resto del comportamiento no cambia.
+
 ## [0005] 2026-12-07 23:46:00 +01:00 - feat: licencia MIT, despliegue en Vercel, exportacion a PDF y persistencia local
 
 ### Contexto previo
