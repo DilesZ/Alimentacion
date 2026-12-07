@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { usePageMeta } from "../app/usePageMeta";
 import { usePlanner } from "../app/PlannerProvider";
+import { usePersistentState } from "../lib/usePersistentState";
 import { getPageIllustration } from "../lib/media";
 import { formatNumber } from "../lib/nutrition";
 
@@ -8,8 +9,9 @@ type CartState = Record<string, number>;
 
 export default function ShoppingPage() {
   const { plan } = usePlanner();
-  const [cart, setCart] = useState<CartState>({});
-  const [selectedWeek, setSelectedWeek] = useState(1);
+  // El carrito y la semana elegida se guardan en localStorage y sobreviven entre sesiones.
+  const [cart, setCart] = usePersistentState<CartState>("alimentacion:cart-v1", {});
+  const [selectedWeek, setSelectedWeek] = usePersistentState<number>("alimentacion:shopping-week-v1", 1);
 
   usePageMeta({
     title: "Compras | Planificador Nutricional Saludable",
@@ -64,6 +66,16 @@ export default function ShoppingPage() {
           <p className="hero-subtitle">
             {flatItems.length} productos · {formatNumber(plan.totalEstimatedCost)}€ total
           </p>
+          <div className="hero-actions no-print">
+            <button className="action-btn" type="button" onClick={() => window.print()}>
+              🖨️ Imprimir lista de la compra
+            </button>
+            {totalSelected > 0 && (
+              <button className="action-btn action-btn-secondary" type="button" onClick={() => setCart({})}>
+                Vaciar carrito
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -219,6 +231,44 @@ export default function ShoppingPage() {
           </div>
         </aside>
       </div>
+
+      {/* VERSIÓN PARA IMPRIMIR (PDF): solo visible en @media print */}
+      <section className="print-only" aria-hidden="true">
+        <h1>Lista de la compra mensual — Planificador Nutricional Saludable</h1>
+        <p>
+          {flatItems.length} productos · {formatNumber(plan.totalEstimatedCost)}€ total estimado · {plan.input.people} personas
+        </p>
+        {plan.shoppingList.map((group) => (
+          <div key={`${group.chain}-${group.section}`} className="print-group">
+            <h2>
+              {group.chain} · {group.section}
+            </h2>
+            <ul>
+              {group.items.map((item) => (
+                <li key={item.foodId}>
+                  {item.productName} — {formatNumber(item.gramsNeeded)}g · {item.packsNeeded}{" "}
+                  {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)}€
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {cartItems.length > 0 && (
+          <div className="print-cart">
+            <h2>
+              Tu carrito seleccionado ({formatNumber(cartTotal)}€)
+            </h2>
+            <ul>
+              {cartItems.map((item) => (
+                <li key={item.foodId}>
+                  {item.productName} x{item.selectedPacks} —{" "}
+                  {formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))}€
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

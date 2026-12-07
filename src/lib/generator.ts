@@ -78,7 +78,7 @@ const isRecipeAllowed = (recipe: Recipe, input: GeneratorInput) => {
   return true;
 };
 
-const getAllowedRecipesByMeal = (input: GeneratorInput): Record<MealType, Recipe[]> => {
+export const getAllowedRecipesByMeal = (input: GeneratorInput): Record<MealType, Recipe[]> => {
   const filtered = recipes.filter((recipe) => isRecipeAllowed(recipe, input) && isRecipePlanCompliant(recipe));
   const groups = mealOrder.reduce(
     (accumulator, mealType) => {
