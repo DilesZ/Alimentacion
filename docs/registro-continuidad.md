@@ -54,6 +54,68 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0006] 2026-12-08 00:10:14 +01:00 - feat: valor por defecto del plan para 1 persona
+
+### Contexto previo
+
+El valor inicial del generador era de 2 personas (`people: 2` en `src/app/PlannerProvider.tsx`), con 30 días y 250€ de presupuesto mensual por persona. David pidió que el valor por defecto sea para una sola persona. Se comprobó con búsqueda en el código que el único sitio con el valor por defecto hardcodeado a 2 es `initialInput` en `PlannerProvider.tsx` (el formulario de `HomePage.tsx` ya permite de 1 a 8 personas, con mínimo 1, y muestra días, personas y coste por persona). No había menciones a "2 personas" como valor por defecto en `README.md`, `docs/` ni `CHANGELOG.md`.
+
+### Cambios realizados
+
+- Archivo: `src/app/PlannerProvider.tsx`
+- Lineas afectadas: `6`
+- Tipo de cambio: edicion
+- Detalle tecnico: `initialInput.people` pasa de 2 a 1. No se cambia `monthlyBudget` (250, por persona), ni `days` (30), ni restricciones, ni preferencias. `PlannerProvider` usa `useState(initialInput)` directamente, sin persistencia del formulario, así que cambiar `initialInput` basta para el valor por defecto al cargar por primera vez.
+
+- Archivo: `README.md`
+- Lineas afectadas: estado del proyecto y cambios realizados
+- Tipo de cambio: edicion
+- Detalle tecnico: se añade el valor por defecto al cargar (1 persona, 30 días, 250€ por persona y mes) y un punto en «Cambios realizados».
+
+- Archivo: `CHANGELOG.md`
+- Lineas afectadas: nueva entrada [0006]
+- Tipo de cambio: alta
+- Detalle tecnico: se registra el cambio con el mismo formato que la entrada [0005].
+
+- Archivo: `docs/registro-continuidad.md`
+- Lineas afectadas: nueva entrada [0006]
+- Tipo de cambio: alta
+- Detalle tecnico: se registra esta entrada siguiendo la plantilla obligatoria del archivo.
+
+### Razones del cambio
+
+- El uso habitual de David es para una sola persona; el valor inicial debe reflejarlo.
+- El presupuesto es por persona (`budgetStatus` se calcula con `monthlyBudget * people` y los ingredientes se escalan por `people` en `src/lib/generator.ts`), así que no hay que tocarlo: con 1 persona el presupuesto total es 250€/mes.
+
+### Problemas resueltos
+
+- El plan generado al cargar la app por primera vez era para 2 personas, con el doble de cantidades y de coste estimado.
+
+### Decisiones tecnicas tomadas
+
+- Cambiar solo el valor inicial, sin tocar la lógica del generador ni el rango del formulario (1 a 8 personas).
+- No añadir persistencia del formulario en este cambio: no existe `UserPreferencesProvider` y el alcance pedido es solo el valor por defecto.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Sustituir `TU-DOMINIO` en `public/robots.txt` y `public/sitemap.xml` por el dominio real de Vercel (pendiente de la PR #1, fuera de este cambio).
+- Valorar si la lista de la compra debe recalcularse con los cambios manuales del calendario (pendiente documentado).
+
+### Estado del proyecto
+
+- La aplicacion sigue siendo una SPA estatica sin backend ni variables de entorno.
+- El valor por defecto es 1 persona; el resto del comportamiento no cambia.
+
+---
+
 ## [0005] 2026-12-07 23:46:00 +01:00 - feat: licencia MIT, despliegue en Vercel, exportacion a PDF y persistencia local
 
 ### Contexto previo
