@@ -54,6 +54,191 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0007] 2026-12-08 00:40:00 +01:00 - feat: mejora profunda, coherencia calendario-compras, SEO real, accesibilidad y PWA
+
+### Contexto previo
+
+Una auditoría profunda encontró: la compra se calculaba sobre días sin boosters (los boosters no se compraban ni se pagaban); `applyBoosters` no actualizaba totales, duplicaba alimentos y violaba dietas (huevo/leche/pollo en modo vegano); kcal/día persona sin dividir por personas; presupuesto de Compras hardcodeado a 250; cambios manuales del calendario no llegaban a la compra; robots/sitemap con `TU-DOMINIO`; README con DashboardPage/UserPreferencesProvider/favoritos/ratings/timers/drag-and-drop que no existen; catálogo con `gluten_free_bread` duplicado, etiquetas que contradicen ingredientes y 18 `youtubeVideoId` huérfanos; 0 `htmlFor`; service worker que cacheaba todas las navegaciones bajo `/`; 25 clases CSS muertas. El código de los tres lotes (auditoría + contenido + diseño, con el lote CORE) ya estaba en `main` en el commit `a753c843`; faltaba solo documentarlo con esta entrada.
+
+### Cambios realizados
+
+- Archivo: `src/lib/generator.ts`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `toShoppingList` y `buildWeeklyShopping` trabajan sobre `boostedDays`; `applyBoosters` actualiza `currentTotals`, no duplica `foodId` (Set `boostedFoodIds`, fusiona gramos) y filtra por dieta/alergias (`isBoosterFoodAllowed`); nuevos exports `toShoppingList`, `buildWeeklyShopping`, `buildShoppingFromDays` y `applyOverridesToDays`.
+
+- Archivo: `src/app/PlannerProvider.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: generación inicial en `try/catch` con plan vacío seguro (`emptyPlan`) y error visible en vez de caída en blanco.
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: kcal/día persona dividiendo por personas; indicador «Cambios sin aplicar, pulsa Generar nuevo plan»; clamp personas 1-8 y presupuesto mínimo 80.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: resumen semanal por días visibles y por persona; aviso actualizado (los cambios manuales ya están incluidos en la compra).
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: compra derivada de días efectivos con overrides (clave `alimentacion:calendar-overrides-v1`), aviso de cambios manuales, disponibilidad y alternativas visibles, nota semanal vs mensual, presupuesto desde `plan.input.monthlyBudget`, carrito filtrado a productos vigentes.
+
+- Archivo: `src/data/catalog.ts`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: eliminado el duplicado de `gluten_free_bread` quedándose con la PRIMERA entrada (proteína 5 g, fibra 6 g, con hierro y magnesio; la segunda, que ganaba en `foodMap`, tenía proteína 8 g, fibra 3 g y categoría incoherente); esto cambia ligeramente nutrientes y coste frente al comportamiento anterior. `whole_pasta` con `alternativeIds` vaciado (`gluten_free_pasta` no existe). Etiquetas corregidas: breakfast-avena y breakfast-fruta sin vegano, lunch-lentejas sin vegano, breakfast-tostada-huevo/lunch-pizza/dinner-pasta-carbonara sin vegetariano, breakfast-yogurt/snack-yogurt/snack-merienda-yogurt/dinner-sardinas sin sin_gluten, miel sin vegano. `youtubeVideoId` reducido a solo snack-yogurt (18 huérfanos eliminados).
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: filtro con media_manana y merienda; nutrición escalada por porciones; estado vacío real «Sin resultados».
+
+- Archivo: `public/robots.txt`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: dominio real `alimentacion-saludable-paiporta.vercel.app` en las 4 rutas, sin comentarios-guía.
+
+- Archivo: `public/sitemap.xml`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: dominio real `alimentacion-saludable-paiporta.vercel.app` en las 4 rutas, `lastmod` 2026-12-08, sin comentarios-guía.
+
+- Archivo: `README.md`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: borrados DashboardPage, UserPreferencesProvider, favoritos, ratings, comentarios, timers, drag-and-drop, checkout, lista inteligente, dashboard y «5 comidas» (son 4); demo en vivo con URL real; boosters reales documentados; `App.tsx` descrito como solo enrutado; advertencia de que los precios no llevan fecha/fuente; se añade un punto en «Cambios realizados» para esta entrada [0007].
+
+- Archivo: `docs/tecnica.md`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: borradas las referencias a funciones inexistentes (DashboardPage, UserPreferencesProvider, favoritos, ratings, timers, drag-and-drop, checkout, lista inteligente, dashboard); boosters reales documentados; `App.tsx` descrito como solo enrutado.
+
+- Archivo: `docs/manual-usuario.md`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: borradas las funciones inexistentes; paso 6 de preferencias eliminado; «5 comidas» corregido a 4; advertencia de que los precios no llevan fecha/fuente.
+
+- Archivo: `docs/mantenimiento.md`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: borradas las funciones inexistentes; advertencia de que los precios no llevan fecha/fuente.
+
+- Archivo: `public/favicon.svg`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: favicon SVG nuevo para la PWA y la pestaña del navegador.
+
+- Archivo: `public/og.svg`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: alta
+- Detalle tecnico: imagen Open Graph/Twitter nueva (SVG) para compartir.
+
+- Archivo: `index.html`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `og:url`, `og:image`, `twitter:image` con `summary_large_image`, favicon y apple-touch-icon.
+
+- Archivo: `public/manifest.webmanifest`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `id` e iconos SVG añadidos.
+
+- Archivo: `public/sw.js`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: versión v2; las navegaciones se cachean bajo su propia URL (ya no todas bajo `/`); network-first para navegaciones; límite ~50 entradas; APP_SHELL con favicon.
+
+- Archivo: `src/main.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `console.warn` si falla el registro del service worker.
+
+- Archivo: `src/app/usePageMeta.ts`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: gestiona `og:url`/`og:image`/`twitter:image` y elimina el preload de data-URI.
+
+- Archivo: `src/components/MainLayout.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: skip link a `main#main-content`, `aria-label` dinámico y `aria-controls` en la hamburguesa.
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `:focus-visible` con outline visible, sin `outline:none`; skip-link; `prefers-reduced-motion`; contraste de secundarios a `#475569`; `.meal-name` a 2 líneas; móvil ≤640px con más aire; `:disabled` visible; 25 clases muertas eliminadas (checkout/video/timer/dashboard/draggable/unit-toggle/step-gallery/preference-list/availability-grid/chart-grid).
+
+- Archivo: `CHANGELOG.md`
+- Lineas afectadas: nueva entrada [0007]
+- Tipo de cambio: alta
+- Detalle tecnico: se registra el cambio con el mismo formato que la entrada [0006].
+
+- Archivo: `docs/registro-continuidad.md`
+- Lineas afectadas: nueva entrada [0007]
+- Tipo de cambio: alta
+- Detalle tecnico: se registra esta entrada siguiendo la plantilla obligatoria del archivo.
+
+### Razones del cambio
+
+- Coherencia entre lo que se planifica, lo que se compra y lo que se muestra.
+- No cobrar ni comprar lo que no se compra.
+- No prometer funciones que no existen.
+- Accesibilidad y PWA reales sin coste.
+
+### Problemas resueltos
+
+- La compra se calculaba sobre días sin boosters: los boosters no se compraban ni se pagaban.
+- `applyBoosters` no actualizaba totales, duplicaba alimentos y violaba dietas (huevo/leche/pollo en modo vegano).
+- Kcal/día persona sin dividir por personas; presupuesto de Compras hardcodeado a 250.
+- Cambios manuales del calendario no llegaban a la compra.
+- Robots/sitemap con `TU-DOMINIO`; README con funciones que no existen.
+- Catálogo con `gluten_free_bread` duplicado, etiquetas que contradicen ingredientes y 18 `youtubeVideoId` huérfanos.
+- 0 `htmlFor`; service worker que cacheaba todas las navegaciones bajo `/`; 25 clases CSS muertas.
+- La incoherencia central calendario-compras queda resuelta.
+
+### Decisiones tecnicas tomadas
+
+- No se inventaron precios ni nutrientes: solo se corrigieron duplicados y etiquetas contra los datos existentes.
+- `recharts` NO se eliminó (quitarlo exigiría actualizar `package-lock.json` y no se hizo en este lote).
+- PNG 192/512 para el manifest NO se pudieron subir por la API de texto; queda SVG.
+- El truncado del título de comida en el calendario vive en `CalendarPage.tsx` (`split(" ")[0]`) y el CSS de 2 líneas ya está preparado, pero el TSX no se cambió en el lote de diseño.
+
+### Verificación
+
+- El lote de contenido verificó `npm run build` en local (44 módulos, sin errores).
+- El lote de diseño no pudo ejecutar el build local por un control de seguridad del runtime y verificó por otros medios (llaves CSS balanceadas, cambios revisados).
+- El lote CORE verificó vía Vercel (despliegue READY).
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna (`vercel.json` intacto, rewrite SPA intacto).
+
+### Proximos pasos pendientes
+
+- (1) PNG 192/512 y `favicon.ico` para instalabilidad PWA completa.
+- (2) Labels con `htmlFor` en Home/Recipes y `aria-live` (están en las páginas, fuera de este lote).
+- (3) Corregir el truncado del título en `CalendarPage.tsx` y hacer «Cambiar receta» con lista elegible.
+- (4) Rehacer boosters con dosis calculadas y objetivos por persona (los actuales son fijos y con límites conocidos: vitamina D/K con cobertura baja).
+- (5) Ampliar la piscina de recetas (comida=5, vegano desayuno=1) y revisar `disallowedFoodIds`.
+- (6) Tests del generador y CI.
+- (7) Verificar precios con fecha/fuente.
+
+### Estado del proyecto
+
+- La aplicacion sigue siendo una SPA estatica sin backend ni variables de entorno.
+- Despliegue de producción en Vercel READY en el commit `a753c843` (último de código).
+- El valor por defecto sigue siendo 1 persona, 30 días, 250€ por persona y mes.
+
+---
+
 ## [0006] 2026-12-08 00:10:14 +01:00 - feat: valor por defecto del plan para 1 persona
 
 ### Contexto previo
