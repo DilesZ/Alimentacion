@@ -36,6 +36,10 @@ npm run build
 - Nutrientes que dependen de un solo alimento fortificado.
 - Incrementos de coste por encima del presupuesto habitual de usuario.
 
+## Advertencia sobre los precios
+
+Los precios de `src/data/catalog.ts` no llevan fecha de captura ni fuente registrada en el codigo: solo figuran el importe, el tamano de envase, la seccion y la cadena. Por tanto no se puede saber desde el codigo cuando se comprobo un precio por ultima vez ni de donde salio. Hay que revisarlos periodicamente (ver frecuencia recomendada arriba) y contrastarlos con el ticket de compra, la web oficial o una visita en tienda antes de fiarse del coste estimado.
+
 ## Proxima evolucion recomendada
 
 - Conectar un backend con historial de precios.

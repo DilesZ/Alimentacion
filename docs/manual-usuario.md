@@ -14,19 +14,18 @@ Crear un plan mensual de alimentacion saludable para una o varias personas, con 
    - vegano;
    - sin gluten.
 5. Escribir alergias separadas por comas si existen.
-6. Activar o desactivar preferencias culinarias.
-7. Pulsar `Generar plan`.
+6. Pulsar `Generar plan`.
+
+No hay un paso de preferencias culinarias: la aplicacion no tiene esa opcion en la interfaz.
 
 ## Que muestra la aplicacion
 
-- Resumen economico del mes.
-- Cobertura media de objetivos nutricionales.
-- Graficos de energia, proteinas y micronutrientes.
-- Tabla de validacion por nutriente.
-- Calendario mensual por dias.
-- Recetas detalladas del dia seleccionado.
+- Resumen economico del mes (coste total estimado).
+- Cobertura nutricional media del plan.
+- Detalle del dia seleccionado, con sus 4 comidas (desayuno, comida, merienda y cena) y sus recetas.
+- Cobertura por nutriente con barras simples y porcentajes frente al objetivo (no son graficos de recharts ni hay una tabla de validacion como tal).
 - Disponibilidad del ingrediente en Mercadona y Consum de Paiporta.
-- Lista de la compra agrupada por secciones.
+- Lista de la compra agrupada por secciones (en la pagina de compras).
 
 ## Interpretacion del informe
 
