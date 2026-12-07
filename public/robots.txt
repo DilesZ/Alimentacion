@@ -1,0 +1,4 @@
+# Sustituye TU-DOMINIO por el dominio definitivo de Vercel tras el primer despliegue.
+User-agent: *
+Allow: /
+Sitemap: https://TU-DOMINIO.vercel.app/sitemap.xml
