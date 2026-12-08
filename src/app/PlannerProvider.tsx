@@ -13,7 +13,8 @@ export const initialInput: GeneratorInput = {
     glutenFree: false,
     allergies: []
   },
-  preferences: ["mediterranea", "rapido"]
+  preferences: ["mediterranea", "rapido"],
+  lifestyle: "pasivo"
 };
 
 export const preferenceOptions = ["mediterranea", "alto en proteina", "rapido", "vegetal"];

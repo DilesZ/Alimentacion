@@ -1,5 +1,5 @@
 import { foodMap } from "../data/catalog";
-import { NutrientKey, NutrientProgress, NutrientSet, RecipeIngredient } from "../types";
+import { LifestyleMode, NutrientKey, NutrientProgress, NutrientSet, RecipeIngredient } from "../types";
 
 export const nutrientLabels: Record<NutrientKey, string> = {
   calories: "Energia",
@@ -74,6 +74,26 @@ export const defaultDailyTarget = (): NutrientSet => ({
   zinc: 10,
   magnesium: 400
 });
+
+// Objetivos diarios por modo de vida [0020] (por persona y día). Solo
+// cambian energía y macros; la fibra (30 g) y los micronutrientes son los
+// mismos en todos los modos, sin escalar: se heredan de
+// defaultDailyTarget(). Los valores de "pasivo" son exactamente los de
+// defaultDailyTarget(), así que el plan por defecto no cambia.
+// NOTA PREEXISTENTE (no corregida aquí): los gramos de macros no suman
+// las kcal del objetivo (p. ej. 95 g proteína + 250 g hidratos + 72 g
+// grasa = 2028 kcal, no 2150); los macros son gramos fijos independientes.
+const lifestyleEnergyMacros: Record<LifestyleMode, { calories: number; protein: number; carbs: number; fat: number }> = {
+  pasivo: { calories: 2150, protein: 95, carbs: 250, fat: 72 },
+  poco_activo: { calories: 2380, protein: 105, carbs: 278, fat: 80 },
+  activo: { calories: 2690, protein: 119, carbs: 313, fat: 90 },
+  muy_activo: { calories: 3070, protein: 136, carbs: 357, fat: 103 }
+};
+
+export const lifestyleDailyTarget = (mode: LifestyleMode): NutrientSet => {
+  const macros = lifestyleEnergyMacros[mode] ?? lifestyleEnergyMacros.pasivo;
+  return { ...defaultDailyTarget(), ...macros };
+};
 
 export const addNutrients = (left: NutrientSet, right: NutrientSet): NutrientSet => {
   const total = emptyNutrients();

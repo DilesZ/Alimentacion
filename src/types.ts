@@ -6,6 +6,37 @@ export type MealType =
   | "cena";
 
 export type DietPreference = "vegetariano" | "vegano" | "sin_gluten";
+
+// Modo de vida [0020]: nivel de actividad física habitual. Determina el
+// objetivo diario de energía y macros (ver lifestyleDailyTarget en
+// src/lib/nutrition.ts) y el sesgo de ordenación de recetas (ver
+// sortRecipesByLifestyle en src/lib/generator.ts). El modo por defecto es
+// "pasivo", que reproduce exactamente el objetivo anterior (2150 kcal).
+export type LifestyleMode = "pasivo" | "poco_activo" | "activo" | "muy_activo";
+
+export interface LifestyleModeInfo {
+  label: string;
+  description: string;
+}
+
+export const LIFESTYLE_MODES: Record<LifestyleMode, LifestyleModeInfo> = {
+  pasivo: {
+    label: "Pasivo / Sedentario",
+    description: "Sin ejercicio, trabajo de despacho"
+  },
+  poco_activo: {
+    label: "Poco activo",
+    description: "Paseos y 1-2 días de ejercicio ligero a la semana"
+  },
+  activo: {
+    label: "Activo",
+    description: "Ejercicio 3-5 días a la semana"
+  },
+  muy_activo: {
+    label: "Muy activo",
+    description: "Entrenamiento intenso casi a diario"
+  }
+};
 export type RecipeDifficulty = "facil" | "media";
 
 export type NutrientKey =
@@ -114,6 +145,7 @@ export interface GeneratorInput {
   monthlyBudget: number;
   restrictions: Restrictions;
   preferences: string[];
+  lifestyle: LifestyleMode;
 }
 
 export interface MealPlanEntry {
