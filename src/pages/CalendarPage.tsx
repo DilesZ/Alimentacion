@@ -265,10 +265,12 @@ export default function CalendarPage() {
       {selectedDayData && (
         <section className="section-card" aria-live="polite" aria-label={`Detalle del día ${selectedDayData.day}`}>
           <h2>Día {selectedDayData.day}</h2>
+          {/* [0023] Igual que la meta de las tarjetas: "·" por delante de
+              cada dato en .meta-item (nowrap), para que el salto solo caiga
+              entre datos y nunca tras un separador. */}
           <p>
-            {formatNumber(selectedDayData.totals.calories)}
-            {"\u00A0"}kcal · {formatNumber(selectedDayData.totals.protein)}
-            {"\u00A0"}g de proteína
+            <span className="meta-item">{formatNumber(selectedDayData.totals.calories)}{"\u00A0"}kcal</span>{" "}
+            <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(selectedDayData.totals.protein)}{"\u00A0"}g de proteína</span>
           </p>
           <div className="macro-bar" aria-hidden="true">
             <div className="macro-bar__track">
@@ -296,14 +298,26 @@ export default function CalendarPage() {
               return (
                 <article key={meal.mealType} className="meal-card">
                   <div className="meal-card__body">
-                    <span className="badge">{mealLabels[meal.mealType]}</span>
-                    <h3>{meal.recipe.title}</h3>
+                    {/* [0023] La pastilla "Airfryer" no salía aquí: la
+                        tarjeta solo renderiza el badge del tipo de comida
+                        y nunca recipe.tags, donde vive "airfryer". Recetas
+                        sí lo muestra porque renderiza los tags con
+                        visibleTags. Se añade una sola vez, si la receta
+                        lleva el tag (las 68 lo llevan); los badges van en
+                        un <p> para que queden en línea, como en Inicio. */}
                     <p>
-                      {meal.recipe.preparationMinutes}
-                      {"\u00A0"}min · {formatNumber(meal.nutrients.calories)}
-                      {"\u00A0"}kcal · {formatNumber(meal.nutrients.protein)}
-                      {"\u00A0"}g de proteína · {formatNumber(meal.nutrients.fiber)}
-                      {"\u00A0"}g de fibra
+                      <span className="badge">{mealLabels[meal.mealType]}</span>{" "}
+                      {meal.recipe.tags.includes("airfryer") ? <span className="badge">Airfryer</span> : null}
+                    </p>
+                    <h3>{meal.recipe.title}</h3>
+                    {/* [0023] Metadatos en .meta-item (nowrap) con el "·"
+                        por delante de cada dato salvo el primero: en texto
+                        corrido el salto podía caer justo tras un "·". */}
+                    <p>
+                      <span className="meta-item">{meal.recipe.preparationMinutes}{"\u00A0"}min</span>{" "}
+                      <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.calories)}{"\u00A0"}kcal</span>{" "}
+                      <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.protein)}{"\u00A0"}g de proteína</span>{" "}
+                      <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.fiber)}{"\u00A0"}g de fibra</span>
                     </p>
                     <p>
                       Ingredientes:{" "}

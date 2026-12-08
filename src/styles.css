@@ -375,6 +375,13 @@ ul, ol { overflow-wrap: break-word; }
   font-size: 0.88rem;
   color: var(--color-muted);
 }
+/* [0023] Cada dato de una línea de metadatos (con su separador "·" por
+   delante, salvo el primero) va en su propio .meta-item sin saltos
+   internos: la línea solo puede partirse ENTRE datos, nunca después de
+   un separador, así que el "·" no queda colgando al final de línea ni
+   solo al principio de la siguiente. Sin overflow hidden: el salto sigue
+   existiendo, pero siempre entre datos completos. */
+.meta-item { white-space: nowrap; }
 .meal-card__actions, .recipe-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .meal-grid, .recipes-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 /* [0011] auto-fill con mínimo 280px: a 1280px de ancho caben 4 columnas y

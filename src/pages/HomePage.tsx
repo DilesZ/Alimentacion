@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { budgetStatusLabel, usePlanner } from "../app/PlannerProvider";
 import { usePageMeta } from "../app/usePageMeta";
@@ -342,25 +342,58 @@ export default function HomePage() {
           const candidates = (allowedByMeal[meal.mealType] ?? []).filter(
             (recipe) => recipe.id !== meal.recipe.id
           );
+          // Nombres de ingredientes visibles (máx. 4): se calculan aquí
+          // para renderizarlos como .meta-item en vez de unirlos con
+          // " · " ([0023], mismo "·" colgando que la línea de metadatos).
+          const ingredientNames = meal.scaledIngredients
+            .slice(0, 4)
+            .map((ing) => foodMap[ing.foodId]?.name)
+            .filter((name): name is string => Boolean(name));
+          const extraIngredients = meal.scaledIngredients.length - 4;
           return (
             <article key={`${currentDay.day}-${meal.mealType}`} className="meal-card">
               <div className="meal-card__body">
+                {/* [0023] La pastilla "Airfryer" no salía aquí: los badges
+                    se construyen a mano desde booleanos derivados (vegano,
+                    sin gluten) y nunca se renderiza recipe.tags, donde vive
+                    "airfryer". Recetas sí lo muestra porque renderiza los
+                    tags con visibleTags. Se añade una sola vez, si la
+                    receta lleva el tag (las 68 lo llevan). */}
                 <p>
                   <span className="badge">{mealLabels[meal.mealType]}</span>{" "}
+                  {meal.recipe.tags.includes("airfryer") ? <span className="badge">Airfryer</span> : null}{" "}
                   {isVeg ? <span className="badge badge--veg">Vegetariano</span> : null}{" "}
                   {isGlutenFree ? <span className="badge badge--gf">Sin gluten</span> : null}{" "}
                   {isSwapped ? <span className="badge">Cambiada a mano</span> : null}
                 </p>
                 <h3>{meal.recipe.title}</h3>
+                {/* [0023] Metadatos en .meta-item (nowrap) con el "·" por
+                    delante de cada dato salvo el primero: en texto corrido
+                    el salto podía caer justo tras un "·" ("15 min · 162
+                    kcal ·"). La línea solo parte ENTRE datos. */}
                 <p>
-                  {meal.recipe.preparationMinutes}
-                  {"\u00A0"}min · {formatNumber(meal.nutrients.calories / peopleCount)}
-                  {"\u00A0"}kcal por persona · {formatNumber(meal.nutrients.protein / peopleCount)}
-                  {"\u00A0"}g de proteína
+                  <span className="meta-item">{meal.recipe.preparationMinutes}{"\u00A0"}min</span>{" "}
+                  <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.calories / peopleCount)}{"\u00A0"}kcal por persona</span>{" "}
+                  <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.protein / peopleCount)}{"\u00A0"}g de proteína</span>
                 </p>
                 <p>
-                  {meal.scaledIngredients.slice(0, 4).map((ing) => foodMap[ing.foodId]?.name).filter(Boolean).join(" · ")}
-                  {meal.scaledIngredients.length > 4 ? ` · +${meal.scaledIngredients.length - 4} más` : ""}
+                  {ingredientNames.map((name, index) => (
+                    <Fragment key={`${meal.recipe.id}-${index}`}>
+                      {index > 0 ? " " : null}
+                      <span className="meta-item">
+                        {index > 0 ? <span aria-hidden="true">·{"\u00A0"}</span> : null}
+                        {name}
+                      </span>
+                    </Fragment>
+                  ))}
+                  {extraIngredients > 0 ? (
+                    <>
+                      {" "}
+                      <span className="meta-item">
+                        <span aria-hidden="true">·{"\u00A0"}</span>+{extraIngredients} más
+                      </span>
+                    </>
+                  ) : null}
                 </p>
                 <div className="toolbar">
                   {/* [0013 lote A] «Cambiar» usa btn--secondary (definida en

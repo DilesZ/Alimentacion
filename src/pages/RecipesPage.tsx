@@ -222,13 +222,17 @@ export default function RecipesPage() {
                       </span>
                       {/* Pie con separadores reales: cada dato en su span y
                           " · " entre ellos (JSX elimina el salto de línea
-                          entre elementos, por eso antes se veía "3 min626 kcal"). */}
+                          entre elementos, por eso antes se veía "3 min626 kcal").
+                          [0023] El "·" va DENTRO del dato siguiente, no como
+                          span suelto: .recipe-card__meta es flex con wrap y
+                          el span "·" solo podía partir la línea justo
+                          después de él ("15 min · 162 kcal ·"). Con
+                          .meta-item (nowrap) la línea solo parte ENTRE
+                          datos, nunca tras un separador. */}
                       <span className="recipe-card__meta">
-                        <span>{recipe.preparationMinutes}{"\u00A0"}min</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{formatNumber(nutrition.calories)}{"\u00A0"}kcal</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{formatNumber(recipe.budget.costPerServing)}{"\u00A0"}€ por porción</span>
+                        <span className="meta-item">{recipe.preparationMinutes}{"\u00A0"}min</span>
+                        <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(nutrition.calories)}{"\u00A0"}kcal</span>
+                        <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(recipe.budget.costPerServing)}{"\u00A0"}€ por porción</span>
                       </span>
                     </span>
                   </button>
