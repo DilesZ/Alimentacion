@@ -6,6 +6,7 @@ import { foodMap, mealLabels } from "../data/catalog";
 import { applyOverridesToDays, getAllowedRecipesByMeal, isEatOutRecipe } from "../lib/generator";
 import { dateISOForDay, formatLongDate, formatShortDate, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
 import { getPageIllustration } from "../lib/media";
+import { getEatOutCardArt, getRecipeCardArt } from "../lib/recipeArt";
 import {
   formatNumber,
   ingredientsToNutrients,
@@ -404,6 +405,18 @@ export default function HomePage() {
           const extraIngredients = meal.scaledIngredients.length - 4;
           return (
             <article key={`${currentDay.day}-${meal.mealType}`} className="meal-card">
+              {/* [0026-C-b] Ilustración de plato: la imagen es decorativa
+                  (el título está justo debajo, así que alt vacío); la de
+                  comer fuera es una bolsa para llevar, no un plato. */}
+              <div className="meal-card__media">
+                <img
+                  src={isEatOut ? getEatOutCardArt(meal.mealType) : getRecipeCardArt(meal.recipe)}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
               <div className="meal-card__body">
                 {/* [0023] La pastilla "Airfryer" no salía aquí: los badges
                     se construyen a mano desde booleanos derivados (vegano,

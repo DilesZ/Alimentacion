@@ -3,6 +3,7 @@ import { usePageMeta } from "../app/usePageMeta";
 import { usePlanner } from "../app/PlannerProvider";
 import { eatOutPresetLabel, getAllowedRecipesByMeal, isEatOutRecipe, sameGeneratorInput } from "../lib/generator";
 import { dateISOForDay, formatLongDate, formatShortDate, formatWeekRange, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
+import { getEatOutCardArt, getRecipeCardArt } from "../lib/recipeArt";
 import { usePersistentState } from "../lib/usePersistentState";
 import { foodMap, mealLabels } from "../data/catalog";
 import { addNutrients, emptyNutrients, formatNumber, ingredientsToNutrients, percentage, round } from "../lib/nutrition";
@@ -531,6 +532,18 @@ export default function CalendarPage() {
               // para Desayuno, Comida, Merienda y Cena).
               return (
                 <article key={meal.mealType} className="meal-card">
+                  {/* [0026-C-b] Ilustración de plato (decorativa: el título
+                      está justo debajo, alt vacío); comer fuera lleva la
+                      bolsa para llevar, no un plato. */}
+                  <div className="meal-card__media">
+                    <img
+                      src={isEatOut ? getEatOutCardArt(meal.mealType) : getRecipeCardArt(meal.recipe)}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
                   <div className="meal-card__body">
                     {/* [0023] La pastilla "Airfryer" no salía aquí: la
                         tarjeta solo renderiza el badge del tipo de comida

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePageMeta } from "../app/usePageMeta";
 import { foodMap, mealLabels, recipes } from "../data/catalog";
 import { formatNumber, ingredientsToNutrients } from "../lib/nutrition";
+import { getRecipeCardArt } from "../lib/recipeArt";
 
 const allMealTypes = ["todas", "desayuno", "media_manana", "comida", "merienda", "cena"] as const;
 
@@ -208,8 +209,13 @@ export default function RecipesPage() {
                     onClick={() => setSelectedRecipeId(recipe.id)}
                     aria-pressed={active}
                   >
-                    {/* Tarjeta sin media: sin rectángulo gris vacío. La categoría
-                        aparece UNA sola vez, como badge dentro del flujo. */}
+                    {/* [0026-C-b] Ilustración de plato en la tarjeta
+                        (decorativa: el título está justo debajo, alt vacío).
+                        El <span> es hijo flex de .recipe-card, así que
+                        width:100% de .recipe-card__media aplica. */}
+                    <span className="recipe-card__media">
+                      <img src={getRecipeCardArt(recipe)} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                    </span>
                     <span className="recipe-card__body">
                       <span className="badge">{mealLabels[recipe.mealType]}</span>
                       <span>{recipe.title}</span>
@@ -244,6 +250,11 @@ export default function RecipesPage() {
           {/* DETALLE: progressive disclosure. Solo aparece la receta elegida,
               con lo necesario para cocinarla: nada más. */}
           <section className="section-card" aria-live="polite" aria-label={`Detalle de ${selectedRecipe.title}`}>
+            {/* [0026-C-b] La ilustración de plato preside el detalle (la
+                misma que en la tarjeta; decorativa, alt vacío). */}
+            <div className="recipe-detail__media">
+              <img src={getRecipeCardArt(selectedRecipe)} alt="" aria-hidden="true" decoding="async" />
+            </div>
             {/* Sin cabecera gris vacía: el detalle empieza en los badges. */}
             <div className="chip-row">
               <span className="badge">{mealLabels[selectedRecipe.mealType]}</span>

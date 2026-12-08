@@ -349,6 +349,18 @@ ul, ol { overflow-wrap: break-word; }
   object-fit: cover;
   display: block;
 }
+/* [0026-C-b] La ilustración de plato preside el detalle de la receta
+   (Recetas): misma proporción 16/9 que en las tarjetas, con el radio de
+   la tarjeta. Solo existe cuando hay imagen (siempre la hay: la
+   ilustración es determinista por receta). */
+.recipe-detail__media { margin-bottom: 16px; }
+.recipe-detail__media img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--radius-md);
+}
 /* [0011] Defecto "textos pegados" en las tarjetas de Recetas: los <span>
    internos (min · kcal · € y las etiquetas) iban seguidos sin separación.
    El título además pasa a tener peso propio. */
