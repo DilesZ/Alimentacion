@@ -47,11 +47,21 @@ Si un día vas a comer fuera (chino, Burger King, Telepizza...), no hace falta r
 - **Restablecer cambios manuales**: el botón se activa cuando hay días libres y/o cambios manuales de receta, y al pulsarlo quita ambos y deja el plan exactamente como el base.
 - **Con «Cambiar receta»**: si marcas un día libre, tus cambios manuales de otros días se conservan. Una comida externa no se puede cambiar por otra receta (primero hay que quitar el día libre).
 
+## Fechas reales del plan
+
+El plan tiene fechas de verdad: el día 1 es el día en que empezaste el plan (normalmente hoy) y cada día lleva su fecha. El Calendario muestra en cada casilla «mar 8 dic» y «Hoy» solo en el día de hoy; al abrirlo, aterrizas directamente en la semana de hoy. En Inicio, cada pastilla de la tira muestra su fecha y el título dice la fecha larga («Hoy · martes, 8 de diciembre de 2026»). Las semanas de Compras también llevan su rango («Semana 1 · 8–14 dic»).
+
+- **El plan avanza con el calendario**: mañana, «Hoy» será el día siguiente sin que tengas que mover nada. El ciclo dura 30 o 31 días, del día 1 al último (por ejemplo, del 8 de diciembre de 2026 al 6 de enero de 2027); el Calendario dice las dos fechas en la parte superior.
+- **Regenerar no mueve las fechas**: si cambias el presupuesto, el modo de vida o las restricciones y pulsas `Generar nuevo plan`, el plan se replantea sobre el mismo ciclo: el día 1 sigue siendo el mismo día. Y si regeneras sin cambiar nada, tus recetas cambiadas a mano ya no se borran (antes se perdían en silencio).
+- **Empezar el plan hoy**: si el plan empezó hace días y quieres que el día 1 sea hoy, en el Calendario hay un botón `Empezar el plan hoy`. Antes de mover nada, la app te pregunta y te dice qué se conserva y qué se pierde: los días de comer fuera y las recetas cambiadas a mano se conservan EN SU FECHA (un Burger King del 17 de diciembre sigue siendo el 17 de diciembre, aunque pase del día 10 al día 5), y lo que ya pasó se pierde porque queda fuera del nuevo ciclo. Después te avisa del resultado.
+- **Cuando el plan termina**: si hoy ya pasó del último día del ciclo, la app lo dice («Tu plan terminó el 6 de enero de 2027») y te ofrece `Empezar un plan nuevo hoy`. Como el ciclo viejo ya pasó entero, al empezar de nuevo se pierden los días libres y cambios manuales viejos: el diálogo lo dice antes de que aceptes.
+- **Si tu plan es de antes de las fechas**: la primera vez que abras la app después de este cambio, tu día 1 se ancla a hoy. El plan no cambia (las mismas recetas y kcal), solo se le ponen fechas empezando hoy.
+
 ## Que muestra la aplicacion
 
 - Resumen economico del mes (coste total estimado).
 - Cobertura nutricional media del plan.
-- Detalle del dia seleccionado, con sus 4 comidas (desayuno, comida, merienda y cena) y sus recetas.
+- Detalle del dia seleccionado, con sus 4 comidas (desayuno, comida, merienda y cena) y sus recetas, y su fecha real («martes, 8 de diciembre de 2026»).
 - Todas las recetas se cocinan en airfryer: cada paso indica la temperatura en °C y los minutos. El desayuno es ligero (unas 150-200 kcal), pensado para quien apenas toma nada por la mañana.
 - Cobertura por nutriente con barras simples y porcentajes frente al objetivo (no son graficos de recharts ni hay una tabla de validacion como tal).
 - Disponibilidad del ingrediente en Mercadona y Consum de Paiporta.
