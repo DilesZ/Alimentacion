@@ -3,6 +3,7 @@ import {
   DayPlan,
   FoodItem,
   GeneratorInput,
+  LifestyleMode,
   MealType,
   MonthlyPlan,
   NutrientKey,
@@ -12,7 +13,7 @@ import {
   ShoppingSectionGroup,
   WeeklyShoppingPlan
 } from "../types";
-import { addNutrients, buildProgress, defaultDailyTarget, emptyNutrients, ingredientsToNutrients, multiplyNutrients, percentage, round } from "./nutrition";
+import { addNutrients, buildProgress, defaultDailyTarget, emptyNutrients, ingredientsToNutrients, lifestyleDailyTarget, multiplyNutrients, percentage, round } from "./nutrition";
 
 const mealOrder: MealType[] = ["desayuno", "comida", "merienda", "cena"];
 
@@ -119,13 +120,95 @@ const isBoosterFoodAllowed = (foodId: string, input: GeneratorInput): boolean =>
   return true;
 };
 
+// ---------------------------------------------------------------------------
+// SESGO DE RECETAS POR MODO DE VIDA [0020]
+// ---------------------------------------------------------------------------
+// Las recetas no guardan kcal/macros: se calculan al vuelo con
+// ingredientsToNutrients sobre los ingredientes tal como vienen en el
+// catálogo (todas las recetas tienen servings: 1, así que las kcal de la
+// receta son sus kcal por ración). La densidad proteica es gramos de
+// proteína por cada 100 kcal (independiente de las raciones).
+// Las métricas se calculan UNA sola vez por receta dentro de cada llamada
+// (Map por id) y la ordenación se hace en getAllowedRecipesByMeal, una vez
+// por generación: nunca se recalculan por día.
+// - pasivo: SIN sesgo, devuelve el mismo orden de entrada (el orden actual
+//   por bonus de preferencia, que getAllowedRecipesByMeal ya aplicó).
+// - poco_activo: kcal por ración descendente (recetas algo más energéticas
+//   primero), orden estable.
+// - activo / muy_activo: densidad proteica descendente; desempate por
+//   kcal por ración descendente y, como desempate final, el bonus de
+//   preferencia existente; orden estable.
+// Los filtros de dieta/alergias y isRecipePlanCompliant no se tocan: el
+// sesgo solo reordena las recetas ya permitidas.
+// ---------------------------------------------------------------------------
+
+interface RecipeEnergyMetrics {
+  caloriesPerServing: number;
+  proteinPer100Kcal: number;
+}
+
+const recipeEnergyMetrics = (recipe: Recipe): RecipeEnergyMetrics => {
+  const nutrients = ingredientsToNutrients(recipe.ingredients);
+  const servings = recipe.servings > 0 ? recipe.servings : 1;
+  const caloriesPerServing = nutrients.calories / servings;
+  return {
+    caloriesPerServing,
+    proteinPer100Kcal: nutrients.calories > 0 ? (nutrients.protein / nutrients.calories) * 100 : 0
+  };
+};
+
+export const sortRecipesByLifestyle = (
+  inputRecipes: Recipe[],
+  mode: LifestyleMode,
+  preferences: string[] = []
+): Recipe[] => {
+  if (mode === "pasivo") {
+    return [...inputRecipes];
+  }
+
+  // Métricas memoizadas por id dentro de esta llamada (una por receta).
+  const metricsById = new Map<string, RecipeEnergyMetrics>();
+  const metricsOf = (recipe: Recipe): RecipeEnergyMetrics => {
+    const cached = metricsById.get(recipe.id);
+    if (cached) {
+      return cached;
+    }
+    const metrics = recipeEnergyMetrics(recipe);
+    metricsById.set(recipe.id, metrics);
+    return metrics;
+  };
+
+  return inputRecipes
+    .map((recipe, index) => ({ recipe, index }))
+    .sort((left, right) => {
+      const leftMetrics = metricsOf(left.recipe);
+      const rightMetrics = metricsOf(right.recipe);
+      if (mode === "poco_activo") {
+        return rightMetrics.caloriesPerServing - leftMetrics.caloriesPerServing || left.index - right.index;
+      }
+      // activo y muy_activo: densidad proteica, luego kcal, luego bonus.
+      return (
+        rightMetrics.proteinPer100Kcal - leftMetrics.proteinPer100Kcal ||
+        rightMetrics.caloriesPerServing - leftMetrics.caloriesPerServing ||
+        preferredCuisineBonus(right.recipe, preferences) - preferredCuisineBonus(left.recipe, preferences) ||
+        left.index - right.index
+      );
+    })
+    .map((entry) => entry.recipe);
+};
+
 export const getAllowedRecipesByMeal = (input: GeneratorInput): Record<MealType, Recipe[]> => {
   const filtered = recipes.filter((recipe) => isRecipeAllowed(recipe, input) && isRecipePlanCompliant(recipe));
+  const mode = input.lifestyle ?? "pasivo";
   const groups = mealOrder.reduce(
     (accumulator, mealType) => {
-      accumulator[mealType] = filtered
-        .filter((recipe) => recipe.mealType === mealType)
-        .sort((left, right) => preferredCuisineBonus(right, input.preferences) - preferredCuisineBonus(left, input.preferences));
+      accumulator[mealType] = sortRecipesByLifestyle(
+        filtered
+          .filter((recipe) => recipe.mealType === mealType)
+          .sort((left, right) => preferredCuisineBonus(right, input.preferences) - preferredCuisineBonus(left, input.preferences)),
+        mode,
+        input.preferences
+      );
       return accumulator;
     },
     {} as Record<MealType, Recipe[]>
@@ -541,7 +624,10 @@ export const generateMonthlyPlan = (input: GeneratorInput): MonthlyPlan => {
     }
   }
 
-  const perPersonTarget = defaultDailyTarget();
+  // [0020] El objetivo diario depende del modo de vida; el `?? "pasivo"`
+  // es compatibilidad para inputs antiguos sin el campo (p. ej. objetos
+  // construidos antes de [0020]): generan el plan por defecto (2150 kcal).
+  const perPersonTarget = lifestyleDailyTarget(input.lifestyle ?? "pasivo");
   const dailyTarget = multiplyNutrients(perPersonTarget, input.people);
   const monthlyTarget = multiplyNutrients(dailyTarget, input.days);
 
