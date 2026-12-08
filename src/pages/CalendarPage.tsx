@@ -170,7 +170,7 @@ export default function CalendarPage() {
 
       {/* RESUMEN DE LA SEMANA: tres cifras, nada más. Yazio: plan semanal estructurado. */}
       <section aria-label="Resumen de la semana visible">
-        <div className="stat-grid">
+        <div className="stat-grid stat-grid--calendar">
         <div className="stat-card stat-card--accent">
           <span>{formatNumber(weekCaloriesPerPersonPerDay)}</span>
           <span>kcal/día persona</span>
