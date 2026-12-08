@@ -1119,3 +1119,278 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
     text-align: left;
   }
 }
+
+/* ==========================================================================
+   [0014] LOTE A — Compras móvil (ShoppingPage) — FRAGMENTO CSS
+   --------------------------------------------------------------------------
+   SOLO reglas nuevas o modificadas del lote A. Al integrar, AÑADIR este
+   fragmento AL FINAL de src/styles.css (después de las reglas existentes):
+   sus reglas tienen igual o mayor especificidad y ganan por orden de
+   cascada. NO tocar la cabecera de styles.css (tokens :root, [0012]) ni
+   redefinir tokens. Ninguna cambia datos, precios, nutrientes, generador,
+   localStorage, impresión ni accesibilidad (foco visible, teclado y
+   aria-labels intactos: solo se reordena el marcado de la fila semanal).
+
+   Todo va bajo `.week-list` (la sección de la lista semanal de
+   ShoppingPage): las filas del resumen del carrito (`#cart-summary`) y
+   los `.section-card` / `.cart-row` de otras vistas no se tocan.
+   ========================================================================== */
+
+/* --- 4. SEPARACIÓN ENTRE GRUPOS -------------------------------------------
+   Los `<article class="section-card">` de cada cadena·sección se pegaban
+   casi sin separación (el `.page` no les da gap al no ser hijos directos).
+   Margen solo entre tarjetas consecutivas dentro de la lista semanal; el
+   primer grupo no lleva margen y el resto de `.section-card` no cambia. */
+.week-list > .section-card + .section-card {
+  margin-top: 16px;
+}
+
+/* --- 2. FILA SIN HUECOS MUERTOS (escritorio y móvil) ----------------------
+   La fila pasa a envolver (`flex-wrap`): primera línea, datos a la
+   izquierda y precio + stepper a la derecha; segunda línea, los detalles
+   a ancho completo (ver punto 3). En escritorio el layout no empeora:
+   sigue siendo nombre a la izquierda y precio/stepper a la derecha, con
+   los detalles en su propia línea en vez de apretados en la columna. */
+.week-list .cart-row {
+  flex-wrap: wrap;
+}
+.week-list .cart-row__name {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* NUEVO: envoltorio precio + stepper. Un solo bloque a la derecha, sin
+   hueco blanco entre medias ni a su derecha. */
+.week-list .cart-row__side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* --- 3. DISPONIBILIDAD Y ALTERNATIVAS A ANCHO COMPLETO --------------------
+   Segunda línea de la fila, a ancho completo, sin truncar. Las palabras
+   no se parten a mitad: sin hyphens ni word-break agresivo (explícito
+   aquí aunque el valor por defecto ya es ese, para que ningún lote
+   posterior lo endurezca sin darse cuenta). El estilo tipográfico es el
+   mismo que tenían dentro de `.cart-row__name` (base: block, 400, muted,
+   0.88rem; [0013]: line-height 1.45). */
+.week-list .cart-row__details {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.week-list .cart-row__details .cart-row__detail {
+  display: block;
+  margin-top: 0;
+  font-weight: 400;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+/* --- 1. STEPPER EN UNA SOLA CAJA (píldora) --------------------------------
+   Antes: dos botones circulares sueltos (`.cart-row__qty-btn`, 40×40,
+   borde propio y `border-radius: 50%`) con el número desnudo entre medias
+   y hueco blanco alrededor. Ahora el `.cart-row__qty` completo (−,
+   cantidad, +) es UNA única caja tipo píldora: borde visible, fondo
+   propio, altura mínima 40 px. Los botones pierden su borde circular y
+   quedan integrados en la píldora, separados de la cantidad por un
+   filete sutil; la cantidad queda centrada, con ancho fijo y números
+   tabulares. El deshabilitado sigue viéndose (fondo suave, texto
+   atenuado, sin `opacity`). El foco visible se dibuja con sombra
+   interior para que el `overflow: hidden` de la píldora no lo recorte.
+   `role="group"`, aria-labels, clases y lógica del carrito no cambian. */
+.week-list .cart-row__qty {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.week-list .cart-row__qty-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.week-list .cart-row__qty-btn:first-child {
+  border-right: 1px solid var(--color-border);
+}
+.week-list .cart-row__qty-btn:last-child {
+  border-left: 1px solid var(--color-border);
+}
+.week-list .cart-row__qty-btn:hover {
+  color: var(--color-accent-deep);
+  background: var(--color-accent-soft);
+}
+.week-list .cart-row__qty-btn:disabled {
+  opacity: 1;
+  background: var(--color-bg-soft);
+  border-color: var(--color-border);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+.week-list .cart-row__qty-btn:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.week-list .cart-row__qty-value {
+  min-width: 2.5ch;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- MÓVIL ≤ 640 px ---------------------------------------------------------
+   La base ya hace `flex-wrap: wrap` en `.cart-row`; el lote C [0013]
+   ponía `.cart-row__name { flex: 1 1 100% }`, que mandaba nombre a ancho
+   completo y dejaba precio + stepper solos en la segunda línea con mucho
+   blanco a la derecha. Aquí se anula solo dentro de `.week-list`
+   (mayor especificidad): el nombre ocupa lo que queda (mínimo 160 px;
+   si no cabe, el bloque precio + stepper baja a la siguiente línea
+   alineado a la derecha) y los detalles siguen a ancho completo. */
+@media (max-width: 640px) {
+  .week-list .cart-row {
+    gap: 8px 12px;
+    align-items: flex-start;
+  }
+  .week-list .cart-row__name {
+    flex: 1 1 160px;
+  }
+  .week-list .cart-row__side {
+    margin-left: auto;
+  }
+}
+/* ==========================================================================
+   Alimentación — Pulido [0014] · LOTE B (puntos 5, 6 y 7)
+   Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
+   NO toca la cabecera de styles.css ni :root (corregidos en [0012]) y no
+   redefine ninguna regla existente fuera de lo indicado: solo añade lo
+   nuevo de este lote. Ámbito: CalendarPage, RecipesPage y HomePage (la
+   tira de días NO necesita cambio de marcado: .day-strip ya es la misma
+   clase en Inicio y Calendario, una sola regla sirve para ambas).
+   ShoppingPage es del lote A y no se toca.
+   Ningún cambio de datos, textos, precios, lógica, localStorage ni
+   accesibilidad (foco visible, teclado y aria intactos).
+   ========================================================================== */
+
+/* --- 5) Pista de scroll en las tiras de días (.day-strip) -----------------
+   Defecto: en móvil (y hasta ~900 px) las tarjetas de días del Calendario
+   (Día 6, 7…) quedan recortadas en el borde derecho sin pista visual de
+   que se puede desplazar; lo mismo pasa con los 30 chips de Inicio.
+   Solución: degradado (fade) al borde derecho con mask-image sobre el
+   propio contenedor con scroll. El degradado va de opaco a transparente
+   en los últimos 28 px y se funde con el fondo blanco de la app
+   (--color-bg: #ffffff, [0010]), así que el último elemento visible ya
+   no parece cortado sin más: se ve que continúa.
+   Por qué mask-image y no un ::after superpuesto: no añade hit area, no
+   cambia el layout, no tapa contenido clicable (la máscara solo pinta;
+   no intercepta puntero ni teclado) y no necesita JavaScript.
+   Por qué SIN media query: la máscara se mide respecto al ancho del
+   contenedor; cuando todo el contenido cabe (Calendario en escritorio),
+   la zona del degradado solo cubre fondo vacío y no se ve nada. Solo se
+   nota cuando el contenido llega al borde derecho, es decir, justo
+   cuando hay más para desplazar.
+   No se toca nada del arreglo [0013]: .day-strip sigue siendo flex con
+   overflow-x: auto, chips con ancho natural y scrollbar fina.
+   Efectos conocidos y aceptados: la máscara es solo pintura, así que el
+   scroll por teclado, rueda y arrastre sigue funcionando igual y la
+   scrollbar fina se mantiene; solo la punta derecha del pulgar se funde
+   con el degradado cuando el pulgar está al final del recorrido. El
+   outline de foco (:focus-visible global, 3 px + offset 2 px) de un
+   elemento pegado al borde derecho puede perder su lado derecho en la
+   zona del degradado; el foco sigue visible por los otros tres lados y
+   por el estado seleccionado. */
+.day-strip {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+}
+
+/* --- 6) Fila de filtros de Recetas: tira con scroll + fade ---------------
+   Fila identificada: RecipesPage.tsx línea 123, <div class="chip-row
+   chip-row--filters" role="group" aria-label="Filtrar por tipo de
+   comida">. Es la ÚNICA fila con un chip "Cena": es el último chip
+   (Todos / Desayuno / Media mañana / Comida / Merienda / Cena) y por eso
+   era el que se veía a medias cortado por la derecha. Los otros
+   .chip-row de Recetas (líneas ~170 y ~206) son filas de badges de
+   etiquetas dentro de las tarjetas y del detalle, y la fila ~198 son
+   badges del detalle (tipo de comida, minutos, €); en ninguna de ellas
+   "Cena" es el último elemento cortado por la derecha, así que no se
+   tocan.
+   Nota de análisis: en el CSS de main la fila ya declara flex-wrap:
+   wrap (tanto .chip-row como .toolbar > [role="group"]), así que el
+   corte no se reproduce solo con la lectura estática del CSS (la fila
+   debería envolver en 2-3 líneas sin cortar nada). El tratamiento que
+   se aplica es el mismo del punto 5 y hace imposible el síntoma sea
+   cual sea el mecanismo que lo produjo en el navegador (fila
+   exprimida por su contenedor, viewport más estrecho o render previo):
+   la fila pasa a una sola línea con scroll horizontal y el mismo fade
+   del punto 5, así que "Cena" siempre es alcanzable desplazando y el
+   degradado avisa de que hay más. El comportamiento de filtrado, los
+   aria-pressed y el orden de los chips no cambian.
+   La regla usa .toolbar > .chip-row--filters (especificidad 0,2,0, igual
+   que .toolbar > [role="group"] y mayor que .chip-row): al ir este
+   fragmento al final de styles.css, gana por cascada en flex-wrap y
+   overflow-x. El padding vertical (6 px arriba, 8 px abajo) deja aire
+   para el outline de foco (3 px + offset 2 px) dentro de un contenedor
+   con scroll; la scrollbar es la misma fina discreta de .day-strip. */
+.toolbar > .chip-row--filters {
+  flex: 1 1 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 6px 2px 8px;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+}
+.toolbar > .chip-row--filters::-webkit-scrollbar { height: 6px; }
+.toolbar > .chip-row--filters::-webkit-scrollbar-track { background: transparent; }
+.toolbar > .chip-row--filters::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+.toolbar > .chip-row--filters::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* --- 7) Valor kcal de la tarjeta de día: número y unidad inseparables ---
+   Defecto: en la tarjeta de día del Calendario se leía "2808kcal" sin
+   espacio. En el código el valor ya tenía espacio
+   ({formatNumber(...)} kcal), pero dentro de la tarjeta estrecha
+   (min-width 76 px en móvil) el salto de línea podía partir número y
+   unidad en dos líneas y al leerlas se pegaban. Con white-space:
+   nowrap el span ya no se puede partir: "2.808 kcal" viaja siempre
+   junto. La tarjeta ya mide ~111 px por su línea más ancha ("% del
+   objetivo"), así que el nowrap no cambia su ancho. Clase puesta en
+   CalendarPage.tsx, línea de la tarjeta de día. El resto de valores
+   número+unidad de las tres vistas se corrigen en el JSX con espacio
+   irrompible ({"\u00A0"}) entre número y unidad (ver diffs); no hace
+   falta clase CSS para ellos. */
+.day-strip__kcal {
+  white-space: nowrap;
+}
