@@ -14,6 +14,48 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0019] 2026-12-08 17:38:00 +01:00 - fix: badge de Inicio con texto corto «En presupuesto» / «Sobre presupuesto» (unificación con Compras)
+
+### Contexto previo
+
+Tras el [0018] el badge «Por persona» de Compras ya usa el texto corto «En presupuesto» / «Sobre presupuesto», y la comprobación visual móvil tras el [0018] confirmó la píldora en una sola línea con la tarjeta «Por persona» a la misma altura. Quedó pendiente, como decisión aparte documentada en [0018], unificar el texto corto también en el badge de Inicio: el mapa `budgetStatusLabel` de `src/app/PlannerProvider.tsx` seguía con «Dentro del presupuesto» / «Por encima del presupuesto» (alimenta el badge de Inicio en `HomePage.tsx:272`) y su documentación en `docs/manual-usuario.md` (líneas 34 y 38) listaba los mismos dos valores largos. David aprobó ahora la unificación. El cambio es solo de texto en `PlannerProvider.tsx` y en el manual, sin tocar CSS.
+
+### Cambios realizados
+
+- `src/app/PlannerProvider.tsx` (líneas 22 y 24, dos líneas): el mapa `budgetStatusLabel` pasa de «Dentro del presupuesto» / «Por encima del presupuesto» a «En presupuesto» / «Sobre presupuesto». La entrada `ajustado` («Muy ajustado», línea 23) no cambia: ya es texto corto y no forma parte de los dos textos unificados. Ningún otro texto, dato, lógica, clase ni archivo de código cambia; `src/styles.css` no se toca.
+- `docs/manual-usuario.md` (líneas 34 y 38): los dos valores listados en «Interpretación del informe» pasan a «En presupuesto» / «Sobre presupuesto»; «Muy ajustado» se deja intacto, como en el código.
+- `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0019] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- Los dos badges de presupuesto (Inicio y Compras) mostraban textos distintos para el mismo estado («Dentro del presupuesto» en Inicio frente a «En presupuesto» en Compras); unificarlos evita la incoherencia visible entre páginas.
+- El texto corto ya estaba medido en [0018]: «En presupuesto» (15 caracteres) y «Sobre presupuesto» (17 caracteres) caben con holgura en la tarjeta, igual que en la de Compras.
+
+### Problemas resueltos
+
+- Incoherencia de texto entre el badge de presupuesto de Inicio («Dentro del presupuesto» / «Por encima del presupuesto») y el de Compras («En presupuesto» / «Sobre presupuesto»).
+
+### Decisiones tecnicas tomadas
+
+- Solo se cambia el texto del mapa `budgetStatusLabel` (`PlannerProvider.tsx:22` y `:24`) y su documentación en el manual. «Muy ajustado» no se toca ni en el código ni en el manual: es el tercer estado del mismo mapa, ya corto, y no era parte de los dos textos a unificar.
+- Las menciones históricas de los textos largos en las entradas [0016], [0017] y [0018] de `CHANGELOG.md`, `README.md` y `docs/registro-continuidad.md` no se reescriben: son registro de lo que se hizo entonces.
+- Esta parte 2 prepara solo la documentación en local (`workspace/alimentacion-0019/stage/`); el cambio de código corresponde a la parte 1 de esta tarea y su verificación (diff, build y despliegue) queda fuera de esta parte.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador junto con el cambio de código de la parte 1, y verificación del despliegue de producción en Vercel en READY, comprobando también los chunks lazy, no solo el bundle principal (lección del [0016]).
+- Inspección visual en navegador de las 4 rutas tras el [0019], en móvil (vista estrecha) y en escritorio ancho, comprobando el badge de Inicio en sus estados («En presupuesto» / «Sobre presupuesto», y «Muy ajustado» sin cambios).
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
 ## [0018] 2026-12-08 17:28:05 +01:00 - fix: badge de Compras con texto corto «En presupuesto» / «Sobre presupuesto»
 
 ### Contexto previo
