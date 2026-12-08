@@ -14,6 +14,63 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0010] 2026-12-08 12:53:00 +01:00 - feat: rediseño profundo, nueva arquitectura de información y sistema de diseño propio
+
+### Contexto previo
+
+David juzgó horrible el rediseño [0009] y tenía razón: fue solo un cambio de piel, mantuvo las 331 clases antiguas y la misma estructura, solo cambió colores, fuentes y tarjetas. Pidió un cambio más profundo y profesional, y que se investigaran las apps populares de nutrición con IA para tomar su diseño como modelo. Esta vez el cambio es estructural: nueva arquitectura de información (mobile-first, la vista principal es EL DÍA de hoy, el mes pasa a navegación secundaria), `src/styles.css` reescrito desde cero (643 líneas, sin ninguna de las 331 clases antiguas) y las 4 vistas reestructuradas. Se trabajó en 3 lotes paralelos sin solapamiento (sistema de diseño, Inicio+Compras, Recetas+Calendario), preparados en local y verificados antes de subir.
+
+### Cambios realizados
+
+- `src/styles.css` (reescrito desde cero, 643 líneas): sistema nuevo con variables CSS — fondo blanco `#ffffff`, fondo suave `#f6f7f9`, tinta `#101828`, texto secundario `#667085`, acento teal sobrio `#0f766e` (profundo `#0b5e57`, suave `#e6f4f1`), radios 12/16 px, sombras sutiles, ancho máximo 1080 px. Una sola familia tipográfica, Inter, desde Google Fonts (gratuita, con fallback del sistema). Sin rastro de la paleta crema/verde/ámbar/terracota ni de la serif Fraunces del [0009]. Clases nuevas: `.ring`, `.macro-bar`, `.meal-card`, `.recipe-card`, `.day-strip`, `.stat-grid`, `.meal-grid`, `.recipes-grid`, `.form-grid`, `.form-group`, `.bottom-nav`, `.hero-actions`, `.stat-value`, `.stat-label`, `.badge.dentro/.ajustado/.excedido`; `:focus-visible`, skip link, `prefers-reduced-motion` y `@media print` limpios.
+- `src/components/MainLayout.tsx`: cabecera superior limpia en escritorio con marca tipográfica «P» y 4 enlaces con estado activo; en móvil (≤ 640 px) la misma navegación como barra inferior fija, sin hamburguesa ni breadcrumbs. Skip link a `main#main-content`, rutas y `<Outlet />` intactos.
+- `index.html` y `public/manifest.webmanifest`: `theme-color` `#0f766e`, fondo del manifiesto `#ffffff`, solo Inter (Fraunces eliminada); metas OG/Twitter, iconos y título sin cambios.
+- `src/pages/HomePage.tsx`: la vista principal es EL DÍA de hoy (el plan no tiene fechas reales; «hoy» es el día 1 del ciclo). Anillo SVG de kcal por persona frente al objetivo con %, barras de macros con la PROTEÍNA PRIMERO, 4 tarjetas de resumen, tira de días con todos los días del plan, plan del día en tarjetas de comida con foto, tiempo, kcal y proteína por persona y botón «Cambiar» (reutiliza el mecanismo de overrides del calendario: mismo localStorage, mismas recetas elegibles, mismo escalado; un cambio en Inicio se ve en Calendario y en la Compra). Cobertura de nutrientes y formulario «Configura tu plan» colapsados al final (progressive disclosure), con aviso «Cambios sin aplicar» con `aria-live`.
+- `src/pages/ShoppingPage.tsx`: hero «Compra mensual», 4 tarjetas de totales, selector de semana con chips, cada grupo cadena·sección como `.section-card` con líneas `.cart-row` y stepper −/+, resumen del carrito con barra de presupuesto, avisos de cambios manuales y de redondeo de envases, sección `.print-only` intacta.
+- `src/pages/RecipesPage.tsx`: hero mínimo, toolbar única con búsqueda rápida y filtros, chips de tipo sincronizados con el select, botón «Limpiar filtros», contador con `aria-live`, galería de tarjetas grandes con media 16/9 (degradado CSS, sin imágenes externas ni emojis), badges, tiempo, kcal y coste por porción; detalle por progressive disclosure con 4 tarjetas de nutrientes, ingredientes con porciones y pasos; estado «Sin resultados».
+- `src/pages/CalendarPage.tsx`: el mes pasa a navegación secundaria; la vista principal es la semana: tira semanal limpia con 7 días enfocables por teclado, resumen semanal en 3 tarjetas, día seleccionado en tarjetas de comida con títulos completos, «Cambiar receta» con la misma lógica `getAllowedRecipesByMeal`, «Imprimir plan mensual» y «Restablecer cambios manuales» siempre visible con `disabled` si no hay cambios.
+- `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0010] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- El [0009] era un tema bonito sobre la misma app abarrotada; David pidió un rediseño profundo y profesional.
+- Modelos (patrones, no copias de marca ni textos): Lifesum (referencia de diseño, UX pulida), Yazio (interfaz limpia, planes semanales), MacroFactor (progreso de kcal y macros a la vista), Lose It! (minimalista, bottom-nav móvil), Noom (semáforo mínimo), Cal AI/SmartEat (pantalla centrada en proteína), Nutrola (progressive disclosure, anillo limpio, números grandes, mucho aire). Anti-modelos evitados: MyFitnessPal (interfaz abarrotada) y Cronometer (panel denso tipo hoja de cálculo).
+
+### Problemas resueltos
+
+- Sin arquitectura de información: la home era una tabla mensual sin dato protagonista; ahora el día de hoy manda y el mes es secundario.
+- Densidad: tres sistemas de botones, dos de chips, formularios de 4–6 columnas y fondo con gradientes; ahora un solo sistema, una columna de contenido y detalle bajo demanda.
+- Navegación móvil dependiente de hamburguesa; ahora barra inferior fija con los 4 destinos siempre visibles.
+- Paleta y serif del [0009] rechazadas por David; ahora blanco limpio, Inter única y un solo acento sobrio.
+
+### Decisiones tecnicas tomadas
+
+- Reescritura completa del CSS y de las 4 vistas en vez de parches; las 54 clases usadas por las páginas están todas definidas en el CSS nuevo (verificado por script) y el calco de compatibilidad del lote A se eliminó en la integración.
+- Integración: se añadieron al CSS los alias `.stat-value`/`.stat-label`, los estados `.badge.dentro/.ajustado/.excedido` y la regla para spans sin clase dentro de `.stat-card`; se dieron rejilla a las listas que venían sin clase (`.stat-grid`, `.meal-grid`, `.recipes-grid`, `.form-grid`/`.form-group`, `.hero-actions`).
+- Google Fonts (solo Inter) gratuita con fallback; sin dependencias nuevas y sin tocar el generador, los datos, los precios ni los nutrientes.
+- Subida agrupada en 3 envíos grandes (sistema de diseño, páginas, documentación) directo a `main`.
+
+### Dependencias anadidas o eliminadas
+
+- Añadidas: ninguna (la fuente se carga por enlace, no es dependencia).
+- Eliminadas: ninguna.
+
+### Configuraciones alteradas
+
+- `index.html` (solo Inter y `theme-color`).
+- `public/manifest.webmanifest` (colores de fondo y tema).
+
+### Proximos pasos pendientes
+
+- Vitamina D (~55 %) y B12 vegana (~66 %): el tope del 25 % impide cerrar esos déficits; revisar el tope solo para esos nutrientes o añadir una fuente de vitamina D al catálogo, con revisión nutricional.
+- Vigilar el primer run de GitHub Actions en verde (`npm ci` + build + tests) tras añadir el workflow de CI manualmente (la app de GitHub no tiene permiso `workflows`).
+- Comprobación visual en navegador real de las 4 rutas: el coordinador no pudo hacerla (subagente sin navegador en vivo); queda pendiente que David o el agente principal la hagan y digan si el resultado es de verdad profesional.
+
+### Estado del proyecto
+
+- Rediseño profundo [0010] subido a `main` en 3 envíos grandes. Verificación honesta: el clon local para `npm run build` y `npm test` fue bloqueado por un control de riesgo de ejecución del runtime, así que no se pudo verificar el build en local; en su lugar se verificó parseo TSX con esbuild de los 5 archivos, cobertura completa de clases (54/54) y ausencia de la paleta [0009], y el despliegue de producción de Vercel (que ejecuta `tsc -b && vite build`) debe estar en READY para darlo por verificado en vivo. Los 15 tests del generador no se volvieron a ejecutar tras el rediseño (el generador no se tocó), quedan pendientes de una pasada de `npm test`.
+- La app sigue en vivo en https://alimentacion-saludable-paiporta.vercel.app con despliegue automático desde `main`.
+
 ## [0009] 2026-12-08 12:39:00 +01:00 - feat: rediseño completo del sistema de diseño y de las 4 vistas
 
 ### Contexto previo

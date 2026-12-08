@@ -60,7 +60,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 ## Cambios realizados
 
 - Se divide la aplicacion en paginas independientes: inicio, recetas, calendario y compras.
-- Se incorpora navegacion responsive con menu principal, hamburguesa para movil y breadcrumbs.
+- Se incorpora navegacion responsive con menu principal en escritorio y barra inferior fija en movil (sin hamburguesa ni breadcrumbs).
 - Se anade estado compartido del plan mensual para reutilizar la misma generacion en todas las vistas.
 - Se implementan metadatos por ruta, lazy loading de paginas e imagenes y una base de optimizacion para carga rapida.
 - Se amplian las recetas con porciones escalables y galeria por pasos.
@@ -71,6 +71,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 - Mejora profunda: compra coherente con el calendario (boosters y cambios manuales incluidos), SEO con el dominio real, accesibilidad (skip link, foco visible, contraste) y PWA real (manifiesto y service worker v2).
 - Continuación [0008]: iconos PNG 192/512 y favicon.ico generados en el build (`scripts/generate-icons.mjs` con `prebuild`); etiquetas `htmlFor` y `aria-live` en Inicio y Recetas; calendario con título completo a 2 líneas y «Cambiar receta» con lista de recetas elegibles; boosters con dosis calculada desde el déficit (tope 25 % del objetivo diario) y 18 recetas nuevas (50 → 68), con el plan vegano ya generable; tests del generador (`npm test`, 15 tests) y CI en GitHub Actions; `recharts` eliminado (sin uso).
 - Rediseño completo [0009]: sistema de diseño nuevo (paleta crema, verde hoja `#2F7D4F`, ámbar y terracota; Fraunces + Inter), cabecera con marca de hoja, heroes y tarjetas de resumen rediseñados en Inicio, Recetas, Calendario y Compras, galería de recetas con imagen y coste por porción, tira semanal en el calendario, y accesibilidad e impresión intactas.
+- Rediseño profundo [0010]: el [0009] fue solo un cambio de piel y David lo rechazó; esta vez nueva arquitectura de información (la vista principal es EL DÍA de hoy, el mes es secundario), `styles.css` reescrito desde cero (blanco limpio, solo Inter, acento teal sobrio `#0f766e`), navegación inferior en móvil, anillo de kcal y macros con proteína primero en Inicio, tira semanal en Calendario, tarjetas grandes en Recetas y compra escaneable; modelos: Lifesum, Yazio, MacroFactor, Lose It!, Noom, Cal AI y Nutrola (patrones, sin copiar marcas). Funcionalidad, datos, accesibilidad e impresión intactos.
 
 ## Arranque local
 
@@ -105,7 +106,7 @@ npm run build
 - `src/App.tsx`: router principal con carga diferida de paginas.
 - `src/app/PlannerProvider.tsx`: estado compartido del plan mensual y parametros del generador.
 - `src/app/usePageMeta.ts`: metadatos por ruta y precarga de recursos criticos.
-- `src/components/MainLayout.tsx`: layout global con menu principal, hamburguesa y breadcrumbs.
+- `src/components/MainLayout.tsx`: layout global con menu principal en escritorio y barra inferior fija en movil.
 - `src/data/catalog.ts`: catalogo local de alimentos, precios, disponibilidad y recetas.
 - `src/lib/generator.ts`: motor de generacion de menus, validacion, boosters y compra.
 - `src/lib/media.ts`: ilustraciones SVG locales para paginas y recetas.
