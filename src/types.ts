@@ -37,6 +37,45 @@ export const LIFESTYLE_MODES: Record<LifestyleMode, LifestyleModeInfo> = {
     description: "Entrenamiento intenso casi a diario"
   }
 };
+// Comer fuera [0024]: un día libre es una comida (solo comida o cena)
+// sustituida por una comida fuera de casa (chino, Burger King, Telepizza
+// o personalizada). La comida externa aporta SOLO kcal al plan: sus macros
+// y micros no se estiman (quedan a 0) y la UI lo indica. El resto del mes
+// se reequilibra para que el total mensual siga siendo el objetivo (ver
+// generateMonthlyPlan en src/lib/generator.ts).
+export type EatOutMealType = "comida" | "cena";
+export type EatOutPresetId = "chino" | "burger_king" | "telepizza" | "personalizado";
+
+export interface EatOutPreset {
+  label: string;
+  calories: number; // kcal por persona
+}
+
+export const EAT_OUT_PRESETS: Record<Exclude<EatOutPresetId, "personalizado">, EatOutPreset> = {
+  chino: { label: "Chino", calories: 900 },
+  burger_king: { label: "Burger King", calories: 1100 },
+  telepizza: { label: "Telepizza", calories: 1000 }
+};
+
+export interface EatOutDay {
+  day: number; // 1..days del plan
+  mealType: EatOutMealType;
+  preset: EatOutPresetId;
+  calories: number; // kcal por persona
+}
+
+// Kcal por persona de un día libre personalizado: fuera de este rango se
+// recorta al límite más cercano (ver sanitizeEatOuts).
+export const EAT_OUT_MIN_KCAL = 300;
+export const EAT_OUT_MAX_KCAL = 2500;
+// Suelo del reequilibrio [0024]: el objetivo diario reequilibrado no baja
+// de 1500 kcal/persona/día. Si el suelo impide compensar del todo el
+// exceso de los días libres, el mes queda por encima del objetivo y la UI
+// lo muestra ("te pasas X kcal en el mes").
+export const EAT_OUT_REBALANCE_FLOOR_KCAL = 1500;
+
+export const EAT_OUT_STORAGE_KEY = "alimentacion:eat-out-v1";
+
 export type RecipeDifficulty = "facil" | "media";
 
 export type NutrientKey =
@@ -209,4 +248,15 @@ export interface MonthlyPlan {
   weeklyShopping: WeeklyShoppingPlan[];
   totalEstimatedCost: number;
   budgetStatus: "dentro" | "ajustado" | "excedido";
+  // Días libres [0024]: los días libres saneados que se aplicaron al
+  // generar este plan (pueden ser menos que los guardados si alguno era
+  // inválido: día fuera de rango, comida que no es comida/cena...).
+  eatOuts: EatOutDay[];
+  // Objetivo diario de kcal POR PERSONA usado para cada día (longitud =
+  // input.days). Sin días libres es el objetivo del modo de vida todos
+  // los días; con días libres, los días posteriores a cada día libre bajan
+  // (o suben, si el día libre fue más ligero que lo planeado) para que el
+  // total mensual siga siendo el objetivo. Con suelo de 1500 (ver
+  // EAT_OUT_REBALANCE_FLOOR_KCAL).
+  dailyTargetsPerPerson: number[];
 }
