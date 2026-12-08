@@ -809,3 +809,313 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   }
   a { text-decoration: none; color: #000; }
 }
+
+/* ==========================================================================
+   [0013] LOTE A — Inicio (HomePage) — FRAGMENTO CSS
+   --------------------------------------------------------------------------
+   SOLO reglas nuevas o modificadas para Inicio. Al integrar, AÑADIR este
+   fragmento AL FINAL de src/styles.css (después de las reglas existentes):
+   sus reglas tienen igual o mayor especificidad y ganan por orden de
+   cascada. NO tocar la cabecera de styles.css (tokens :root, [0012]) ni
+   ninguna regla fuera de este fragmento.
+
+   Resumen:
+   a) .day-strip pasa de grid (columnas minmax(0, 1fr)) a flex: cada chip
+      mide su contenido y ya no se solapa/corta el primero ("Hoy").
+   b) Barra de scroll de la tira: fina y discreta (thin + color del diseño).
+   c) .today-card: anillo y macros en dos columnas; en móvil se apilan.
+   d) .btn--secondary: botón secundario con caja, borde y contraste
+      (reutilizable por el lote C en Calendario).
+   ========================================================================== */
+
+/* --- a) + b) Tira de días 1–30 -------------------------------------------
+   Causa del defecto (a): .day-strip era grid con
+   `grid-auto-columns: minmax(0, 1fr)`: cada una de las 30 pistas medía
+   ~1/30 del ancho del contenedor, más estrecha que el chip "Hoy" (más
+   ancho que los numéricos). El chip desbordaba su pista y el chip
+   siguiente, con fondo opaco, tapaba su lado derecho: se leía "Ho" y el
+   círculo (border-radius) quedaba cortado.
+   Sustituye a: `.day-strip { display: grid; grid-auto-flow: column;
+   grid-auto-columns: minmax(0, 1fr); ... padding-bottom: 4px; }`.
+   Con flex cada chip conserva su ancho natural (flex: 0 0 auto) y el
+   primer chip queda completo: el padding lateral de 2px deja aire para
+   su borde y su outline de foco, y scroll-padding-inline hace que al
+   desplazar con teclado/rueda ningún chip quede pegado al borde. */
+.day-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scroll-padding-inline: 4px;
+  /* (b) Barra discreta: fina, color del diseño, sin fondo gris grueso.
+     El scroll por arrastre, rueda y teclado se mantiene intacto. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+.day-strip::-webkit-scrollbar { height: 6px; }
+.day-strip::-webkit-scrollbar-track { background: transparent; }
+.day-strip::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+.day-strip::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* Los chips de la tira no se encogen nunca: cada uno mide su contenido
+   ("Hoy" incluido). Complementa a `.day-strip .chip { min-width: 44px;
+   justify-content: center; }` del @media <=640px, que sigue vigente y
+   es compatible (la regla `grid-auto-columns: max-content` de ese media
+   queda inerte al ser flex, no hace falta tocarla). */
+.day-strip .chip {
+  flex: 0 0 auto;
+}
+
+/* --- c) Tarjeta "Cómo va tu día": anillo + macros en dos columnas ------
+   Sustituye al apilado vertical de .section-card (h2, anillo, objetivo,
+   macros, fibra), que dejaba todo el ancho a la derecha del anillo
+   (180px) vacío. Ahora: columna izquierda con anillo + objetivo
+   centrados, columna derecha con las 3 macros + fibra. Requiere el
+   marcado nuevo de HomePage.tsx (.today-card, .today-card__main,
+   .today-card__ring, .today-card__target, .today-card__macros). */
+.today-card__main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 32px;
+  align-items: center;
+}
+.today-card__ring {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+}
+.today-card__target {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  max-width: 26ch;
+}
+.today-card__macros {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  min-width: 0;
+}
+/* El contenedor de las 3 macros necesita su propio gap: antes lo daba el
+   gap de .section-card entre hijos directos, y ahora ya no son hijos
+   directos de la tarjeta. */
+.today-card__macros [aria-label="Macros del día por persona"] {
+  display: grid;
+  gap: 16px;
+}
+/* Sin margen inferior residual (la regla global `p { margin-bottom: 12px }`
+   sobra dentro de una rejilla con gap). */
+.today-card__macros > p { margin: 0; }
+
+/* --- d) Botón secundario -------------------------------------------------
+   NUEVA clase, completa y reutilizable (el lote C la usará en Calendario).
+   Sustituye al uso de `btn btn--ghost` en el botón "Cambiar" de cada
+   comida de Inicio: ghost era fondo y borde transparentes con texto teal
+   sobre blanco (aspecto de texto gris muy claro, sin caja).
+   Contraste: texto --color-accent-deep (#0b5e57) sobre superficie blanca
+   ≈ 7:1; borde --color-border-strong (#d0d5dd) visible; fondo blanco
+   sólido; hover con fondo --color-accent-soft y borde teal. Hereda de
+   .btn la altura mínima (44px), el padding, el radio y la negrita. */
+.btn--secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-accent-deep);
+}
+.btn--secondary:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent-deep);
+}
+
+/* --- Móvil (<=640px) ------------------------------------------------------
+   La tarjeta del día se apila: anillo centrado arriba, macros debajo a
+   ancho completo. El anillo ya baja a 160px por la regla existente
+   `.ring { --ring-size: 160px; }` de este breakpoint. La tira de días
+   sigue siendo flex con scroll horizontal; sus chips conservan
+   min-width: 44px y centrado por la regla existente. */
+@media (max-width: 640px) {
+  .today-card__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .today-card__ring {
+    justify-items: center;
+  }
+}
+
+/* ==========================================================================
+   Alimentación — Pulido [0013] · LOTE B (solo Recetas)
+   Fragmento para integrar en src/styles.css — SOLO las reglas nuevas o
+   modificadas de este lote. NO incluye la cabecera de styles.css ni toca
+   :root ni los tokens (no cambiar, según [0010]/[0012]).
+   Integración: pegar estas reglas junto a las reglas originales que
+   sustituyen (ver comentarios) y borrar la versión antigua de .badge.
+   ========================================================================== */
+
+/* --- (b) NUEVA: estado seleccionado de la tarjeta de receta ---
+   La tarjeta seleccionada (aria-pressed="true", clase añadida en
+   RecipesPage.tsx) no se distinguía de las demás: .recipe-card no tenía
+   ninguna regla de estado. Borde de acento + fondo suave + anillo interior
+   de 1 px; el borde sigue siendo de 1 px para no desplazar el layout
+   (sin cambio de ancho/alto al seleccionar). :focus-visible global ya
+   existe y no se toca. Solo afecta a .recipe-card, no a .meal-card. */
+.recipe-card--selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent), var(--shadow-sm);
+}
+.recipe-card--selected:hover {
+  border-color: var(--color-accent-deep);
+}
+
+/* --- (c) MODIFICADA: contraste del badge base (.badge) ---
+   SUSTITUYE la regla .badge actual de styles.css (línea ~457 en main):
+   solo cambian `color` y `border-color`; se mantienen fondo
+   (--color-bg-soft), padding, radio, tamaño y peso de fuente.
+   Motivo: las etiquetas de dieta sin modificador — "vegetariano" y
+   cualquier otra que caiga en el `return "badge"` de dietBadgeClass() en
+   RecipesPage.tsx — usaban color --color-muted (#667085) sobre #f6f7f9,
+   casi ilegible. Ahora color --color-ink-soft (#344054), contraste ~9:1
+   sobre el mismo fondo. No se crea ninguna clase nueva ni se cambia el
+   sistema de badges: .badge--veg y .badge--gf quedan intactos (ya tenían
+   buen contraste) y el badge de tipo de comida mejora igual al ser el
+   mismo .badge base. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Alimentación — Pulido [0013] · LOTE C (Calendario y Compras)
+   Fragmento para añadir a src/styles.css TAL CUAL, sin tocar su cabecera
+   (ni el bloque inicial ni :root) y sin redefinir `btn--secondary`
+   (la define el lote A; el lote C solo la USA en CalendarPage.tsx).
+   Solo reglas nuevas o modificadas del lote C. Ninguna cambia datos,
+   precios, nutrientes, generador, localStorage, impresión ni accesibilidad.
+   ========================================================================== */
+
+/* --- COMPRAS: estructura de la fila --------------------------------------
+   MODIFICA `.cart-row` (base: `align-items: center`): con detalles en
+   varias líneas, alinear arriba deja título, precio y stepper en la misma
+   línea visual en vez de centrados respecto al bloque entero. */
+.cart-row {
+  align-items: flex-start;
+}
+
+/* NUEVO: jerarquía nombre/detalle dentro de `.cart-row__name`.
+   El nombre es el dato protagonista; los `small` ya eran `display: block`
+   en la base, aquí solo se les da aire y ritmo propios. */
+.cart-row__title {
+  display: block;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.cart-row__detail {
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+/* NUEVO: estado visible "ya en el carrito" (qty > 0, clase que pone el
+   JSX). Tinte suave + filete de acento a la izquierda, sin mover el layout
+   (sin cambios de padding/margen) y sin tachar el nombre: el producto
+   sigue pendiente de comprar, solo está marcado como seleccionado. */
+.cart-row--selected {
+  background-color: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+.cart-row--selected .cart-row__qty-value {
+  color: var(--color-accent-deep);
+}
+
+/* NUEVO: botones +/− del stepper de Compras (clase `cart-row__qty-btn`
+   que pone el JSX). Caja táctil de 40×40 px (mínimo exigido: 32 px),
+   borde visible y deshabilitado que se ve (fondo suave, sin el opacity
+   0.55 genérico). Sustituye en la práctica a la regla base
+   `.cart-row__qty button` (también 40 px, [0011]) y a las reglas
+   obsoletas `.cart-row .toolbar[role="group"] .btn`: el marcado actual
+   ya no usa `.toolbar` en la fila, usa `.cart-row__qty`. */
+.cart-row__qty {
+  flex-shrink: 0;
+}
+.cart-row__qty-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.cart-row__qty-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-deep);
+  background: var(--color-accent-soft);
+}
+.cart-row__qty-btn:disabled {
+  opacity: 1;
+  background: var(--color-bg-soft);
+  border-color: var(--color-border);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+.cart-row__qty-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+/* NUEVO: número del stepper, con ancho propio y centrado (antes era un
+   `span` sin clase; la base `.cart-row .toolbar[role="group"] > span`
+   ya no se aplica al marcado actual). */
+.cart-row__qty-value {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- MÓVIL ≤ 640 px (lo tocado por el lote C) -----------------------------
+   La base ya hace `flex-wrap: wrap` en `.cart-row` y 1 columna en
+   `.stat-grid` / `.meal-grid`; aquí solo se ordena la fila de Compras en
+   dos líneas (nombre+detalles arriba a ancho completo, precio y stepper
+   abajo) y se evita que el stepper se aplaste. El botón "Cambiar receta"
+   (`.btn`, min-height 44 px en la base) ya es táctil en móvil sin cambios.
+   Los botones de la lista de "Cambiar receta" pasan a ancho completo
+   para no quedar como dianas estrechas. */
+@media (max-width: 640px) {
+  .cart-row__name {
+    flex: 1 1 100%;
+  }
+  .cart-row__qty {
+    margin-left: auto;
+  }
+  .meal-card__body ul .btn {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+  }
+}

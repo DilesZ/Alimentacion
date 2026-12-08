@@ -307,8 +307,14 @@ export default function CalendarPage() {
                     </p>
 
                     <div>
+                      {/* [0013 lote C] Antes `btn btn--ghost`: fondo y borde
+                          transparentes, se veía solo como texto verde sin
+                          caja. `btn--secondary` la define el lote A en su
+                          fragmento CSS; aquí solo se usa la clase. Si el
+                          lote A no la definiera, `.btn` base seguiría dando
+                          caja (borde + fondo), nunca texto suelto. */}
                       <button
-                        className="btn btn--ghost"
+                        className="btn btn--secondary"
                         type="button"
                         onClick={() => setSwapTarget(isSwapOpen ? null : { day: selectedDayData.day, mealType: meal.mealType })}
                         aria-expanded={isSwapOpen}

@@ -93,8 +93,10 @@ export default function RecipesPage() {
         <p>{recipes.length} recetas disponibles</p>
       </section>
 
-      {/* BÚSQUEDA Y FILTROS: buscador + 2 selects en la misma fila (.toolbar
-          + .field, clases existentes); los chips van en su propia fila. */}
+      {/* BÚSQUEDA Y FILTROS [0013 lote B]: buscador + select de dieta en la
+          misma fila (.toolbar + .field, clases existentes). El filtro por
+          tipo de comida vive SOLO en las pastillas (chip-row) de abajo: el
+          select "Tipo de comida" duplicado se eliminó. */}
       <section className="toolbar" aria-label="Buscar y filtrar recetas">
         <div className="field">
           <label htmlFor="recipes-search">Buscar</label>
@@ -106,21 +108,6 @@ export default function RecipesPage() {
             placeholder="Buscar receta o ingrediente..."
             onChange={(event) => setSearch(event.target.value)}
           />
-        </div>
-
-        <div className="field">
-          <label htmlFor="recipes-meal-type">Tipo de comida</label>
-          <select
-            id="recipes-meal-type"
-            value={mealTypeFilter}
-            onChange={(event) => setMealTypeFilter(event.target.value as typeof mealTypeFilter)}
-          >
-            {allMealTypes.map((option) => (
-              <option key={option} value={option}>
-                {option === "todas" ? "Todos" : mealLabels[option]}
-              </option>
-            ))}
-          </select>
         </div>
 
         <div className="field">
@@ -171,7 +158,7 @@ export default function RecipesPage() {
                   <button
                     key={recipe.id}
                     type="button"
-                    className="recipe-card"
+                    className={`recipe-card${active ? " recipe-card--selected" : ""}`}
                     onClick={() => setSelectedRecipeId(recipe.id)}
                     aria-pressed={active}
                   >
