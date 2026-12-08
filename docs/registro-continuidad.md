@@ -54,6 +54,65 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0017] 2026-12-08 16:35:00 +01:00 - fix: restos de Calendario en móvil: pastilla de categoría corta, estadísticas compactas 2+1 y badge de Compras en una línea
+
+### Contexto previo
+
+Tras el [0016] la comprobación visual en móvil confirmó los 6 puntos (píldora de categoría corta en Recetas, «Sin gluten» sin guion bajo y sin «vegetariano vegano», barra de chips fina, estadísticas de Compras en 2×2 y capitalización correcta; sin desbordamiento ni texto cortado en las 4 rutas). Quedaron fuera de su alcance 3 restos, todos en móvil: en Calendario las tarjetas de detalle del día aún muestran la categoría estirada a todo el ancho y sus tres estadísticas siguen apiladas a todo ancho; y en Compras la tarjeta «Por persona» queda algo más alta porque su píldora «Dentro del presupuesto» se parte en dos líneas. David aprobó arreglar Calendario también. El trabajo se organizó en 2 lotes paralelos sin solapamiento (Calendario; Compras), preparados en local e integrados por el coordinador antes de subir.
+
+### Cambios realizados
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `173` (clase `stat-grid--calendar`)
+- Tipo de cambio: edicion
+- Detalle tecnico: única línea; diff verificado contra `main`. Ningún texto, dato ni clase más cambia. La clase es propia del Calendario: Inicio, Recetas y Compras no se tocan.
+- Archivo: `src/styles.css`
+- Lineas afectadas: `1585-1681` (fragmento [0017] lote A nuevo al final del archivo), `1683-1773` (fragmento [0017] lote B nuevo al final del archivo)
+- Tipo de cambio: edicion
+- Detalle tecnico: lote A, pastilla de categoría del Calendario — misma causa que en [0016]: `.meal-card__body` es `display: grid` y sus hijos estiran por defecto, y la regla de [0016] solo cubría `.recipe-card__body > .badge` y `.stat-card > .badge`; regla `.meal-card__body > .badge { justify-self: start; width: auto; }`. Sin tocar el JSX. Efecto colateral coherente: Inicio (HomePage) también usa `.meal-card__body > .badge` para la etiqueta de comida y las de dieta, así que sus pastillas también quedan cortas. Lote A, estadísticas del Calendario 2+1 en ≤640 px — medidas con los avances reales de Inter (archivo latino de Google Fonts, fontTools): «Semana 1» 92,7 px a 1,35rem (116,8 px a 1,7rem); interiores por tarjeta 66,7/80,0/90,0 px en 3 columnas y 116,0/136,0/151,0 px en 2 columnas a 320/360/390 px; 3 columnas descartado porque «Semana 1» no cabe en ninguna anchura y la etiqueta «kcal/día persona» (106,5 px) tampoco; elegido 2+1 con valor a 1,35rem (a 1,7rem «Semana 1» se partiría por 0,8 px a 320 px). A 320 px ningún valor se recorta ni se solapa; la etiqueta «g proteína/día persona» (145,5 px) envuelve en dos líneas a 320/360 px (a 390 px cabe en una). Selector de valor `.stat-grid--calendar .stat-card > span:not([class]):first-child` (0,4,1), que gana a la regla base (0,3,1): los valores son `<span>` sin clase, no `.stat-value`. Lote B, badge de Compras en una línea — `.stat-grid--shopping .badge { white-space: nowrap; font-size: 0.65rem; padding: 3px 6px; }` en ≤640 px; medidas (Inter Bold 700 real, fontTools y Pillow): interior 114/134/149 px a 320/360/390 px; «Dentro del presupuesto» (22 caracteres) 133–134 px cabe a 360 px (ajustado, ~0–1 px) y 390 px (holgura 15 px); «Por encima del presupuesto» (26 caracteres) 156 px no cabe cómodo a 360/390 px con tamaño legible (texto solo 142 px > interior 134 px a 360 px incluso con padding cero): a 360 px se sale ~9 px del borde hacia el margen de página sin solapar ni salir del viewport, dentro del borde desde ~378 px. Guarda ≤346 px con `white-space: normal` para que a 320 px no haya scroll horizontal. Sin ellipsis ni `overflow` oculto; textos intactos. Cabecera y `:root` intactos; llaves balanceadas 282/282; sin prosa fuera de comentario.
+- Archivo: `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`
+- Lineas afectadas: `entrada [0017] nueva` y `punto nuevo en README`
+- Tipo de cambio: edicion
+- Detalle tecnico: se registra esta entrada [0017] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- La categoría estirada a todo el ancho en las tarjetas del día era el mismo defecto ya corregido en Recetas, pero en otra estructura (`.meal-card__body` en vez de `.recipe-card__body`): dejarlo era incoherente dentro de la misma app.
+- Las 3 estadísticas del Calendario a una por fila desperdiciaban dos filas de alto en móvil; la 2+1 ahorra una fila sin tocar datos ni textos y sin partir ningún valor en dos líneas.
+- La tarjeta «Por persona» más alta que las demás rompía la simetría de la rejilla 2×2 de Compras; el badge en una línea iguala la altura de la fila.
+
+### Problemas resueltos
+
+- Categoría de cada comida («Merienda», «Cena»…) estirada a todo el ancho en las tarjetas de detalle del día del Calendario.
+- Tres estadísticas del Calendario ocupando cada una una fila completa a todo ancho en móvil.
+- Tarjeta «Por persona» de Compras más alta que las demás porque su píldora «Dentro del presupuesto» se partía en dos líneas.
+
+### Decisiones tecnicas tomadas
+
+- La pastilla corta se corrige con `justify-self: start` en el hijo de rejilla, sin tocar el JSX, igual que en [0016].
+- La rejilla del Calendario es 2+1 y no 3 columnas: medida con los avances reales de Inter, «Semana 1» no cabe en 3 columnas a ninguna anchura de móvil, y a 1,7rem ni siquiera cabría en 2 columnas a 320 px; a 1,35rem los tres valores caben en una línea en 320/360/390 px.
+- El badge de Compras se fija con `nowrap` y 0,65rem (mínimo legible) en vez de acortar el texto: acortar «Dentro del presupuesto» / «Por encima del presupuesto» habría sido un cambio de texto visible, fuera del encargo; queda documentado como opción si David lo quiere perfecto a 320 px (junto con ensanchar la tarjeta). La guarda ≤346 px evita la regresión de scroll horizontal a 320 px.
+- Verificación local: el clon local quedó bloqueado por un control de riesgo de ejecución del runtime (como en [0007], [0012], [0013], [0014], [0015] y [0016]), así que no se pudo ejecutar `npm ci`, `npm test` ni `npm run build` en local; cada lote validó su TSX con esbuild sin errores y el coordinador comparó los diffs contra `main` (solo cambios intencionados: `styles.css` solo adición al final, cabecera y `:root` intactos, llaves 282/282; `CalendarPage.tsx` 1 línea de diff; `ShoppingPage.tsx` intacto). La verificación del build queda en el despliegue de producción de Vercel (ejecuta `tsc -b && vite build`, con las páginas en chunks lazy separados) y en la inspección visual del agente principal tras el despliegue.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador y verificación del despliegue de producción en Vercel en READY, comprobando también los chunks lazy (`CalendarPage-*.js`, `ShoppingPage-*.js`), no solo el bundle principal (lección del [0016]).
+- Inspección visual en navegador de las 4 rutas tras el [0017], en móvil (vista estrecha, que es el objetivo de esta entrada: ambos estados del badge de presupuesto) y en escritorio ancho.
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
+### Estado del proyecto
+
+- Corrección [0017] preparada en local e integrada por el coordinador; pendiente de subida a `main`, despliegue en Vercel e inspección visual en navegador.
+
 ## [0016] 2026-12-08 15:25:00 +01:00 - fix: etiquetas de Recetas legibles y sin duplicar, pastilla de categoría corta, stats de Compras compactas en móvil
 
 ### Contexto previo
