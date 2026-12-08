@@ -25,10 +25,10 @@ El modo de vida ajusta el plan a tu nivel de actividad habitual. Cambia el objet
 
 | Modo de vida | kcal/día | Proteína | Hidratos | Grasa |
 | --- | ---: | ---: | ---: | ---: |
-| Pasivo / Sedentario (sin ejercicio, trabajo de despacho) | 2150 | 95 g | 250 g | 72 g |
-| Poco activo (paseos y 1-2 días de ejercicio ligero a la semana) | 2380 | 105 g | 278 g | 80 g |
-| Activo (ejercicio 3-5 días a la semana) | 2690 | 119 g | 313 g | 90 g |
-| Muy activo (entrenamiento intenso casi a diario) | 3070 | 136 g | 357 g | 103 g |
+| Pasivo / Sedentario (sin ejercicio, trabajo de despacho) | 2150 | 95 g | 280 g | 72 g |
+| Poco activo (paseos y 1-2 días de ejercicio ligero a la semana) | 2380 | 105 g | 310 g | 80 g |
+| Activo (ejercicio 3-5 días a la semana) | 2690 | 119 g | 351 g | 90 g |
+| Muy activo (entrenamiento intenso casi a diario) | 3070 | 136 g | 400 g | 103 g |
 
 La fibra (30 g al día) y los micronutrientes tienen el mismo objetivo en todos los modos. En cuanto a las recetas: en modo Pasivo el menú no cambia; en Poco activo aparecen antes las recetas más energéticas; en Activo y Muy activo aparecen antes las recetas con más proteína por cada 100 kcal. El modo activo se muestra en la parte superior de Inicio y del Calendario.
 
