@@ -212,7 +212,7 @@ export default function HomePage() {
             />
           </svg>
           <p className="ring__value">
-            <span>{kcalPercentage}%</span>
+            <strong>{kcalPercentage}%</strong>
             <span>
               {formatNumber(dayPerPerson.calories)} / {formatNumber(dayTarget.calories)} kcal
             </span>
@@ -319,7 +319,8 @@ export default function HomePage() {
           </p>
         ) : null}
 
-        <div className="meal-grid">
+        {/* 4 comidas: rejilla 2x2 (grid-2 existente) para que ninguna quede huérfana en una última fila sola. */}
+        <div className="grid-2">
         {dayMeals.map((meal) => {
           const tags = meal.recipe.tags.join(" ").toLowerCase();
           const isVeg = tags.includes("vegano") || tags.includes("vegan") || tags.includes("vegetariano");
@@ -329,15 +330,8 @@ export default function HomePage() {
           const candidates = (allowedByMeal[meal.mealType] ?? []).filter(
             (recipe) => recipe.id !== meal.recipe.id
           );
-          const media = meal.recipe.gallery?.[0];
-
           return (
             <article key={`${currentDay.day}-${meal.mealType}`} className="meal-card">
-              {media ? (
-                <div className="meal-card__media">
-                  <img src={media.image} alt={media.alt || meal.recipe.title} loading="lazy" />
-                </div>
-              ) : null}
               <div className="meal-card__body">
                 <p>
                   <span className="badge">{mealLabels[meal.mealType]}</span>{" "}

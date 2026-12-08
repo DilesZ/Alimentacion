@@ -124,6 +124,28 @@ export default function ShoppingPage() {
         </div>
       </section>
 
+      {/* RESUMEN DEL CARRITO (ARRIBA) — el panel completo sigue abajo; este
+          resumen con totales y ancla hace el carrito descubrible sin bajar
+          toda la lista. Sin lógica nueva: reutiliza totalSelected y cartTotal. */}
+      <section className="section-card" aria-label="Resumen del carrito">
+        <div className="cart-summary" aria-live="polite">
+          <span>
+            {totalSelected} {totalSelected === 1 ? "producto" : "productos"} en tu carrito
+          </span>
+          <span>{formatNumber(cartTotal)}€ seleccionado</span>
+        </div>
+        <div className="toolbar">
+          <a className="btn btn--primary" href="#cart-summary">
+            Ver tu carrito
+          </a>
+          {totalSelected > 0 ? (
+            <button className="btn btn--ghost" type="button" onClick={() => setCart({})}>
+              Vaciar carrito
+            </button>
+          ) : null}
+        </div>
+      </section>
+
       {/* SELECTOR DE SEMANA — una semana a la vista, el resto bajo demanda */}
       <section aria-label="Elegir semana">
         <div className="toolbar" role="group" aria-label="Semana de la compra">
@@ -160,6 +182,9 @@ export default function ShoppingPage() {
           {currentWeek.shoppingList.map((group) => (
             <article key={`${group.chain}-${group.section}`} className="section-card">
               <h3>
+                <span className="badge" aria-hidden="true">
+                  {group.section.charAt(0).toUpperCase()}
+                </span>{" "}
                 {group.chain} · {group.section}
               </h3>
               <div>
@@ -173,22 +198,22 @@ export default function ShoppingPage() {
 
                   return (
                     <div key={item.foodId} className="cart-row">
-                      <div>
+                      <div className="cart-row__name">
                         <a href={productUrl} target="_blank" rel="noopener noreferrer">
                           {item.productName}
                         </a>
-                        <p>
+                        <small>
                           {formatNumber(item.gramsNeeded)} g · {item.packsNeeded}{" "}
-                          {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)}€
-                        </p>
-                        <p>Disponibilidad: {item.availability === "alta" ? "Alta" : "Media"}</p>
+                          {item.packsNeeded === 1 ? "envase" : "envases"}
+                        </small>
+                        <small>Disponibilidad: {item.availability === "alta" ? "Alta" : "Media"}</small>
                         {item.alternatives.length > 0 ? (
-                          <p>Alternativas: {item.alternatives.join(", ")}</p>
+                          <small>Alternativas: {item.alternatives.join(", ")}</small>
                         ) : null}
                       </div>
-                      <div className="toolbar" role="group" aria-label={`Cantidad de ${item.productName} en el carrito`}>
+                      <span className="cart-row__price">{formatNumber(item.estimatedCost)}€</span>
+                      <div className="cart-row__qty" role="group" aria-label={`Cantidad de ${item.productName} en el carrito`}>
                         <button
-                          className="btn btn--ghost"
                           type="button"
                           onClick={() => updateCart(item, -1)}
                           disabled={qty === 0}
@@ -198,7 +223,6 @@ export default function ShoppingPage() {
                         </button>
                         <span aria-label={`${qty} ${qty === 1 ? "envase" : "envases"} seleccionados`}>{qty}</span>
                         <button
-                          className="btn btn--ghost"
                           type="button"
                           onClick={() => updateCart(item, 1)}
                           aria-label={`Añadir un envase de ${item.productName}`}
@@ -220,7 +244,7 @@ export default function ShoppingPage() {
       )}
 
       {/* RESUMEN DEL CARRITO — lo seleccionado y el presupuesto */}
-      <aside className="section-card" aria-labelledby="cart-summary-title">
+      <aside id="cart-summary" className="section-card" aria-labelledby="cart-summary-title">
         <h2 id="cart-summary-title">Tu carrito</h2>
         <p>
           Productos seleccionados: <strong>{totalSelected}</strong>
@@ -234,9 +258,11 @@ export default function ShoppingPage() {
             <h3>En tu carrito:</h3>
             {cartItems.map((item) => (
               <div key={item.foodId} className="cart-row">
-                <span>{item.productName}</span>
-                <span>x{item.selectedPacks}</span>
-                <span>{formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))}€</span>
+                <span className="cart-row__name">{item.productName}</span>
+                <span className="cart-row__qty">x{item.selectedPacks}</span>
+                <span className="cart-row__price">
+                  {formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))}€
+                </span>
               </div>
             ))}
           </div>
@@ -279,7 +305,7 @@ export default function ShoppingPage() {
             <ul>
               {group.items.map((item) => (
                 <li key={item.foodId}>
-                  {item.productName} — {formatNumber(item.gramsNeeded)}g · {item.packsNeeded}{" "}
+                  {item.productName} — {formatNumber(item.gramsNeeded)} g · {item.packsNeeded}{" "}
                   {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)}€
                 </li>
               ))}
