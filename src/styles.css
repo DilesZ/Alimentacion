@@ -1428,6 +1428,20 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   color: rgba(255, 255, 255, 0.85);
 }
 
+/* [0026-C-a] Fecha real de cada día en la tira semanal («mar 8 dic»):
+   misma letra pequeña que el objetivo reequilibrado, sin romper el ancho
+   de la tarjeta (la línea más ancha sigue siendo «% del objetivo»). */
+.day-strip__date {
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: capitalize;
+}
+.day-strip__day--selected .day-strip__date {
+  color: rgba(255, 255, 255, 0.85);
+}
+
 /* ==========================================================================
    [0015] LOTE A — Desbordamiento horizontal de Recetas en móvil + fades
    Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
