@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 const navItems = [
-  { to: "/", label: "Inicio" },
-  { to: "/recetas", label: "Recetas" },
-  { to: "/calendario", label: "Calendario" },
-  { to: "/compras", label: "Compras" }
+  { to: "/", label: "Inicio", icon: "⌂" },
+  { to: "/recetas", label: "Recetas", icon: "✿" },
+  { to: "/calendario", label: "Calendario", icon: "▦" },
+  { to: "/compras", label: "Compras", icon: "▤" }
 ];
 
 const breadcrumbMap: Record<string, string> = {
@@ -41,10 +41,12 @@ export function MainLayout() {
       </a>
       <header className="site-header">
         <Link className="brand" to="/">
-          <span className="brand-mark">PS</span>
+          <span className="brand-mark" aria-hidden="true">
+            🍃
+          </span>
           <span>
             <strong>Planificador Saludable</strong>
-            <small>Paiporta · nutricion y compra</small>
+            <small>Paiporta · nutrición y compra</small>
           </span>
         </Link>
 
@@ -70,6 +72,9 @@ export function MainLayout() {
               className={({ isActive }) => (isActive ? "nav-link nav-link-active" : "nav-link")}
               onClick={() => setMobileMenuOpen(false)}
             >
+              <span className="nav-icon" aria-hidden="true">
+                {item.icon}
+              </span>
               {item.label}
             </NavLink>
           ))}
@@ -81,7 +86,9 @@ export function MainLayout() {
           {crumbs.map((crumb, index) => (
             <span key={crumb.to} className="breadcrumb-item">
               {index < crumbs.length - 1 ? <Link to={crumb.to}>{crumb.label}</Link> : <strong>{crumb.label}</strong>}
-              {index < crumbs.length - 1 ? <span>/</span> : null}
+              {index < crumbs.length - 1 ? (
+                <span aria-hidden="true">/</span>
+              ) : null}
             </span>
           ))}
         </nav>
