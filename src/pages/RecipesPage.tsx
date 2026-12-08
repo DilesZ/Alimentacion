@@ -22,7 +22,12 @@ const tagLabels: Record<string, string> = {
   vegetariano: "Vegetariano",
   vegano: "Vegano",
   sin_gluten: "Sin gluten",
-  económica: "Económica"
+  económica: "Económica",
+  // [0022] Todas las recetas se cocinan en airfryer (el helper recipe()
+  // añade el tag automáticamente): la etiqueta se muestra en cada tarjeta
+  // y en el detalle. No hay filtro/chip "Airfryer" porque filtraría
+  // siempre las 68 recetas; la búsqueda sí encuentra "airfryer".
+  airfryer: "Airfryer"
 };
 
 const tagLabel = (tag: string): string => {
@@ -63,8 +68,8 @@ export default function RecipesPage() {
 
   usePageMeta({
     title: "Recetas | Planificador Nutricional Saludable",
-    description: "Biblioteca de recetas saludables para planificar tu alimentacion.",
-    keywords: "recetas saludables, cocina, alimentacion, menu semanal"
+    description: "Biblioteca de recetas saludables en airfryer para planificar tu alimentacion.",
+    keywords: "recetas saludables, airfryer, cocina, alimentacion, menu semanal"
   });
 
   const filteredRecipes = useMemo(() => {
@@ -131,7 +136,7 @@ export default function RecipesPage() {
       <section className="page-hero">
         <p className="hero-kicker">Biblioteca</p>
         <h1>Recetas</h1>
-        <p>{recipes.length} recetas disponibles</p>
+        <p>{recipes.length} recetas disponibles · Todas se cocinan en airfryer</p>
       </section>
 
       {/* BÚSQUEDA Y FILTROS [0013 lote B]: buscador + select de dieta en la

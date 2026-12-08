@@ -23,7 +23,8 @@ const scaleSwappedIngredients = (recipe: Recipe, people: number, glutenFree: boo
   recipe.ingredients.map((ingredient) => {
     let foodId = ingredient.foodId;
     if (glutenFree && foodId === "whole_bread") foodId = "gluten_free_bread";
-    if (glutenFree && foodId === "whole_pasta") foodId = "gluten_free_pasta";
+    // [0022] Sin sustitución de pasta: ninguna receta usa pasta y
+    // "gluten_free_pasta" no existe en el catálogo.
     return { ...ingredient, foodId, grams: round(ingredient.grams * people) };
   });
 
