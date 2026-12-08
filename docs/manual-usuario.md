@@ -31,11 +31,11 @@ No hay un paso de preferencias culinarias: la aplicacion no tiene esa opcion en 
 
 - `Cobertura %`
   - 100% o mas significa que el plan alcanza o supera el objetivo configurado.
-- `Dentro del presupuesto`
+- `En presupuesto`
   - el coste estimado queda holgadamente bajo el limite.
 - `Muy ajustado`
   - el plan entra dentro del presupuesto pero con poco margen.
-- `Por encima del presupuesto`
+- `Sobre presupuesto`
   - conviene reducir preferencias costosas o cambiar restricciones.
 
 ## Recomendaciones de salud
