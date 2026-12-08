@@ -54,6 +54,60 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0011] 2026-12-08 13:05:00 +01:00 - fix: corrección de los 8 defectos visuales del rediseño [0010]
+
+### Contexto previo
+
+La inspección visual en navegador (escritorio 1920 px, 2026-12-08) concluyó que el [0010] seguía sin parecer profesional: rectángulos grises vacíos en lugar de fotos, textos pegados sin espacios, etiquetas flotantes y duplicadas, cabecera translúcida que transparentaba el texto al hacer scroll, rejilla rota y contenido estrecho en escritorio. David aprobó corregir todo esto ahora. El trabajo se organizó en 3 lotes paralelos sin solapamiento de archivos (CSS/layout, Recetas+Calendario, Inicio+Compras), preparados en local y verificados antes de subir. La vista móvil no se pudo verificar en navegador; se revisó por código.
+
+### Cambios realizados
+
+- `src/pages/RecipesPage.tsx`: eliminado el `<div className="recipe-card__media">` de tarjetas y detalle (no queda ningún rectángulo gris vacío); pie de tarjeta reescrito con separadores reales (`3 min · 626 kcal · 0,85 € por porción`, cada dato en su `<span>` con `·` `aria-hidden` entre ellos; la causa era que JSX elimina el salto de línea entre elementos adyacentes); cada dato aparece una sola vez (categoría solo como badge, tiempo solo en el pie); categoría como `<span className="badge">` dentro del flujo, sin posicionamiento absoluto; ingredientes como `{nombre} · {gramos} g` (antes “Leche400 g”); las 4 cajas de macros usan el mismo `.stat-card`, sin acento arbitrario en kcal; toolbar con envoltorios `.field` en vez de `.form-card`.
+- `src/pages/CalendarPage.tsx`: etiquetas “Semana anterior” y “Siguiente semana” dentro del mismo botón que su flecha `‹ ›`; “Restablecer cambios manuales” pasa de `btn btn--ghost` a `btn` visible (con `disabled` real); eliminado `<div className="meal-card__media">` de las tarjetas de comida; la etiqueta de comida aparece una sola vez por tarjeta (las 4 comidas comparten plantilla).
+- `src/pages/HomePage.tsx`: verificado que `main` es el [0010] (“Tu día de hoy” con anillo; el hero de marketing visto en la inspección era caché); eliminado el bloque de media con el SVG data-URI de `gallery[0]` (degradado generado en `catalog.ts`, no una foto); las 4 comidas del día pasan de `.meal-grid` de 3 columnas (3+1 huérfana) a `.grid-2` (2×2); corregido el anillo, cuyos dos `<span>` se pegaban (“45%1.800 / 2.000 kcal”): el valor pasa a `<strong>`, como ya prevé el CSS.
+- `src/pages/ShoppingPage.tsx`: stepper con `<div className="cart-row__qty" role="group">` y botones reales con `aria-label` y `disabled` real; resumen del carrito arriba (`cart-summary` con `aria-live`, enlace “Ver tu carrito” a `#cart-summary` y “Vaciar carrito”); cada grupo lleva inicial de sección en badge (sin emojis ni imágenes externas); filas con `cart-row__name` / `cart-row__price` / `cart-row__qty`; corregido “Lechex21,20€” en el carrito y “500g” → “500 g” en impresión.
+- `src/styles.css` (217 líneas cambiadas): cabecera `.top-nav` y `.bottom-nav` con fondo `#ffffff` sólido y `backdrop-filter: none` (antes `rgba(255,255,255,0.96/0.98)`); `--max-width: 1080px → 1280px`; rejillas con `auto-fill/auto-fit` (`recipes-grid` y `meal-grid` a 4 columnas a 1280 px); zonas de media sin `<img>` ocultas con `:has()` y sin fondo gris; toolbar con buscador y selects a 48 px, mismos paddings/bordes/tipografía (reglas extendidas a `.field`, que es lo que usa ahora el marcado de Recetas; el coordinador detectó y corrigió que las reglas solo apuntaban a `.form-card`); botones +/− como círculos de 40×40 px con borde y deshabilitado visible; revisión móvil ≤640 px (toolbar a ancho completo, `day-strip` con mínimo táctil de 76 px, navegación de semana con wrap).
+- `src/components/MainLayout.tsx`: sin cambios (la cabecera ya era limpia; la transparencia estaba solo en CSS).
+
+### Razones del cambio
+
+- El [0010] mejoró la estructura pero la ejecución visual seguía siendo amateur en los detalles que más se ven; David pidió corregirlos todos.
+- Un rectángulo gris vacío o un degradado abstracto es peor que no tener imagen: se eliminan las medias en vez de fingir fotos que no existen.
+
+### Problemas resueltos
+
+- Textos pegados sin espacios en Recetas, detalle e ingredientes (“3 min626 kcal0,85€”, “Leche400 g”, “Pan integral500 g”, “Lechex21,20€”): causa localizada en JSX (saltos de línea eliminados entre elementos adyacentes) y corregida con separadores reales.
+- Rectángulos grises vacíos y degradados azules abstractos en Recetas, Calendario e Inicio: eliminados.
+- Etiquetas flotantes/duplicadas (categoría en Recetas, “Cena” en Calendario, “3 min” duplicado): una sola etiqueta, dentro del flujo.
+- Cabecera translúcida con texto fantasma al hacer scroll: fondo sólido blanco.
+- Rejilla huérfana en Inicio (3+1) y contenido estrecho en escritorio (1000 px en 1920 px): rejilla 2×2 y ancho máximo 1280 px.
+- Toolbar con alturas desiguales y botones +/− invisibles en Compras: alturas iguales a 48 px y steppers de 40 px con deshabilitado visible.
+- Carrito poco descubrible: resumen arriba con ancla al panel.
+
+### Decisiones tecnicas tomadas
+
+- Sin fotos reales no se finge ninguna: las tarjetas quedan sin zona de media. El generador de SVG de `catalog.ts` (`buildRecipeCardSvg`) sigue existiendo como dato pero ya no se usa en ninguna vista.
+- Integración: el coordinador detectó que las reglas de toolbar del lote A apuntaban solo a `.form-card` mientras el lote B usaba `.field`; se extendieron las reglas a ambos selectores. Cobertura de clases verificada por script: las 71 clases usadas por las 5 vistas están definidas en el CSS nuevo.
+- Verificación local completa esta vez (el clon no fue bloqueado): `npm ci` OK, `npm test` 15/15 en verde, `npm run build` OK en 1,83 s (44 módulos, iconos generados).
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Comprobación visual en navegador real de las 4 rutas (escritorio y móvil) por el agente principal: el coordinador no puede operar un navegador en vivo. Es el juez final de si el resultado ya parece profesional.
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
+### Estado del proyecto
+
+- En vivo en https://alimentacion-saludable-paiporta.vercel.app, despliegue de producción en READY, rutas `/`, `/recetas`, `/calendario` y `/compras` con HTTP 200.
+
 ## [0010] 2026-12-08 12:53:00 +01:00 - feat: rediseño profundo, nueva arquitectura de información y sistema de diseño propio
 
 ### Contexto previo
