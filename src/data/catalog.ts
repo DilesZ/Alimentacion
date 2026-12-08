@@ -51,7 +51,7 @@ const product = (
 
 export const mealLabels: Record<MealType, string> = {
   desayuno: "Desayuno",
-  media_manana: "Media manana",
+  media_manana: "Media mañana",
   comida: "Comida",
   merienda: "Merienda",
   cena: "Cena"
@@ -95,7 +95,7 @@ export const foods: FoodItem[] = [
     tags: ["vegetariano"],
     allergens: ["gluten"],
     nutrientsPer100g: n({ calories: 247, protein: 8.8, carbs: 41, fat: 3.4, fiber: 7, iron: 2.7, magnesium: 82, zinc: 1.2 }),
-    supermarkets: [product("Mercadona", "Panaderia", 1.5, 350, "alta", "https://tienda.mercadona.es/product/12049.1/pan-integral-trigo-100"), product("Consum", "Panaderia", 1.75, 400)],
+    supermarkets: [product("Mercadona", "Panadería", 1.5, 350, "alta", "https://tienda.mercadona.es/product/12049.1/pan-integral-trigo-100"), product("Consum", "Panadería", 1.75, 400)],
     alternativeIds: ["gluten_free_bread"]
   },
   {
@@ -105,7 +105,7 @@ export const foods: FoodItem[] = [
     tags: ["vegetariano", "sin_gluten"],
     allergens: [],
     nutrientsPer100g: n({ calories: 265, protein: 5, carbs: 48, fat: 5, fiber: 6, iron: 1.5, magnesium: 28 }),
-    supermarkets: [product("Mercadona", "Panaderia", 2.85, 300, "alta", "https://tienda.mercadona.es/product/82735/hogaza-sin-gluten-cortada-paquete"), product("Consum", "Especialidades sin gluten", 3.05, 300)],
+    supermarkets: [product("Mercadona", "Panadería", 2.85, 300, "alta", "https://tienda.mercadona.es/product/82735/hogaza-sin-gluten-cortada-paquete"), product("Consum", "Especialidades sin gluten", 3.05, 300)],
     alternativeIds: ["whole_bread"]
   },
   {
@@ -130,7 +130,7 @@ export const foods: FoodItem[] = [
   },
   {
     id: "banana",
-    name: "Platano",
+    name: "Plátano",
     category: "frutas",
     tags: ["vegetariano", "vegano", "sin_gluten"],
     allergens: [],
@@ -170,12 +170,12 @@ export const foods: FoodItem[] = [
   },
   {
     id: "chia",
-    name: "Semillas de chia",
+    name: "Semillas de chía",
     category: "semillas",
     tags: ["vegetariano", "vegano", "sin_gluten"],
     allergens: [],
     nutrientsPer100g: n({ calories: 486, protein: 16.5, carbs: 42.1, fat: 30.7, fiber: 34.4, calcium: 631, iron: 7.7, zinc: 4.6, magnesium: 335 }),
-    supermarkets: [product("Mercadona", "Semillas y superalimentos", 2.45, 250, "alta", "https://tienda.mercadona.es/product/5464/semillas-chia-hacendado-paquete"), product("Consum", "Dieteticos", 2.7, 250)],
+    supermarkets: [product("Mercadona", "Semillas y superalimentos", 2.45, 250, "alta", "https://tienda.mercadona.es/product/5464/semillas-chia-hacendado-paquete"), product("Consum", "Dietéticos", 2.7, 250)],
     alternativeIds: ["almonds"]
   },
   {
@@ -190,7 +190,7 @@ export const foods: FoodItem[] = [
   },
   {
     id: "broccoli",
-    name: "Brocoli",
+    name: "Brócoli",
     category: "verduras",
     tags: ["vegetariano", "vegano", "sin_gluten"],
     allergens: [],
@@ -225,7 +225,7 @@ export const foods: FoodItem[] = [
     tags: ["vegetariano", "vegano", "sin_gluten"],
     allergens: [],
     nutrientsPer100g: n({ calories: 120, protein: 4.4, carbs: 21.3, fat: 1.9, fiber: 2.8, iron: 1.5, zinc: 1.1, magnesium: 64 }),
-    supermarkets: [product("Mercadona", "Arroces y quinoa", 1.4, 250, "alta", "https://tienda.mercadona.es/product/22278/quinoa-cocida-blanca-roja-sabroz-brillante-pack-2"), product("Consum", "Dieteticos", 2.85, 250)],
+    supermarkets: [product("Mercadona", "Arroces y quinoa", 1.4, 250, "alta", "https://tienda.mercadona.es/product/22278/quinoa-cocida-blanca-roja-sabroz-brillante-pack-2"), product("Consum", "Dietéticos", 2.85, 250)],
     alternativeIds: ["brown_rice"]
   },
   {
@@ -240,12 +240,12 @@ export const foods: FoodItem[] = [
   },
   {
     id: "salmon",
-    name: "Salmon fresco",
+    name: "Salmón fresco",
     category: "pescado",
     tags: ["sin_gluten"],
     allergens: ["pescado"],
     nutrientsPer100g: n({ calories: 208, protein: 20, carbs: 0, fat: 13, vitaminD: 10, vitaminB12: 3.2, vitaminE: 2, iron: 0.8, zinc: 0.6, magnesium: 27 }),
-    supermarkets: [product("Mercadona", "Pescaderia", 5.8, 300, "alta", "https://tienda.mercadona.es/product/87204/filete-salmon-bandeja"), product("Consum", "Pescaderia", 6.15, 300)],
+    supermarkets: [product("Mercadona", "Pescadería", 5.8, 300, "alta", "https://tienda.mercadona.es/product/87204/filete-salmon-bandeja"), product("Consum", "Pescadería", 6.15, 300)],
     alternativeIds: ["sardines", "chicken"]
   },
   {
@@ -275,7 +275,7 @@ export const foods: FoodItem[] = [
     tags: ["sin_gluten"],
     allergens: [],
     nutrientsPer100g: n({ calories: 165, protein: 31, carbs: 0, fat: 3.6, vitaminB12: 0.3, iron: 1, zinc: 1, magnesium: 29 }),
-    supermarkets: [product("Mercadona", "Aves", 4.25, 400, "alta", "https://tienda.mercadona.es/product/8667/pechuga-pollo-92-hacendado-lonchas-paquete"), product("Consum", "Carniceria", 4.45, 400)],
+    supermarkets: [product("Mercadona", "Aves", 4.25, 400, "alta", "https://tienda.mercadona.es/product/8667/pechuga-pollo-92-hacendado-lonchas-paquete"), product("Consum", "Carnicería", 4.45, 400)],
     alternativeIds: ["turkey", "tofu"]
   },
   {
@@ -285,7 +285,7 @@ export const foods: FoodItem[] = [
     tags: ["sin_gluten"],
     allergens: [],
     nutrientsPer100g: n({ calories: 104, protein: 17, carbs: 2, fat: 2, vitaminB12: 0.8, zinc: 1.2, iron: 1 }),
-    supermarkets: [product("Mercadona", "Charcuteria", 2.15, 200, "alta", "https://tienda.mercadona.es/product/60243/pechuga-pavo-bajo-sal-hacendado-finas-lonchas-paquete"), product("Consum", "Charcuteria", 2.25, 200)],
+    supermarkets: [product("Mercadona", "Charcutería", 2.15, 200, "alta", "https://tienda.mercadona.es/product/60243/pechuga-pavo-bajo-sal-hacendado-finas-lonchas-paquete"), product("Consum", "Charcutería", 2.25, 200)],
     alternativeIds: ["chicken", "tofu"]
   },
   {
@@ -310,7 +310,7 @@ export const foods: FoodItem[] = [
   },
   {
     id: "hummus",
-    name: "Hummus clasico",
+    name: "Hummus clásico",
     category: "refrigerados",
     tags: ["vegetariano", "vegano", "sin_gluten"],
     allergens: ["sesamo"],
@@ -340,7 +340,7 @@ export const foods: FoodItem[] = [
   },
   {
     id: "uv_mushrooms",
-    name: "Champinones expuestos a UV",
+    name: "Champiñones expuestos a UV",
     category: "verduras",
     tags: ["vegetariano", "vegano", "sin_gluten"],
     allergens: [],
@@ -355,7 +355,7 @@ export const foods: FoodItem[] = [
     tags: ["vegetariano", "vegano", "sin_gluten"],
     allergens: [],
     nutrientsPer100g: n({ calories: 325, protein: 45, carbs: 35, fat: 5, fiber: 20, vitaminB12: 17, zinc: 7, iron: 5, magnesium: 180 }),
-    supermarkets: [product("Mercadona", "Dieteticos", 3.45, 150, "media", "https://tienda.mercadona.es/product/35517/levadura-nutricional-copos-deliplus-paquete"), product("Consum", "Dieteticos", 3.7, 150, "media")],
+    supermarkets: [product("Mercadona", "Dietéticos", 3.45, 150, "media", "https://tienda.mercadona.es/product/35517/levadura-nutricional-copos-deliplus-paquete"), product("Consum", "Dietéticos", 3.7, 150, "media")],
     alternativeIds: ["soy_milk"]
   },
   {
@@ -491,12 +491,12 @@ export const foods: FoodItem[] = [
   },
   {
     id: "ham",
-    name: "Jamon cocido",
+    name: "Jamón cocido",
     category: "carnes",
     tags: [],
     allergens: [],
     nutrientsPer100g: n({ calories: 96, protein: 17, carbs: 1.5, fat: 2.5, vitaminB12: 1, iron: 1.2 }),
-    supermarkets: [product("Mercadona", "Charcuteria", 3.85, 200, "alta", "https://tienda.mercadona.es/product/59256/jamon-cocido-hacendado-lonchas-paquete"), product("Consum", "Jamon cocido", 4.15, 200)],
+    supermarkets: [product("Mercadona", "Charcutería", 3.85, 200, "alta", "https://tienda.mercadona.es/product/59256/jamon-cocido-hacendado-lonchas-paquete"), product("Consum", "Jamón cocido", 4.15, 200)],
     alternativeIds: ["chicken"]
   },
   {
@@ -566,7 +566,7 @@ export const foods: FoodItem[] = [
     tags: ["sin_gluten"],
     allergens: ["pescado"],
     nutrientsPer100g: n({ calories: 86, protein: 18.5, carbs: 0, fat: 1, vitaminB12: 2, vitaminD: 1 }),
-    supermarkets: [product("Mercadona", "Pescaderia", 5.45, 400, "alta", "https://tienda.mercadona.es/product/62228/filetes-merluza-cabo-sin-piel-hacendado-ultracongelados-paquete"), product("Consum", "Pescado fresco", 5.85, 400)],
+    supermarkets: [product("Mercadona", "Pescadería", 5.45, 400, "alta", "https://tienda.mercadona.es/product/62228/filetes-merluza-cabo-sin-piel-hacendado-ultracongelados-paquete"), product("Consum", "Pescado fresco", 5.85, 400)],
     alternativeIds: ["chicken", "egg"]
   },
   {
@@ -586,7 +586,7 @@ export const foods: FoodItem[] = [
     tags: [],
     allergens: [],
     nutrientsPer100g: n({ calories: 541, protein: 37, carbs: 1.4, fat: 42, vitaminB12: 1.1, iron: 1.4 }),
-    supermarkets: [product("Mercadona", "Charcuteria", 3.45, 200, "alta", "https://tienda.mercadona.es/product/7791/bacon-hacendado-cintas-pack-2"), product("Consum", "Bacon", 3.65, 200)],
+    supermarkets: [product("Mercadona", "Charcutería", 3.45, 200, "alta", "https://tienda.mercadona.es/product/7791/bacon-hacendado-cintas-pack-2"), product("Consum", "Bacon", 3.65, 200)],
     alternativeIds: ["ham"]
   },
   {
@@ -680,13 +680,13 @@ const buildGallery = (id: string, title: string, mealType: MealType, steps: stri
     id: `${id}-step-${index + 1}`,
     title: `Paso ${index + 1}`,
     image: buildRecipeCardSvg(title, `Paso ${index + 1}: ${step}`, mealType),
-    alt: `Ilustracion del paso ${index + 1} para ${title}`
+    alt: `Ilustración del paso ${index + 1} para ${title}`
   }));
 
 const buildVideoConfig = (id: string, title: string, mealType: MealType, steps: string[]): RecipeVideoConfig => ({
   searchQuery: `${title} receta saludable facil`,
   youtubeVideoId: recipeVideoIds[id],
-  fallbackImage: buildRecipeCardSvg(title, "Video no disponible ahora. Sigue la version paso a paso.", mealType),
+  fallbackImage: buildRecipeCardSvg(title, "Video no disponible ahora. Sigue la versión paso a paso.", mealType),
   transcript: steps.map((step, index) => `Paso ${index + 1}. ${step}`)
 });
 
@@ -710,9 +710,9 @@ const recipe = (
     servings: 1,
     difficulty: preparationMinutes <= 15 ? "facil" : "media",
     preparationMinutes,
-    tags: [...tags, ...(budget.recommendedForBudget ? ["economica"] : [])],
+    tags: [...tags, ...(budget.recommendedForBudget ? ["económica"] : [])],
     cuisine,
-    summary: `${title} lista en ${preparationMinutes} minutos, con ${ingredients.length} ingredientes principales y enfoque economico.`,
+    summary: `${title} lista en ${preparationMinutes} minutos, con ${ingredients.length} ingredientes principales y enfoque económico.`,
     steps,
     ingredients: ingredients.map(([foodId, grams]) => ({ foodId, grams })),
     gallery,
@@ -725,28 +725,28 @@ export const recipes: Recipe[] = [
   // DESAYUNOS - abundantes
   recipe(
     "breakfast-milk",
-    "Leche con cacao, galletas y platano",
+    "Leche con cacao, galletas y plátano",
     "desayuno",
     3,
     ["vegetariano"],
     [["milk", 400], ["cocoa_powder", 15], ["cookies", 60], ["banana", 150]],
     [
       "Calienta la leche un poco (no hace falta hervir).",
-      "Anade el cacao en polvo y mezcla bien.",
-      "Sirve con galletas y rodajas de platano."
+      "Añade el cacao en polvo y mezcla bien.",
+      "Sirve con galletas y rodajas de plátano."
     ]
   ),
   recipe(
     "breakfast-yogurt",
-    "Yogur griego con miel, platano y galletas",
+    "Yogur griego con miel, plátano y galletas",
     "desayuno",
     3,
     ["vegetariano"],
     [["greek_yogurt", 350], ["honey", 30], ["banana", 150], ["cookies", 40]],
     [
       "Sirve el yogur griego en un bol grande.",
-      "Anade miel al gusto.",
-      "Añade rodajas de platano y galletas."
+      "Añade miel al gusto.",
+      "Añade rodajas de plátano y galletas."
     ]
   ),
   recipe(
@@ -764,15 +764,15 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "breakfast-cereales",
-    "Cereales con leche, platano y galletas",
+    "Cereales con leche, plátano y galletas",
     "desayuno",
     3,
     ["vegetariano"],
     [["cereals", 100], ["milk", 300], ["banana", 150], ["cookies", 40]],
     [
       "Vierte los cereales en un bol grande.",
-      "Anade la leche fria.",
-      "Añade rodajas de platano y galletas."
+      "Añade la leche fría.",
+      "Añade rodajas de plátano y galletas."
     ]
   ),
   recipe(
@@ -784,7 +784,7 @@ export const recipes: Recipe[] = [
     [["whole_bread", 120], ["egg", 200], ["bacon", 80], ["cheese", 40], ["olive_oil", 10]],
     [
       "Tuesta las rebanadas de pan.",
-      "Frie los huevos con el bacon en un poco de aceite.",
+      "Fríe los huevos con el bacon en un poco de aceite.",
       "Coloca el huevo y el bacon sobre las tostadas y añade queso."
     ]
   ),
@@ -797,7 +797,7 @@ export const recipes: Recipe[] = [
     [["flour", 150], ["egg", 200], ["milk", 300], ["honey", 40], ["butter", 30]],
     [
       "Mezcla harina, huevo y leche hasta obtener una masa fluida.",
-      "Cocina pequeñas tortillas en una sarten con mantequilla.",
+      "Cocina pequeñas tortillas en una sartén con mantequilla.",
       "Sirve con miel y mantequilla por encima."
     ]
   ),
@@ -810,7 +810,7 @@ export const recipes: Recipe[] = [
     [["apple", 200], ["banana", 150], ["orange", 200], ["almonds", 40], ["honey", 30]],
     [
       "Lava y pela la fruta.",
-      "Cortala en trozos.",
+      "Córtala en trozos.",
       "Añade almendras y miel."
     ]
   ),
@@ -824,7 +824,7 @@ export const recipes: Recipe[] = [
     [
       "Hierve la avena con la leche a fuego lento 8 minutos.",
       "Retira del fuego y deja reposar 2 minutos.",
-      "Sirve con miel, rodajas de platano y manzana."
+      "Sirve con miel, rodajas de plátano y manzana."
     ]
   ),
   recipe(
@@ -845,28 +845,28 @@ export const recipes: Recipe[] = [
   // no se podía generar. Todos usan solo alimentos con etiqueta "vegano".
   recipe(
     "breakfast-soja-cacao",
-    "Bebida de soja con cacao, platano y mermelada",
+    "Bebida de soja con cacao, plátano y mermelada",
     "desayuno",
     5,
     ["vegano", "sin_gluten"],
     [["soy_milk", 300], ["cocoa_powder", 15], ["banana", 150], ["mermelada", 30]],
     [
       "Calienta un poco la bebida de soja.",
-      "Anade el cacao y mezcla bien.",
-      "Sirve con platano en rodajas y mermelada."
+      "Añade el cacao y mezcla bien.",
+      "Sirve con plátano en rodajas y mermelada."
     ]
   ),
   recipe(
     "breakfast-bol-fruta",
-    "Bol de fruta con almendras y chia",
+    "Bol de fruta con almendras y chía",
     "desayuno",
     5,
     ["vegano", "sin_gluten"],
     [["banana", 150], ["apple", 150], ["orange", 150], ["almonds", 30], ["chia", 15]],
     [
       "Lava y pela la fruta.",
-      "Cortala en trozos y ponla en un bol.",
-      "Anade las almendras y la chia por encima."
+      "Córtala en trozos y ponla en un bol.",
+      "Añade las almendras y la chía por encima."
     ]
   ),
   recipe(
@@ -884,15 +884,15 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "breakfast-batido-soja",
-    "Batido de soja con platano, cacao y almendras",
+    "Batido de soja con plátano, cacao y almendras",
     "desayuno",
     3,
     ["vegano", "sin_gluten"],
     [["soy_milk", 300], ["banana", 150], ["cocoa_powder", 10], ["almonds", 20]],
     [
-      "Pon la bebida de soja y el platano en la batidora.",
-      "Anade el cacao y las almendras.",
-      "Bate y sirve frio."
+      "Pon la bebida de soja y el plátano en la batidora.",
+      "Añade el cacao y las almendras.",
+      "Bate y sirve frío."
     ]
   ),
   recipe(
@@ -903,9 +903,9 @@ export const recipes: Recipe[] = [
     ["vegano", "sin_gluten"],
     [["quinoa", 150], ["soy_milk", 200], ["banana", 100], ["apple", 100]],
     [
-      "Cuece la quinoa y dejala templar.",
-      "Anade la bebida de soja.",
-      "Sirve con platano y manzana en trozos."
+      "Cuece la quinoa y déjala templar.",
+      "Añade la bebida de soja.",
+      "Sirve con plátano y manzana en trozos."
     ]
   ),
 
@@ -960,15 +960,15 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "snack-chia-soja",
-    "Bebida de soja con chia y platano",
+    "Bebida de soja con chía y plátano",
     "media_manana",
     5,
     ["vegano", "sin_gluten"],
     [["soy_milk", 250], ["chia", 20], ["banana", 100]],
     [
-      "Mezcla la bebida de soja con la chia.",
+      "Mezcla la bebida de soja con la chía.",
       "Deja reposar 3 minutos.",
-      "Anade el platano en rodajas."
+      "Añade el plátano en rodajas."
     ]
   ),
 
@@ -1053,7 +1053,7 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "lunch-sandwich",
-    "Sandwich triple de jamón, queso y huevo",
+    "Sándwich triple de jamón, queso y huevo",
     "comida",
     10,
     [],
@@ -1061,7 +1061,7 @@ export const recipes: Recipe[] = [
     [
       "Tosta el pan con mantequilla.",
       "Coloca el jamón, el queso y el huevo.",
-      "Añade tomate y cierra el sandwich."
+      "Añade tomate y cierra el sándwich."
     ]
   ),
   recipe(
@@ -1150,7 +1150,7 @@ export const recipes: Recipe[] = [
     [],
     [["pasta", 120], ["chicken", 200], ["onion", 100], ["carrot", 80], ["olive_oil", 10]],
     [
-      "Hierve el pollo y Reserva el caldo.",
+      "Hierve el pollo y reserva el caldo.",
       "Cocina los fideos en el caldo.",
       "Sirve con el pollo troceado."
     ]
@@ -1200,7 +1200,7 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "lunch-tofu-verduras",
-    "Tofu salteado con brocoli, arroz integral y tomate",
+    "Tofu salteado con brócoli, arroz integral y tomate",
     "comida",
     15,
     ["vegano", "sin_gluten"],
@@ -1226,7 +1226,7 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "lunch-pasta-brocoli",
-    "Pasta integral con brocoli y tomate",
+    "Pasta integral con brócoli y tomate",
     "comida",
     20,
     ["vegetariano"],
@@ -1265,7 +1265,7 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "lunch-quinoa-verduras",
-    "Quinoa con boniato, brocoli y tomate",
+    "Quinoa con boniato, brócoli y tomate",
     "comida",
     20,
     ["vegano", "sin_gluten"],
@@ -1312,7 +1312,7 @@ export const recipes: Recipe[] = [
     [["banana", 200], ["chocolate", 50], ["cookies", 40]],
     [
       "Pela el plátano.",
-      "Derrites el chocolate y baña el plátano.",
+      "Derrite el chocolate y baña el plátano.",
       "Come con galletas."
     ]
   ),
@@ -1399,22 +1399,22 @@ export const recipes: Recipe[] = [
     ["vegetariano"],
     [["chocolate", 50], ["milk", 300]],
     [
-      "Derrites el chocolate en un vaso.",
+      "Derrite el chocolate en un vaso.",
       "Añade la leche caliente.",
       "Remueve y sirve."
     ]
   ),
   recipe(
     "snack-soja-cacao",
-    "Bebida de soja con cacao y platano",
+    "Bebida de soja con cacao y plátano",
     "merienda",
     2,
     ["vegano", "sin_gluten"],
     [["soy_milk", 300], ["cocoa_powder", 15], ["banana", 100]],
     [
       "Mezcla la bebida de soja con el cacao.",
-      "Anade el platano en rodajas.",
-      "Sirve frio o templado."
+      "Añade el plátano en rodajas.",
+      "Sirve frío o templado."
     ]
   ),
   recipe(
@@ -1440,7 +1440,7 @@ export const recipes: Recipe[] = [
     [["egg", 300], ["butter", 20], ["whole_bread", 100]],
     [
       "Bate los huevos.",
-      "Cocina en una sarten con mantequilla.",
+      "Cocina en una sartén con mantequilla.",
       "Sirve con pan tostado."
     ]
   ),
@@ -1454,7 +1454,7 @@ export const recipes: Recipe[] = [
     [
       "Fríe las patatas cortadas en rodajas.",
       "Bate los huevos y mézclalos con las patatas.",
-      "Cocina la mezcla en la sarten hasta que cuaje."
+      "Cocina la mezcla en la sartén hasta que cuaje."
     ]
   ),
   recipe(
@@ -1584,12 +1584,12 @@ export const recipes: Recipe[] = [
     [
       "Calienta las sardinas.",
       "Tosta el pan.",
-      "Come insieme con aceite."
+      "Come todo junto con aceite."
     ]
   ),
   recipe(
     "dinner-tofu-plancha",
-    "Tofu a la plancha con boniato y brocoli",
+    "Tofu a la plancha con boniato y brócoli",
     "cena",
     15,
     ["vegano", "sin_gluten"],
