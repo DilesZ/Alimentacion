@@ -114,7 +114,7 @@ export default function ShoppingPage() {
         <div className="stat-card">
           <span className="stat-value">{formatNumber(perPersonTotal)} €</span>
           <span className="stat-label">Por persona</span>
-          <span className="badge">{budgetOk ? "Dentro del presupuesto" : "Por encima del presupuesto"}</span>
+          <span className="badge">{budgetOk ? "En presupuesto" : "Sobre presupuesto"}</span>
         </div>
         <div className="stat-card">
           <span className="stat-value">{flatItems.length}</span>
