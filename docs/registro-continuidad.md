@@ -54,6 +54,90 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0026-C-b] 2026-12-08 - feat: ilustraciones de plato por receta (nivel C, pieza C-b de la propuesta [0026])
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, hallazgo H10 y §2.3) encontró que ninguna tarjeta mostraba imagen de plato: `src/lib/media.ts` (`getRecipeIllustration`) y `src/data/catalog.ts` (`buildRecipeCardSvg`, `gallery`, `video`) ya generaban ilustraciones SVG por receta, pero ninguna página las renderizaba. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); la C-a (fechas reales) ya está en main (HEAD `78e44ee4`) y en vivo, y esta es la segunda pieza, C-b. Base: main HEAD `78e44ee4` ([0026-C-a], 95 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 100/100 en verde (76 del generador + 19 de fechas + 5 nuevos de ilustraciones), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-b/medidas-0026-c-b.txt` (entrada `medidas-cb.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-b/work/test/recipeArt.test.ts`.
+
+### Cambios realizados
+
+- Archivo: `src/lib/recipeArt.ts`
+- Lineas afectadas: archivo nuevo completo (~230 líneas, con comentarios [0026-C-b])
+- Tipo de cambio: creacion
+- Detalle tecnico: `getRecipeCardArt(recipe)` y `getEatOutCardArt(mealType)` devuelven un data URI `data:image/svg+xml` (16/9, viewBox 800×450): plato blanco (círculo r=148 con aro r=132 y sombra) sobre el degradado del color del hueco (paleta `PALETTE`, misma que `buildRecipeCardSvg` en `catalog.ts`), pictograma del ingrediente principal dentro del plato y tenedor y cuchillo decorativos a los lados. `getRecipeArtPictogram` / `recipePictogramForFood` eligen el pictograma por el primer ingrediente (`recipe.ingredients[0].foodId`): 17 pictogramas (`PICTOGRAMS`) para los 18 ingredientes principales reales (pollo comparte pavo, pescado comparte salmón), más `generico` (ensalada) como fallback. `EAT_OUT_MARKUP` es una bolsa de comida para llevar. Caché en módulo por `recipe.id` / `eat-out:<hueco>`. Sin texto dentro de la imagen, sin emoji, sin URLs externas, sin `Date` ni `Math.random`: pura y determinista.
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: import de `recipeArt` y `<div className="meal-card__media">` con `<img>` como primer hijo de cada `meal-card`
+- Tipo de cambio: edicion
+- Detalle tecnico: la imagen es `isEatOut ? getEatOutCardArt(meal.mealType) : getRecipeCardArt(meal.recipe)`, con `alt=""`, `aria-hidden="true"`, `loading="lazy"` y `decoding="async"`. Decorativa: el título está justo debajo, así que ponerlo como alt lo repetiría en el lector de pantalla. La lista de candidatas para cambiar receta (botones `.recipe-card` sin `__body`) sigue siendo solo texto a propósito (ver Decisiones).
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: import de `recipeArt` y `<div className="meal-card__media">` con `<img>` como primer hijo de cada `meal-card` del detalle del día
+- Tipo de cambio: edicion
+- Detalle tecnico: igual que en Inicio (comer fuera con bolsa para llevar, resto con su plato). La lista de candidatas para cambiar receta (botones `.btn`) sigue siendo solo texto, como en Inicio. La versión para imprimir no lleva imágenes (solo listas de texto): no se toca.
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: import de `recipeArt`; `<span className="recipe-card__media">` con `<img>` como primer hijo de cada tarjeta de la biblioteca; `<div className="recipe-detail__media">` con `<img>` presidiendo el detalle de la receta elegida
+- Tipo de cambio: edicion
+- Detalle tecnico: el `<span>` es hijo flex de `.recipe-card` (display flex en columna), así que el `width: 100%` de `.recipe-card__media` aplica aunque sea un span (un `<div>` dentro de un `<button>` no sería HTML válido). La imagen del detalle no lleva `loading="lazy"` (el usuario acaba de pedir verla); las de las tarjetas sí. Se sustituye el comentario «Tarjeta sin media» por el de la ilustración.
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: regla nueva `.recipe-detail__media` (y su `img`) tras `.meal-card__media img, .recipe-card__media img`
+- Tipo de cambio: edicion
+- Detalle tecnico: `margin-bottom: 16px`; la imagen, 100 % de ancho, 16/9, `object-fit: cover`, `display: block`, con `border-radius: var(--radius-md)`. Las reglas de `.meal-card__media` / `.recipe-card__media` ya existían desde [0011] y no se tocan (la zona no existe si no hay `<img>` dentro, así que nunca queda un rectángulo gris vacío).
+
+- Archivo: `test/recipeArt.test.ts`
+- Lineas afectadas: archivo nuevo completo (5 tests, 1 describe)
+- Tipo de cambio: creacion
+- Detalle tecnico: (a) las 68 recetas tienen data URI SVG sin URLs externas (el xmlns lleva `http://www.w3.org/2000/svg` y se quita antes de comprobarlo, si no el test falla por el propio namespace), sin `<image>` ni `<text>`, con los colores de su hueco y el plato dibujado; (b) determinismo (misma receta, mismo data URI; comer fuera igual); (c) cada receta usa pictograma propio (ninguna en genérico, ≥14 distintos); (d) comer fuera con ilustración propia, distinta en comida y cena y distinta de cualquier receta; (e) robustez (receta sin ingredientes o con ingrediente desconocido → genérico sin romper; alias pavo→pollo, salmón→pescado). Un test falló primero por mi culpa (el xmlns contiene «http://») y se corrigió el test, no el código.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Lineas afectadas: `README.md` (validación 95 → 100 tests, punto [0026-C-b] nuevo, ilustración en «Qué hace la app hoy»), `CHANGELOG.md` (entrada [0026-C-b] con decisión, diseño, medidas y trade-offs), `docs/manual-usuario.md` (sección «Ilustraciones de plato»), `docs/tecnica.md` (sección «Ilustraciones de plato por receta», con la decisión de fotos y la lista de candidatas futuras), `docs/registro-continuidad.md` (esta entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: las cifras [0026-C-a] no cambian: sin días libres el plan es idéntico.
+
+### Razones del cambio
+
+- Las tarjetas eran un muro de texto: sin ninguna imagen, Inicio, Calendario y Recetas no se distinguían visualmente y la app parecía escueta en escritorio (es lo que David ya juzgó en [0013]/[0014]). La ilustración rompe el muro y da identidad sin tocar el generador ni las recetas.
+- Ilustración SVG y no foto: se investigó antes de decidir (búsquedas 2026-12-08). Fotos CC en Commons solo para platos genéricos (tortilla de patatas, hummus, sardinas) y ninguna se parece al plato concreto en airfryer; para «Garbanzos crujientes en airfryer» (8 recetas con garbanzos como principal) no hay ninguna foto CC, solo fotos con copyright de blogs y Cookpad. Curar 68 fotos es muchas horas y no cabe en esta pieza; una mezcla (foto en 5, SVG en 63) quedaría incoherente y las fotos mostrarían platos que no son los de la receta. La ilustración cubre las 68 por igual, con cero costes y cero red.
+- El pictograma sigue al ingrediente principal (primer ingrediente), no al título: es un dato del catálogo, no una interpretación del texto, así que es estable aunque se renombre una receta (como pasó en [0023] con 4 títulos).
+- Comer fuera con bolsa y no con plato: el plato de fuera no es uno concreto (chino, Burger King, Telepizza o personalizado); dibujar uno concreto sería mentir. La bolsa lo dice sin fingir.
+- Imagen decorativa con `alt=""`: el título está justo debajo en la tarjeta; ponerlo como alt lo repetiría en el lector de pantalla. Es el patrón accesible correcto para una imagen redundante, no un descuido.
+
+### Problemas resueltos
+
+- Ninguna tarjeta mostraba imagen de plato (hallazgo H10 de la auditoría [0026]). Ahora las 68 recetas tienen ilustración en Inicio, Calendario, Recetas y en el detalle de Recetas.
+- `getRecipeIllustration` (media.ts) y `buildRecipeCardSvg` (catalog.ts) existían y no se usaban en ninguna vista. La ilustración de tarjeta vive ahora en `recipeArt.ts`; la de página (`getPageIllustration`, usada como preload) y la galería por pasos siguen como estaban: la galería es C-c.
+- Las tarjetas de Inicio y Calendario no tenían zona de imagen (el CSS de [0011] la soportaba pero las páginas no la renderizaban). Ahora la usan.
+
+### Decisiones tecnicas tomadas
+
+- **No son fotos**: la contrapartida honesta de cero costes y cobertura total. Se documenta tal cual en el manual («Son ilustraciones, no fotos») para no vender un dibujo como foto.
+- **Las listas para elegir otra receta siguen siendo solo texto**: con una imagen 16/9 por candidata la lista se haría larguísima y dejaría de ser escaneable (el hallazgo H8 ya se quejaba de lo larga que es). Es una decisión consciente, no un olvido: si algún día se quiere imagen ahí, que sea una miniatura, no la 16/9.
+- **Las 68 ilustraciones en Recetas suman ~200 KB de data URIs en el DOM**: aceptable (cadenas en memoria, sin peticiones de red) y con `loading="lazy"` el navegador no las pinta hasta que entran en vista. El chunk servido solo crece 9 KB (2,6 KB gzip).
+- **No se toca nada más**: generador, recetas, precios, modos de vida, días libres con fechas reales ([0026-C-a]), presets y suelo 1500 quedan como están.
+
+### Dependencias anadidas o eliminadas
+
+- ninguna.
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Comprobación visual en navegador (escritorio 1920 px y móvil ~886 px) de las 4 rutas tras la subida: ilustración en las tarjetas de Inicio, Calendario y Recetas (plato con su pictograma y color de hueco), hero en el detalle de Recetas, bolsa para llevar en un día libre, sin desbordamiento ni texto cortado, y sin regresiones (plan, fechas reales [0026-C-a], día libre con reequilibrio). La hace el agente principal tras la aprobación de subida de David. La vista móvil (~886 px) sigue sin verificar en este chat (ventana fija en 1920 px). Nota: en este trabajo no se pudo previsualizar el SVG como imagen (no hay conversor SVG→PNG en el entorno); la verificación visual tras la subida es la que confirma que los pictogramas se ven como se diseñaron.
+- El workflow de CI (`.github/workflows/ci.yml`) sigue pendiente porque la app de GitHub no tiene permiso workflows; el archivo está preparado en `workspace/alimentacion-0008/ci.yml` para añadirlo manualmente desde la web de GitHub.
+- Siguientes piezas del nivel C, una a una: C-c (galería/vídeo), C-d (filas compactas en Inicio), C-e (cuentas/sincronización, no recomendada: rompe cero costes). Trabajo futuro aparte: curar fotos CC para las candidatas (`dinner-tortilla-patata`, `dinner-omelette`, `breakfast-tortilla`, `snack-hummus-verdura`, `dinner-sardinas`) con licencia y atribución por foto, servidas en `public/`.
+
+### Estado del proyecto
+
+- La [0026-C-b] está preparada en local (`~/workspace/alimentacion-0026-c-b/work/`, con `stage/` y `upload.py`) y NO subida: a la espera de la aprobación de subida de David. `npm test` 100/100 en verde (76 del generador + 19 de fechas + 5 de ilustraciones), `npm run build` OK. Medidas: sin días libres el plan no se mueve respecto a [0026-C-a] (Pasivo 2150,7 kcal, 206,03 €; resto de modos idénticos); escenario visual [0025] (Burger King día 1) intacto: base 2158/2104/2135/2155/2159/2153/2146, con día libre 2622/2104/2135/2091/2117/2135/2131, al quitarlo base exacto; ilustraciones 68/68, 0 URLs externas, deterministas, 2786–3336 B cada una (media 3006 B, 199,6 KiB las 68), 17 pictogramas distintos, 0 en genérico; comer fuera con ilustración propia (2910 B en comida y cena, distintas entre sí y de cualquier receta).
+
+---
+
 ## [0026-C-a] 2026-12-08 - feat: fechas reales en el Calendario (nivel C, pieza C-a de la propuesta [0026])
 
 ### Contexto previo
