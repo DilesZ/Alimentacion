@@ -1484,3 +1484,100 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
    forzar nunca el ancho de la tarjeta de Ingredientes. 120 px sobran
    para valores 1-8. Sin tocar el marcado ni la lógica. */
 #recipe-servings { max-width: 120px; }
+
+/* ==========================================================================
+   [0016] LOTE A — Compras compacta en móvil + pastilla de categoría de
+   Recetas + scrollbar discreta de los filtros de Recetas
+   Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
+   NO toca la cabecera de styles.css ni :root (corregidos en [0012]) y no
+   cambia datos, textos, precios, lógica, localStorage, impresión ni
+   accesibilidad (foco visible, teclado y aria intactos). Solo CSS, salvo
+   la clase `stat-grid--shopping` añadida en ShoppingPage.tsx.
+   ========================================================================== */
+
+/* --- 1) Compras: estadísticas en rejilla compacta 2×2 en ≤640 px ---------
+   Defecto: en móvil las tarjetas de Totales ocupaban cada una una fila
+   completa a todo ancho (4 filas seguidas), desperdiciando espacio
+   vertical. Causa: la regla base del @media (max-width: 640px) colapsa
+   TODAS las .stat-grid a una columna
+   (`.stat-grid { grid-template-columns: minmax(0, 1fr); }`).
+   Matiz frente al encargo: en Compras no hay 3 tarjetas sino 4 (Total
+   mes / Por persona / productos / semanas — el comentario del JSX ya
+   dice «4 tarjetas»), así que una fila literal de 3 columnas dejaría la
+   4.ª huérfana en una segunda fila. Se aplica la alternativa que el
+   propio encargo admite («o rejilla compacta»): 2×2. Con 4 tarjetas en
+   2 filas se ahorran 2 filas de alto respecto a antes.
+   Si el coordinador prefiere la fila literal de 3, basta cambiar
+   `repeat(2, …)` por `repeat(3, …)` en la regla de abajo.
+   La clase es propia de Compras (stat-grid--shopping, puesta en
+   ShoppingPage.tsx): Inicio, Calendario y el detalle de Recetas siguen
+   con su colapso a 1 columna en móvil, sin tocarlos. En escritorio no
+   cambia nada (esta regla solo vive dentro del @media ≤640 px).
+   Especificidad: `.stat-grid.stat-grid--shopping` (0,2,0) gana a la
+   regla base `.stat-grid` (0,1,0) del @media y, al ir al final del
+   archivo, también por cascada. Padding y tamaño de valor algo menores
+   solo en esta rejilla y solo en móvil, para que «1.234 €» quepa holgado
+   en media columna (~150 px de tarjeta a 360 px de viewport). */
+@media (max-width: 640px) {
+  .stat-grid.stat-grid--shopping {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-grid--shopping .stat-card { padding: 12px; }
+  .stat-grid--shopping .stat-value { font-size: 1.35rem; }
+}
+
+/* --- 2) Recetas: la pastilla de categoría, de ancho ajustado al texto ---
+   Defecto: la etiqueta superior de cada tarjeta («Desayuno», «Comida»…)
+   se estiraba a todo el ancho de la tarjeta en vez de ser una pastilla
+   corta como el resto de badges. Causa: .recipe-card__body es
+   display: grid y los ítems de rejilla estiran por defecto
+   (justify-items: stretch); el .badge es inline-flex, pero como hijo
+   directo de la rejilla su ancho lo manda la pista, no su contenido.
+   Estructura real (RecipesPage.tsx, sin tocar el JSX): la tarjeta es un
+   <button class="recipe-card"> con <span class="recipe-card__body">
+   cuyo primer hijo es <span class="badge">{mealLabels[…]}</span>.
+   Solución: justify-self: start en ese hijo — la pastilla mide su
+   contenido y se alinea a la izquierda, igual que los badges que van
+   dentro de .chip-row (flex) en el detalle y en las etiquetas.
+   Se aplica la misma corrección a .stat-card > .badge, que tiene la
+   misma causa (la .stat-card también es display: grid): en Compras el
+   badge «Dentro del presupuesto» / «Por encima del presupuesto» también
+   se estiraba a todo el ancho de su tarjeta, y en Inicio pasa lo mismo
+   con el badge de presupuesto. No se toca ningún otro badge: los que ya
+   van dentro de .chip-row/.recipe-card__meta no son hijos directos de
+   rejilla y no les afecta esta regla. */
+.recipe-card__body > .badge,
+.stat-card > .badge {
+  justify-self: start;
+  width: auto;
+}
+
+/* --- 3) Recetas: scrollbar de la fila de filtros, fina y discreta -------
+   Defecto: bajo la fila de chips (.chip-row--filters) se veía una barra
+   de desplazamiento horizontal gris.
+   Matiz medido en main: la fila YA tenía en [0014] el tratamiento fino
+   de .day-strip (scrollbar-width: thin, scrollbar-color con track
+   transparente y thumb de 6 px en --color-border-strong, #d0d5dd); esa
+   barra gris que se veía ES ese pulgar de 6 px. Reafirmar las mismas
+   reglas no cambiaría nada visible, así que este fragmento las hace
+   realmente más discretas y gana por cascada al ir al final del archivo
+   (mismos selectores y especificidad que en [0014]): pulgar de 6 px a
+   4 px y de --color-border-strong (#d0d5dd) a --color-border (#e5e7eb),
+   track transparente y hover en --color-muted, igual que .day-strip.
+   El scroll se mantiene intacto (overflow-x: auto, rueda, arrastre y
+   teclado; no se usa scrollbar-width: none ni display: none, que
+   esconderían la pista de que hay más chips y dañarían la
+   descubribilidad). El fade de 48 px de [0015] sobre la misma fila no
+   se toca. */
+.toolbar > .chip-row--filters {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+.toolbar > .chip-row--filters::-webkit-scrollbar { height: 4px; }
+.toolbar > .chip-row--filters::-webkit-scrollbar-track { background: transparent; }
+.toolbar > .chip-row--filters::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+.toolbar > .chip-row--filters::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
