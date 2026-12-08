@@ -54,6 +54,82 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0014] 2026-12-08 13:55:00 +01:00 - feat: remate móvil (stepper de Compras en una caja, pistas de scroll y textos sin pegar)
+
+### Contexto previo
+
+Tras el [0013] la comprobación visual en navegador se hizo en vista estrecha/móvil (886 px, navegación inferior) y confirmó 7 de 8 pulidos. Quedó a medias Compras: los +/− tienen caja pero el stepper no va encerrado en una sola caja y la fila deja mucho blanco a la derecha. Además en móvil las tarjetas de días del Calendario se recortan por la derecha sin pista de scroll, los chips de Recetas también se cortan, y aparece "2808kcal" sin espacio. David aprobó rematar el móvil ahora. El trabajo se organizó en 2 lotes paralelos sin solapamiento de archivos (Compras; Calendario + Recetas + Inicio), preparados en local e integrados por el coordinador antes de subir.
+
+### Cambios realizados
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Lineas afectadas: `~168` (sección semanal con `className="week-list"`), `~204-249` (fila reestructurada: `cart-row__side` y `cart-row__details`)
+- Tipo de cambio: reestructuracion y edicion
+- Detalle tecnico: el stepper pasa a una única caja tipo píldora (botones integrados sin borde circular, cantidad centrada con ancho fijo y números tabulares, deshabilitado visible, foco con sombra interior); precio + stepper se agrupan en `cart-row__side` a la derecha y disponibilidad/alternativas salen de `.cart-row__name` a `cart-row__details` a ancho completo (segunda línea, sin partir palabras). Sin cambiar datos, textos, lógica, `role="group"`, aria-labels ni claves localStorage. Punto 7 en este archivo: sin casos que corregir (0 `kcal`; `€` y `g` ya con espacio); `x{item.selectedPacks}` es multiplicador, no unidad.
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `~217` (tarjeta de día con `day-strip__kcal`), `~268-392` (13 espacios irrompibles en detalle, meta, opciones y print)
+- Tipo de cambio: edicion
+- Detalle tecnico: la tarjeta de día lleva clase nueva `day-strip__kcal` con `white-space: nowrap`; 13 inserciones de `{"\u00A0"}` entre número y unidad (detalle del día, meta de comida, opción "Cambiar receta" y sección print). Sin cambiar datos, textos visibles, lógica ni aria.
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: `~123` (fila de chips con `chip-row--filters`), `~181-256` (9 espacios irrompibles)
+- Tipo de cambio: edicion
+- Detalle tecnico: la fila de filtros por tipo (única con un chip "Cena" como último) pasa a scroll horizontal con fade; 9 inserciones de `{"\u00A0"}` (meta de tarjeta, badges del detalle, stat-cards de macros, ingrediente). El filtrado no cambia; "Limpiar filtros" queda al final de la línea con scroll.
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: `~180-471` (11 espacios irrompibles)
+- Tipo de cambio: edicion
+- Detalle tecnico: 11 inserciones de `{"\u00A0"}` (hero, valor del anillo, objetivo del día, fibra, coste, meta de comida, candidato "Cambiar", enlace a la compra). La tira de días no necesitó cambio de marcado: comparte la clase `.day-strip` con Calendario y una sola regla CSS sirve para ambas.
+- Archivo: `src/styles.css`
+- Lineas afectadas: `final del archivo` (fragmentos añadidos)
+- Tipo de cambio: edicion
+- Detalle tecnico: dos fragmentos añadidos al final y que ganan por cascada, sin solapamiento de selectores entre ellos. Lote A (bajo `.week-list`): píldora del stepper, `cart-row__side`, `cart-row__details`, separación `.week-list > .section-card + .section-card { margin-top: 16px }` y regla móvil `.week-list .cart-row__name { flex: 1 1 160px }` que anula el `flex: 1 1 100%` del [0013]. Lote B: `.day-strip` con `mask-image` (degradado en los últimos 28 px, con `-webkit-`), `.toolbar > .chip-row--filters` con scroll horizontal + fade + scrollbar fina, `.day-strip__kcal` con `white-space: nowrap`. Cabecera y `:root` intactos; llaves balanceadas 249/249; sin prosa fuera de comentario.
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/registro-continuidad.md`
+- Lineas afectadas: `1-fin` (entradas nuevas)
+- Tipo de cambio: edicion
+- Detalle tecnico: se registra esta entrada [0014] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- En móvil la app se usa con una mano y en pantallas estrechas: un stepper con botones sueltos y un número desnudo, filas con huecos muertos y tarjetas cortadas sin aviso de scroll son los defectos que más se notan en ese formato, aunque en escritorio todo se viera bien.
+- El "2808kcal" no era un error de texto en el código sino un salto de línea en una tarjeta estrecha; el espacio irrompible lo impide sin cambiar ningún texto visible.
+
+### Problemas resueltos
+
+- Stepper de Compras sin caja única: dos botones sueltos con un número desnudo entre medias y hueco blanco alrededor.
+- Filas de Compras con mucho blanco vacío a la derecha en móvil.
+- "Disponibilidad: Alta" y alternativas partidas en una columna muy estrecha, con saltos feos.
+- Tarjetas de grupo de Compras casi pegadas, sin separación vertical.
+- Tarjetas de días del Calendario recortadas por la derecha sin pista de scroll; lo mismo en la tira de días de Inicio y en los chips de Recetas.
+- "2808kcal" sin espacio en las tarjetas de día del Calendario.
+
+### Decisiones tecnicas tomadas
+
+- `mask-image` en vez de un `::after` superpuesto para el degradado: no añade hit area, no cambia el layout, no tapa contenido clicable y no necesita JavaScript. Efecto menor conocido: la punta derecha del pulgar fino de la scrollbar puede fundirse con el degradado al llegar al final.
+- El espacio irrompible se escribe como `{"\u00A0"}` explícito en JSX, nunca como carácter invisible en el fuente.
+- Integración por fragmentos CSS añadidos al final de `src/styles.css`: cada lote preparó solo sus reglas nuevas y el coordinador las fusionó por cascada, sin reescribir el archivo y sin tocar su cabecera (la lección del [0012]).
+- Verificación local limitada: el clon local quedó bloqueado por un control de riesgo de ejecución del runtime (como en [0007], [0012] y [0013]), así que no se pudo ejecutar `npm ci`, `npm test` ni `npm run build` en local; cada lote validó el parseo de su TSX con esbuild y el coordinador comparó los diffs contra `main` (solo cambios intencionados) y validó el CSS (cabecera intacta, `:root` presente, llaves 249/249, clases nuevas presentes). La verificación del build queda en el despliegue de producción de Vercel (ejecuta `tsc -b && vite build`) y en la inspección visual del agente principal tras el despliegue.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador y verificación del despliegue de producción en Vercel en READY.
+- Inspección visual en navegador de las 4 rutas tras el [0014], en móvil (vista estrecha, que es el objetivo de esta entrada) y en escritorio ancho (puntos 2 y 3 del [0013] siguen sin confirmación en escritorio ancho).
+- La vista móvil sigue sin verificación visual: solo revisión por código de los breakpoints ≤640 px.
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
+### Estado del proyecto
+
+- Estado funcional y operativo al cerrar la entrada: remate móvil [0014] preparado e integrado en local, pendiente de subida a `main` y de verificación en vivo.
+
+---
+
 ## [0013] 2026-12-08 13:30:00 +01:00 - feat: pulido de los últimos detalles visibles tras el [0012]
 
 ### Contexto previo
@@ -1264,3 +1340,4 @@ Inicio del proyecto. No existia una base previa de aplicacion, catalogo nutricio
 - Existe una primera version funcional del planificador nutricional.
 - El sistema opera completamente con datos locales.
 - La base del producto queda lista para mantenimiento y evolucion posterior.
+
