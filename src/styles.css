@@ -1581,3 +1581,193 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   border-radius: var(--radius-pill);
 }
 .toolbar > .chip-row--filters::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* ==========================================================================
+   [0017] LOTE A — Calendario: pastilla de categoría + estadísticas
+   compactas en móvil
+   Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
+   NO toca la cabecera de styles.css ni :root (corregidos en [0012]) y no
+   cambia datos, textos, precios, lógica, generador, filtros de dieta,
+   localStorage, impresión ni accesibilidad (foco visible, teclado y aria
+   intactos). Solo CSS, salvo la clase `stat-grid--calendar` añadida en
+   CalendarPage.tsx (línea 173).
+   ========================================================================== */
+
+/* --- 1) Calendario: la pastilla de categoría, de ancho ajustado al texto -
+   Defecto: la etiqueta superior de cada tarjeta de comida («Desayuno»,
+   «Comida», «Merienda», «Cena») se estiraba a todo el ancho de la
+   tarjeta en vez de ser una pastilla corta como el resto de badges.
+   Causa: `.meal-card__body` es `display: grid` (styles.css línea 363)
+   y los ítems de rejilla estiran por defecto (justify-items: stretch);
+   el `.badge` es inline-flex, pero como hijo directo de la rejilla su
+   ancho lo manda la pista, no su contenido. La regla de [0016] solo
+   cubre `.recipe-card__body > .badge` y `.stat-card > .badge`, no
+   `.meal-card__body > .badge`.
+   Estructura real (CalendarPage.tsx, sin tocar el JSX para este punto):
+   `<article class="meal-card"><div class="meal-card__body"><span
+   class="badge">{mealLabels[meal.mealType]}</span>…`.
+   Solución: mismo patrón que [0016] — justify-self: start en ese hijo:
+   la pastilla mide su contenido y se alinea a la izquierda, igual que
+   los badges que van dentro de .chip-row (flex) en el detalle y en las
+   etiquetas. El segundo badge de la tarjeta («Cambiada por ti») NO es
+   hijo directo de .meal-card__body (va dentro de un <div>), así que no
+   le afecta esta regla; dentro de ese <div> ya mide su contenido.
+   Efecto colateral coherente: si otra vista usa `.meal-card__body >
+   .badge` (HomePage no estaba en la descarga de main de este lote, así
+   que no se pudo comprobar en el código base; ver NOTA.md), la regla
+   le aplica el mismo arreglo, que es el comportamiento deseado en
+   todas las tarjetas de comida. */
+.meal-card__body > .badge {
+  justify-self: start;
+  width: auto;
+}
+
+/* --- 2) Calendario: estadísticas en rejilla compacta 2+1 en ≤640 px -----
+   Defecto: en móvil las 3 tarjetas del resumen de la semana ocupaban
+   cada una una fila completa a todo ancho (3 filas seguidas).
+   Causa: la regla base del @media (max-width: 640px) colapsa TODAS las
+   .stat-grid a una columna
+   (`.stat-grid { grid-template-columns: minmax(0, 1fr); }`,
+   styles.css línea 757).
+   Medida (Inter real, avances del archivo latino de Google Fonts;
+   valores reales del resumen: «2.808», «87,9» y «Semana 1»; ancho de
+   contenido = viewport − 2×16 px; gap 8 px; padding de tarjeta 12 px):
+   - Valor más ancho: «Semana 1» = 92,7 px a 1,35rem (116,8 px a 1,7rem).
+   - Ancho interior por tarjeta: a 320 px → 3 col: 66,7 px, 2 col:
+     116,0 px; a 360 px → 3 col: 80,0 px, 2 col: 136,0 px; a 390 px →
+     3 col: 90,0 px, 2 col: 151,0 px.
+   - 3 columnas queda descartado: «Semana 1» no cabe en ninguna anchura
+     a 1,35rem (necesita 92,7 px; hay 66,7 / 80,0 / 90,0 px) y se
+     partiría en dos líneas en las tres; la etiqueta «kcal/día persona»
+     (106,5 px) tampoco cabría. Elegido 2+1: primera fila con kcal y
+     proteína lado a lado, y la tercera tarjeta («Semana 1») a ancho
+     completo, donde su valor cabe sobrado incluso a 1,7rem (interior
+     264,0 px a 320 px) y su etiqueta «Días 1 - 7» (58,9 px; «Días
+     29 - 30» 79,4 px en la última semana) también.
+   - Valor a 1,35rem en móvil, como en Compras ([0016]): a 320 px la
+     columna de 2 (116,0 px) NO admite 1,7rem («Semana 1» 116,8 px, se
+     partiría por 0,8 px); a 1,35rem caben los tres valores en una línea
+     en 320/360/390 px. La única concesión a 320/360 px es que la
+     etiqueta «g proteína/día persona» (145,5 px) envuelve en dos líneas
+     (interior 116,0 / 136,0 px); no es recorte ni solape: el span
+     envuelve de forma natural y a 390 px (151,0 px) ya cabe en una
+     línea. «kcal/día persona» (106,5 px) cabe en una línea desde 320 px.
+   La clase es propia del Calendario (stat-grid--calendar, puesta en
+   CalendarPage.tsx): Inicio, Recetas y Compras siguen con su colapso a
+   1 columna en móvil, sin tocarlos. En escritorio no cambia nada (esta
+   regla solo vive dentro del @media ≤640 px).
+   Especificidad: `.stat-grid.stat-grid--calendar` (0,2,0) gana a la
+   regla base `.stat-grid` (0,1,0) del @media y, al ir al final del
+   archivo, también por cascada. El tamaño de valor usa el selector
+   `.stat-grid--calendar .stat-card > span:not([class]):first-child`
+   (0,4,1), que gana a la regla base `.stat-card >
+   span:not([class]):first-child` (0,3,1): los valores del resumen son
+   <span> sin clase, no .stat-value, así que el selector de [0016] no
+   serviría aquí. */
+@media (max-width: 640px) {
+  .stat-grid.stat-grid--calendar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-grid--calendar .stat-card {
+    padding: 12px;
+  }
+  .stat-grid--calendar .stat-card > span:not([class]):first-child {
+    font-size: 1.35rem;
+  }
+  .stat-grid--calendar .stat-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   [0017] LOTE B — Compras: badge «Por persona» en una sola línea (móvil)
+   Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
+   NO toca la cabecera de styles.css ni :root (corregidos en [0012]) y no
+   cambia datos, textos, precios, lógica, localStorage, impresión ni
+   accesibilidad. Solo CSS; no hace falta tocar ShoppingPage.tsx (el badge
+   ya existe como <span class="badge"> hijo directo de .stat-card y la
+   clase .stat-grid--shopping ya está puesta en el JSX desde [0016]).
+
+   --- Defecto ---
+   En móvil (≤640 px) las 4 tarjetas de Totales van en rejilla 2×2
+   (.stat-grid--shopping, [0016]) y la tarjeta «Por persona» queda más
+   alta que las demás: su badge («Dentro del presupuesto» /
+   «Por encima del presupuesto») se parte en dos líneas porque la tarjeta
+   es estrecha, y la fila 1 de la rejilla crece con la tarjeta más alta.
+
+   --- Causa y medidas (Inter Bold 700, la fuente real del sitio;
+   medidas con fontTools y Pillow sobre la Inter Bold servida por Google
+   Fonts — ambos métodos coinciden a <1 px; sin Chromium disponible en
+   este lote, la verificación visual final la hace el coordinador) ---
+   Geometría en móvil (—space-page = 16 px por lado hasta 400 px de
+   viewport; rejilla 2 columnas, gap 8 px; tarjeta padding 12 px +
+   borde 1 px por lado; interior = tarjeta − 26 px):
+     viewport 320 px → contenido 288 px, tarjeta 140 px, interior 114 px
+     viewport 360 px → contenido 328 px, tarjeta 160 px, interior 134 px
+     viewport 390 px → contenido 358 px, tarjeta 175 px, interior 149 px
+   Ancho del badge base (font-size 0.78rem, padding 3px 10px, borde 1 px):
+     «Dentro del presupuesto»   (22 caracteres): texto 143 px, badge 165 px
+     «Por encima del presupuesto» (26 caracteres): texto 170 px, badge 192 px
+   Los dos textos superan el interior disponible incluso a 390 px, así
+   que con el tamaño base el badge parte siempre en dos líneas en móvil.
+
+   --- Por qué estos valores ---
+   Se baja el badge al mínimo legible admitido, 0.65rem (10.40 px, no se
+   baja más), con padding horizontal 10 px → 6 px (el vertical se queda
+   en 3 px), y white-space: nowrap para que no pueda partirse:
+     «Dentro del presupuesto» a 0.65rem: texto 119–120 px, badge 133–134 px
+     «Por encima del presupuesto» a 0.65rem: texto 142 px, badge 156 px
+   Con eso «Dentro del presupuesto» cabe en una línea con holgura a
+   390 px (15 px) y ajustado a 360 px (~0–1 px de margen: ver NOTA.md),
+   y «Por encima del presupuesto» cabe cómodo desde ~404 px de viewport
+   y queda dentro del borde de la tarjeta desde ~378 px. A 360 px
+   «Por encima» se sale ~9 px del borde de la tarjeta hacia el margen de
+   página (16 px): no solapa la tarjeta vecina («Por persona» es la
+   columna derecha) ni se sale del viewport; a 390 px queda dentro del
+   borde con ~6 px de margen.
+   No se puede hacer que AMBOS textos quepan cómodos a 360 px con un
+   tamaño legible: el texto solo de «Por encima» a 0.65rem (142 px) ya
+   supera el interior de 134 px a 360 px, incluso con padding cero; a
+   390 px solo cabría con padding ≤2 px por lado, que ya no es una
+   pastilla. No se acortan los textos (prohibido por el encargo) ni se
+   usa ellipsis ni overflow oculto: el texto nunca se recorta.
+   La altura de la fila queda fijada por el badge en una sola línea, así
+   que la tarjeta «Por persona» deja de ser más alta que las demás en
+   todos los casos en que rige el nowrap.
+
+   --- Guarda para viewports muy estrechos (≤346 px) ---
+   La tarjeta «Por persona» es la columna derecha: con nowrap, un badge
+   más ancho que su tarjeta se sale por la derecha. Medido: «Por encima»
+   a 0.65rem / 6 px sale del borde de la tarjeta por debajo de ~378 px
+   y sale del propio viewport por debajo de ~346 px (a 320 px asomaría
+   ~12 px fuera de la pantalla y la página ganaría scroll horizontal).
+   Para no crear esa regresión, por debajo de 346 px se devuelve el
+   ajuste normal de línea (white-space: normal): el badge vuelve a
+   partirse en dos líneas y la tarjeta vuelve a ser más alta, pero todo
+   queda contenido dentro de la página. Es el mal menor a 320 px y queda
+   documentado en NOTA.md; arreglarlo del todo a 320 px exigiría
+   acortar el texto del badge o cambiar la rejilla, fuera del alcance
+   de este lote (ver NOTA.md).
+   Selector propio de Compras (.stat-grid--shopping): no afecta a ningún
+   otro badge (Inicio, Calendario, Recetas) ni al resto de tarjetas.
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .stat-grid--shopping .badge {
+    white-space: nowrap;
+    font-size: 0.65rem;
+    padding: 3px 6px;
+  }
+}
+
+/* Guarda ≤346 px: sin nowrap, «Por encima del presupuesto» saldría del
+   viewport (~12 px a 320 px) y la página ganaría scroll horizontal.
+   Con ajuste normal el badge se parte en dos líneas y todo queda
+   contenido; la tarjeta vuelve a ser más alta solo en estos viewports
+   muy estrechos. Ver NOTA.md. */
+@media (max-width: 346px) {
+  .stat-grid--shopping .badge {
+    white-space: normal;
+  }
+}
