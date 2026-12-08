@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { budgetStatusLabel, usePlanner } from "../app/PlannerProvider";
 import { usePageMeta } from "../app/usePageMeta";
 import { foodMap, mealLabels } from "../data/catalog";
-import { applyOverridesToDays, getAllowedRecipesByMeal } from "../lib/generator";
+import { applyOverridesToDays, getAllowedRecipesByMeal, isEatOutRecipe } from "../lib/generator";
 import { getPageIllustration } from "../lib/media";
 import {
   formatNumber,
@@ -55,16 +55,18 @@ export default function HomePage() {
     preloadImage: getPageIllustration("inicio")
   });
 
-  // Igual que CalendarPage: al regenerar el plan (nuevo plan.days) los
-  // cambios manuales dejan de tener sentido y se limpian. En el primer
-  // montaje no se limpia nada, para no borrar los cambios guardados.
-  const prevPlanDaysRef = useRef(plan.days);
+  // Igual que CalendarPage: al regenerar el plan DESDE EL FORMULARIO
+  // (nuevo plan.input) los cambios manuales dejan de tener sentido y se
+  // limpian. En el primer montaje no se limpia nada, para no borrar los
+  // cambios guardados. [0024] Al marcar un día libre el plan se regenera
+  // con el MISMO input, así que los cambios manuales se conservan.
+  const prevPlanInputRef = useRef(plan.input);
   useEffect(() => {
-    if (prevPlanDaysRef.current !== plan.days) {
-      prevPlanDaysRef.current = plan.days;
+    if (prevPlanInputRef.current !== plan.input) {
+      prevPlanInputRef.current = plan.input;
       setOverrides({});
     }
-  }, [plan.days, setOverrides]);
+  }, [plan.input, setOverrides]);
 
   // Días efectivos: el plan con los cambios manuales ya aplicados, con la
   // misma función que usa ShoppingPage (applyOverridesToDays). Sin cambios
@@ -91,8 +93,11 @@ export default function HomePage() {
   // Objetivos y totales DEL DÍA por persona: plan.dailyTarget y los totales
   // del día son del hogar completo; dividir por personas no cambia los
   // porcentajes, pero sí muestra las cifras que corresponden a cada persona.
+  // [0024] Objetivo de kcal del día seleccionado: con días libres es el
+  // objetivo reequilibrado de ese día (ver plan.dailyTargetsPerPerson);
+  // los objetivos de macros no cambian (el reequilibrio solo toca kcal).
   const dayTarget = {
-    calories: plan.dailyTarget.calories / peopleCount,
+    calories: plan.dailyTargetsPerPerson[selectedDay - 1] ?? plan.dailyTarget.calories / peopleCount,
     protein: plan.dailyTarget.protein / peopleCount,
     carbs: plan.dailyTarget.carbs / peopleCount,
     fat: plan.dailyTarget.fat / peopleCount
@@ -338,7 +343,9 @@ export default function HomePage() {
           const isVeg = tags.includes("vegano") || tags.includes("vegan") || tags.includes("vegetariano");
           const isGlutenFree = tags.includes("sin gluten") || tags.includes("sin_gluten") || tags.includes("gluten-free");
           const isSwapped = Boolean(overrides[`${currentDay.day}:${meal.mealType}`]);
-          const swapOpen = swapTarget === meal.mealType;
+          // [0024] Día libre: esta comida es comer fuera (receta sintética).
+          const isEatOut = isEatOutRecipe(meal.recipe);
+          const swapOpen = !isEatOut && swapTarget === meal.mealType;
           const candidates = (allowedByMeal[meal.mealType] ?? []).filter(
             (recipe) => recipe.id !== meal.recipe.id
           );
@@ -364,56 +371,78 @@ export default function HomePage() {
                   {meal.recipe.tags.includes("airfryer") ? <span className="badge">Airfryer</span> : null}{" "}
                   {isVeg ? <span className="badge badge--veg">Vegetariano</span> : null}{" "}
                   {isGlutenFree ? <span className="badge badge--gf">Sin gluten</span> : null}{" "}
-                  {isSwapped ? <span className="badge">Cambiada a mano</span> : null}
+                  {isSwapped ? <span className="badge">Cambiada a mano</span> : null}{" "}
+                  {isEatOut ? <span className="badge">Comer fuera</span> : null}
                 </p>
                 <h3>{meal.recipe.title}</h3>
                 {/* [0023] Metadatos en .meta-item (nowrap) con el "·" por
                     delante de cada dato salvo el primero: en texto corrido
                     el salto podía caer justo tras un "·" ("15 min · 162
                     kcal ·"). La línea solo parte ENTRE datos. */}
-                <p>
-                  <span className="meta-item">{meal.recipe.preparationMinutes}{"\u00A0"}min</span>{" "}
-                  <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.calories / peopleCount)}{"\u00A0"}kcal por persona</span>{" "}
-                  <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.protein / peopleCount)}{"\u00A0"}g de proteína</span>
-                </p>
-                <p>
-                  {ingredientNames.map((name, index) => (
-                    <Fragment key={`${meal.recipe.id}-${index}`}>
-                      {index > 0 ? " " : null}
-                      <span className="meta-item">
-                        {index > 0 ? <span aria-hidden="true">·{"\u00A0"}</span> : null}
-                        {name}
-                      </span>
-                    </Fragment>
-                  ))}
-                  {extraIngredients > 0 ? (
-                    <>
-                      {" "}
-                      <span className="meta-item">
-                        <span aria-hidden="true">·{"\u00A0"}</span>+{extraIngredients} más
-                      </span>
-                    </>
-                  ) : null}
-                </p>
-                <div className="toolbar">
-                  {/* [0013 lote A] «Cambiar» usa btn--secondary (definida en
-                      css-fragmento-a.css): caja con borde y contraste
-                      suficiente; btn--ghost quedaba en gris muy claro. */}
-                  <button
-                    className="btn btn--secondary"
-                    type="button"
-                    onClick={() => setSwapTarget(swapOpen ? null : meal.mealType)}
-                    aria-expanded={swapOpen}
-                    aria-controls={`swap-${meal.mealType}`}
-                  >
-                    {swapOpen ? "Cerrar" : "Cambiar"}
-                  </button>
-                  {isSwapped ? (
-                    <button className="btn btn--ghost" type="button" onClick={() => restoreOriginal(meal.mealType)}>
-                      Volver a la original
+                {/* [0024] Comer fuera: sin minutos ni macros (no se
+                    estiman), solo las kcal por persona. */}
+                {isEatOut ? (
+                  <p>
+                    <span className="meta-item">{formatNumber(meal.nutrients.calories / peopleCount)}{"\u00A0"}kcal por persona</span>{" "}
+                    <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>Macros no estimados</span>
+                  </p>
+                ) : (
+                  <p>
+                    <span className="meta-item">{meal.recipe.preparationMinutes}{"\u00A0"}min</span>{" "}
+                    <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.calories / peopleCount)}{"\u00A0"}kcal por persona</span>{" "}
+                    <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.protein / peopleCount)}{"\u00A0"}g de proteína</span>
+                  </p>
+                )}
+                {isEatOut ? (
+                  <p>Sin ingredientes del plan: esta comida no se compra.</p>
+                ) : (
+                  <p>
+                    {ingredientNames.map((name, index) => (
+                      <Fragment key={`${meal.recipe.id}-${index}`}>
+                        {index > 0 ? " " : null}
+                        <span className="meta-item">
+                          {index > 0 ? <span aria-hidden="true">·{"\u00A0"}</span> : null}
+                          {name}
+                        </span>
+                      </Fragment>
+                    ))}
+                    {extraIngredients > 0 ? (
+                      <>
+                        {" "}
+                        <span className="meta-item">
+                          <span aria-hidden="true">·{"\u00A0"}</span>+{extraIngredients} más
+                        </span>
+                      </>
+                    ) : null}
+                  </p>
+                )}
+                {isEatOut ? (
+                  <div className="toolbar">
+                    <Link className="btn btn--ghost" to="/calendario">
+                      Cambiar o quitar en el calendario
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="toolbar">
+                    {/* [0013 lote A] «Cambiar» usa btn--secondary (definida en
+                        css-fragmento-a.css): caja con borde y contraste
+                        suficiente; btn--ghost quedaba en gris muy claro. */}
+                    <button
+                      className="btn btn--secondary"
+                      type="button"
+                      onClick={() => setSwapTarget(swapOpen ? null : meal.mealType)}
+                      aria-expanded={swapOpen}
+                      aria-controls={`swap-${meal.mealType}`}
+                    >
+                      {swapOpen ? "Cerrar" : "Cambiar"}
                     </button>
-                  ) : null}
-                </div>
+                    {isSwapped ? (
+                      <button className="btn btn--ghost" type="button" onClick={() => restoreOriginal(meal.mealType)}>
+                        Volver a la original
+                      </button>
+                    ) : null}
+                  </div>
+                )}
 
                 {swapOpen ? (
                   <div id={`swap-${meal.mealType}`}>

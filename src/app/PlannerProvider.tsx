@@ -1,7 +1,8 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from "react";
-import { generateMonthlyPlan } from "../lib/generator";
+import { generateMonthlyPlan, sanitizeEatOuts } from "../lib/generator";
 import { buildProgress, defaultDailyTarget, emptyNutrients, multiplyNutrients } from "../lib/nutrition";
-import { GeneratorInput, MonthlyPlan } from "../types";
+import { usePersistentState } from "../lib/usePersistentState";
+import { EAT_OUT_STORAGE_KEY, EatOutDay, GeneratorInput, MonthlyPlan } from "../types";
 
 export const initialInput: GeneratorInput = {
   people: 1,
@@ -33,6 +34,10 @@ type PlannerContextValue = {
   plan: MonthlyPlan;
   error: string;
   generatePlan: () => void;
+  // Días libres [0024]: la lista guardada y la función que la cambia y
+  // regenera el plan con el reequilibrio ya aplicado.
+  eatOuts: EatOutDay[];
+  applyEatOuts: (nextEatOuts: EatOutDay[]) => void;
 };
 
 const PlannerContext = createContext<PlannerContextValue | null>(null);
@@ -53,16 +58,31 @@ const emptyPlan = (input: GeneratorInput): MonthlyPlan => {
     shoppingList: [],
     weeklyShopping: [],
     totalEstimatedCost: 0,
-    budgetStatus: "dentro"
+    budgetStatus: "dentro",
+    eatOuts: [],
+    dailyTargetsPerPerson: []
   };
 };
+
+// Días libres guardados [0024]: se leen en localStorage al arrancar para
+// que el plan inicial ya los tenga en cuenta. Se sanean con 31 días (el
+// máximo del plan): si el plan actual es de 30, generateMonthlyPlan vuelve
+// a sanear con sus días. Si la lectura falla, se empieza sin días libres.
+const storedEatOuts: EatOutDay[] = (() => {
+  try {
+    const raw = window.localStorage.getItem(EAT_OUT_STORAGE_KEY);
+    return raw ? sanitizeEatOuts(JSON.parse(raw) as EatOutDay[], 31) : [];
+  } catch {
+    return [];
+  }
+})();
 
 // La generación inicial se hace una sola vez al importar el módulo y con
 // try/catch: si generateMonthlyPlan lanza, se usa el plan vacío y el error
 // queda visible en el contexto en vez de romper toda la app.
 const initialPlanResult: { plan: MonthlyPlan; error: string } = (() => {
   try {
-    return { plan: generateMonthlyPlan(initialInput), error: "" };
+    return { plan: generateMonthlyPlan(initialInput, storedEatOuts), error: "" };
   } catch (generationError) {
     return {
       plan: emptyPlan(initialInput),
@@ -76,6 +96,11 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const [allergyInput, setAllergyInput] = useState("");
   const [plan, setPlan] = useState<MonthlyPlan>(initialPlanResult.plan);
   const [error, setError] = useState(initialPlanResult.error);
+  // Días libres [0024]: persistentes en localStorage y compartidos por
+  // Inicio, Calendario y Compras. El plan se regenera con ellos cada vez
+  // que cambian (ver applyEatOuts): el reequilibrio vive en el generador,
+  // no en cada página, así que las tres vistas ven lo mismo.
+  const [eatOuts, setEatOuts] = usePersistentState<EatOutDay[]>(EAT_OUT_STORAGE_KEY, []);
 
   const generatePlanFromState = () => {
     try {
@@ -90,11 +115,30 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         }
       };
 
-      const nextPlan = generateMonthlyPlan(nextInput);
+      const nextPlan = generateMonthlyPlan(nextInput, eatOuts);
       setPlan(nextPlan);
       setError("");
     } catch (generationError) {
       setError(generationError instanceof Error ? generationError.message : "No se pudo generar el plan.");
+    }
+  };
+
+  // Aplica unos días libres y regenera el plan con el input ACTUAL (no con
+  // el formulario, que puede tener cambios sin aplicar): los días libres
+  // no tocan personas, días, presupuesto ni modo de vida. Se pasa
+  // plan.input tal cual, así que su identidad no cambia y las páginas no
+  // limpian los cambios manuales de receta al marcar un día libre (ver
+  // CalendarPage/HomePage: solo se limpian al regenerar desde el
+  // formulario, que crea un input nuevo).
+  const applyEatOuts = (nextEatOuts: EatOutDay[]) => {
+    const clean = sanitizeEatOuts(nextEatOuts, plan.input.days);
+    setEatOuts(clean);
+    try {
+      const nextPlan = generateMonthlyPlan(plan.input, clean);
+      setPlan(nextPlan);
+      setError("");
+    } catch (generationError) {
+      setError(generationError instanceof Error ? generationError.message : "No se pudo aplicar el día libre.");
     }
   };
 
@@ -106,9 +150,11 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       setAllergyInput,
       plan,
       error,
-      generatePlan: generatePlanFromState
+      generatePlan: generatePlanFromState,
+      eatOuts,
+      applyEatOuts
     }),
-    [allergyInput, error, formState, plan]
+    [allergyInput, eatOuts, error, formState, plan]
   );
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>;

@@ -89,6 +89,12 @@ export default function ShoppingPage() {
             La lista incluye tus cambios manuales del calendario.
           </p>
         ) : null}
+        {plan.eatOuts.length > 0 ? (
+          <p className="notice" role="status" aria-live="polite">
+            La lista no incluye las comidas fuera de casa ({plan.eatOuts.length}{" "}
+            {plan.eatOuts.length === 1 ? "día libre" : "días libres"}).
+          </p>
+        ) : null}
         <div className="toolbar">
           <button className="btn btn--primary" type="button" onClick={() => window.print()}>
             Imprimir lista de la compra
