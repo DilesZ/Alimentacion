@@ -10,10 +10,12 @@ import {
   buildShoppingFromDays,
   generateMonthlyPlan,
   getAllowedRecipesByMeal,
+  sortRecipesByLifestyle,
   summarizeDailyCoverage,
 } from "../src/lib/generator";
+import { lifestyleDailyTarget } from "../src/lib/nutrition";
 import { foodMap } from "../src/data/catalog";
-import type { DayPlan, GeneratorInput, MealType, NutrientKey } from "../src/types";
+import type { DayPlan, GeneratorInput, LifestyleMode, MealType, NutrientKey, Recipe } from "../src/types";
 
 const defaultInput: GeneratorInput = {
   people: 1,
@@ -21,6 +23,7 @@ const defaultInput: GeneratorInput = {
   monthlyBudget: 250,
   restrictions: { vegetarian: false, vegan: false, glutenFree: false, allergies: [] },
   preferences: [],
+  lifestyle: "pasivo",
 };
 
 const veganInput: GeneratorInput = {
@@ -364,5 +367,240 @@ describe("variantes de duración", () => {
     assert.equal(plan.days.length, 31);
     assert.equal(plan.weeklyShopping.length, 5);
     assert.equal(plan.weeklyShopping[4].endDay, 31);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Modos de vida [0020]
+// ---------------------------------------------------------------------------
+
+// Tabla exacta de objetivos diarios por modo (por persona y día); la fibra
+// (30 g) y los micronutrientes son iguales en todos los modos.
+const lifestyleTargets: Record<LifestyleMode, { calories: number; protein: number; carbs: number; fat: number }> = {
+  pasivo: { calories: 2150, protein: 95, carbs: 250, fat: 72 },
+  poco_activo: { calories: 2380, protein: 105, carbs: 278, fat: 80 },
+  activo: { calories: 2690, protein: 119, carbs: 313, fat: 90 },
+  muy_activo: { calories: 3070, protein: 136, carbs: 357, fat: 103 },
+};
+
+describe("objetivo diario por modo de vida [0020]", () => {
+  for (const mode of Object.keys(lifestyleTargets) as LifestyleMode[]) {
+    it(`el modo ${mode} tiene su objetivo exacto de kcal y macros`, () => {
+      const expected = lifestyleTargets[mode];
+      const target = lifestyleDailyTarget(mode);
+      assert.equal(target.calories, expected.calories);
+      assert.equal(target.protein, expected.protein);
+      assert.equal(target.carbs, expected.carbs);
+      assert.equal(target.fat, expected.fat);
+      // Fibra y micronutrientes: iguales en todos los modos, sin escalar.
+      assert.equal(target.fiber, 30);
+      assert.equal(target.vitaminD, 15);
+      assert.equal(target.vitaminB12, 2.4);
+      assert.equal(target.calcium, 1000);
+    });
+  }
+
+  it("el modo pasivo devuelve exactamente el objetivo por defecto anterior", () => {
+    const target = lifestyleDailyTarget("pasivo");
+    assert.equal(target.calories, 2150);
+    assert.equal(target.protein, 95);
+    assert.equal(target.carbs, 250);
+    assert.equal(target.fat, 72);
+  });
+});
+
+describe("generación con modo de vida [0020]", () => {
+  it("un input sin campo lifestyle genera el plan por defecto (2150 kcal)", () => {
+    // Compatibilidad con inputs construidos antes de [0020]: el campo falta.
+    const legacyInput = { ...defaultInput } as Partial<GeneratorInput>;
+    delete legacyInput.lifestyle;
+    const plan = generateMonthlyPlan(legacyInput as GeneratorInput);
+    assert.equal(plan.dailyTarget.calories, 2150);
+    assert.equal(plan.dailyTarget.protein, 95);
+    assert.equal(plan.monthlyTarget.calories, 2150 * 30);
+    assert.equal(plan.days.length, 30);
+  });
+
+  it("cambiar de pasivo a muy_activo cambia dailyTarget y monthlyTarget", () => {
+    const passive = generateMonthlyPlan(defaultInput);
+    const veryActive = generateMonthlyPlan({ ...defaultInput, lifestyle: "muy_activo" });
+    assert.equal(passive.dailyTarget.calories, 2150);
+    assert.equal(veryActive.dailyTarget.calories, 3070);
+    assert.equal(veryActive.dailyTarget.protein, 136);
+    assert.equal(veryActive.dailyTarget.carbs, 357);
+    assert.equal(veryActive.dailyTarget.fat, 103);
+    assert.equal(passive.monthlyTarget.calories, 2150 * 30);
+    assert.equal(veryActive.monthlyTarget.calories, 3070 * 30);
+    assert.equal(veryActive.monthlyTarget.protein, 136 * 30);
+    assert.equal(veryActive.input.lifestyle, "muy_activo");
+    assert.equal(veryActive.days.length, 30);
+  });
+
+  it("cada modo genera un plan completo con su propio objetivo diario", () => {
+    for (const mode of Object.keys(lifestyleTargets) as LifestyleMode[]) {
+      const plan = generateMonthlyPlan({ ...defaultInput, lifestyle: mode });
+      assert.equal(plan.days.length, 30);
+      assert.equal(plan.dailyTarget.calories, lifestyleTargets[mode].calories);
+      assert.equal(plan.dailyTarget.protein, lifestyleTargets[mode].protein);
+    }
+  });
+});
+
+// Receta mínima construida para los tests de ordenación: solo importan los
+// ingredientes (kcal y proteína salen del catálogo real). El resto de
+// campos son el mínimo que exige el tipo Recipe.
+const makeRecipe = (
+  id: string,
+  mealType: MealType,
+  ingredients: Array<[string, number]>,
+  cuisine = "mediterranea",
+): Recipe => ({
+  id,
+  title: id,
+  mealType,
+  servings: 1,
+  difficulty: "facil",
+  preparationMinutes: 5,
+  tags: [],
+  cuisine,
+  summary: id,
+  steps: [],
+  ingredients: ingredients.map(([foodId, grams]) => ({ foodId, grams })),
+  gallery: [],
+  video: { searchQuery: id, fallbackImage: "", transcript: [] },
+  budget: {
+    estimatedCost: 1,
+    costPerServing: 1,
+    recommendedForBudget: true,
+    monthlyFriendly: true,
+    expensiveAlternatives: [],
+  },
+});
+
+// Densidades proteicas reales del catálogo (g proteína / 100 kcal):
+// tofu 12,01; whole_bread 3,56. Con 100 g de tofu (144 kcal) frente a
+// 300 g de pan (741 kcal) los dos criterios discrepan: en modo activo
+// gana el tofu (más densidad) y en poco_activo gana el pan (más kcal).
+const tofuRecipe = makeRecipe("test-tofu", "comida", [["tofu", 100]]);
+const breadRecipe = makeRecipe("test-pan", "comida", [["whole_bread", 300]]);
+
+describe("ordenación de recetas por modo de vida [0020]", () => {
+  it("pasivo conserva el orden de entrada exacto", () => {
+    const allowed = getAllowedRecipesByMeal(defaultInput);
+    for (const mealType of mealTypes) {
+      assert.deepEqual(
+        sortRecipesByLifestyle(allowed[mealType], "pasivo").map((recipe) => recipe.id),
+        allowed[mealType].map((recipe) => recipe.id),
+      );
+    }
+  });
+
+  it("pasivo no muta el array de entrada", () => {
+    const allowed = getAllowedRecipesByMeal(defaultInput);
+    const before = allowed.comida.map((recipe) => recipe.id);
+    sortRecipesByLifestyle(allowed.comida, "activo");
+    sortRecipesByLifestyle(allowed.comida, "poco_activo");
+    assert.deepEqual(
+      allowed.comida.map((recipe) => recipe.id),
+      before,
+    );
+  });
+
+  it("activo ordena por densidad proteica descendente (recetas reales)", () => {
+    const allowed = getAllowedRecipesByMeal(defaultInput).comida;
+    const sorted = sortRecipesByLifestyle(allowed, "activo");
+    // lunch-sopa-fideos (8,49 g/100 kcal) antes que lunch-menestra (2,27).
+    assert.ok(
+      sorted.findIndex((recipe) => recipe.id === "lunch-sopa-fideos") <
+        sorted.findIndex((recipe) => recipe.id === "lunch-menestra"),
+      "la receta de alta densidad proteica debe ir antes que la de baja",
+    );
+    // La densidad no crece nunca a lo largo de la lista ordenada.
+    const densities = sorted.map((recipe) => {
+      const nutrients = recipe.ingredients.reduce(
+        (totals, ingredient) => {
+          const food = foodMap[ingredient.foodId]!;
+          return {
+            calories: totals.calories + (food.nutrientsPer100g.calories * ingredient.grams) / 100,
+            protein: totals.protein + (food.nutrientsPer100g.protein * ingredient.grams) / 100,
+          };
+        },
+        { calories: 0, protein: 0 },
+      );
+      return nutrients.calories > 0 ? (nutrients.protein / nutrients.calories) * 100 : 0;
+    });
+    for (let index = 1; index < densities.length; index++) {
+      assert.ok(
+        densities[index] <= densities[index - 1] + 0.001,
+        `densidad en posición ${index} (${densities[index]}) mayor que la anterior (${densities[index - 1]})`,
+      );
+    }
+  });
+
+  it("muy_activo usa el mismo criterio que activo (densidad proteica primero)", () => {
+    const allowed = getAllowedRecipesByMeal(defaultInput).comida;
+    const sorted = sortRecipesByLifestyle(allowed, "muy_activo");
+    assert.equal(sorted[0].id, "lunch-sopa-fideos");
+    assert.ok(
+      sorted.findIndex((recipe) => recipe.id === "lunch-sopa-fideos") <
+        sorted.findIndex((recipe) => recipe.id === "lunch-menestra"),
+    );
+  });
+
+  it("poco_activo ordena por kcal por ración descendente (recetas reales)", () => {
+    const allowed = getAllowedRecipesByMeal(defaultInput).comida;
+    const sorted = sortRecipesByLifestyle(allowed, "poco_activo");
+    // lunch-pasta-tomate (1165 kcal) antes que lunch-quinoa-verduras (509).
+    assert.ok(
+      sorted.findIndex((recipe) => recipe.id === "lunch-pasta-tomate") <
+        sorted.findIndex((recipe) => recipe.id === "lunch-quinoa-verduras"),
+      "la receta más energética debe ir antes que la menos energética",
+    );
+    const calories = sorted.map((recipe) =>
+      recipe.ingredients.reduce(
+        (sum, ingredient) =>
+          sum + (foodMap[ingredient.foodId]!.nutrientsPer100g.calories * ingredient.grams) / 100,
+        0,
+      ),
+    );
+    for (let index = 1; index < calories.length; index++) {
+      assert.ok(
+        calories[index] <= calories[index - 1] + 0.01,
+        `kcal en posición ${index} (${calories[index]}) mayor que la anterior (${calories[index - 1]})`,
+      );
+    }
+  });
+
+  it("activo prefiere densidad proteica y poco_activo prefiere kcal (par construido)", () => {
+    // Tofu: 144 kcal, densidad 12,01. Pan: 741 kcal, densidad 3,56.
+    assert.deepEqual(
+      sortRecipesByLifestyle([breadRecipe, tofuRecipe], "activo").map((recipe) => recipe.id),
+      ["test-tofu", "test-pan"],
+    );
+    assert.deepEqual(
+      sortRecipesByLifestyle([tofuRecipe, breadRecipe], "poco_activo").map((recipe) => recipe.id),
+      ["test-pan", "test-tofu"],
+    );
+    assert.deepEqual(
+      sortRecipesByLifestyle([tofuRecipe, breadRecipe], "pasivo").map((recipe) => recipe.id),
+      ["test-tofu", "test-pan"],
+    );
+  });
+
+  it("en activo, a igualdad de densidad y kcal decide el bonus de preferencia", () => {
+    // Mismos ingredientes (misma densidad y mismas kcal), distinta cocina.
+    const mediterranean = makeRecipe("test-igual-med", "comida", [["tofu", 100]], "mediterranea");
+    const asian = makeRecipe("test-igual-asi", "comida", [["tofu", 100]], "asiatica");
+    assert.deepEqual(
+      sortRecipesByLifestyle([asian, mediterranean], "activo", ["mediterranea"]).map(
+        (recipe) => recipe.id,
+      ),
+      ["test-igual-med", "test-igual-asi"],
+    );
+    // Sin preferencias no hay bonus: se mantiene el orden de entrada.
+    assert.deepEqual(
+      sortRecipesByLifestyle([asian, mediterranean], "activo", []).map((recipe) => recipe.id),
+      ["test-igual-asi", "test-igual-med"],
+    );
   });
 });
