@@ -32,6 +32,18 @@ El modo de vida ajusta el plan a tu nivel de actividad habitual. Cambia el objet
 
 La fibra (30 g al día) y los micronutrientes tienen el mismo objetivo en todos los modos. En cuanto a las recetas: en modo Pasivo el menú no cambia; en Poco activo aparecen antes las recetas más energéticas; en Activo y Muy activo aparecen antes las recetas con más proteína por cada 100 kcal. El modo activo se muestra en la parte superior de Inicio y del Calendario.
 
+## Comer fuera (día libre)
+
+Si un día vas a comer fuera (chino, Burger King, Telepizza...), no hace falta romper el plan del mes: en el Calendario, en el día elegido, pulsa `Comer fuera` en la comida o en la cena, elige el sitio y guarda. Solo se puede marcar la comida o la cena, no el desayuno ni la merienda.
+
+- **Sitios y kcal**: Chino · 900 kcal, Burger King · 1100 kcal, Telepizza · 1000 kcal, o Personalizado con las kcal a mano (entre 300 y 2500 por persona).
+- **La comida externa no se compra**: desaparece de la lista de la compra y la app lo avisa en Compras.
+- **Reequilibrio**: el objetivo mensual no cambia. Los días que quedan después del día libre bajan (o suben, si comiste menos de lo planeado) para compensarlo: el Calendario avisa «Los N días restantes bajan a una media de X kcal/día por persona para compensar». Ejemplo real (Pasivo, cena Burger King de 1100 kcal el día 10): el día 10 queda en 2503 kcal (116 % del objetivo) y los días 11–30 bajan a una media de 2122 kcal/día, así que el mes entero queda en 64501 de 64500 kcal (100,0 %).
+- **Macros no estimados**: la comida externa solo aporta kcal. Sus proteínas, hidratos, grasas y micronutrientes quedan a 0 en ese día — la app no inventa valores que no conoce — y la tarjeta lo dice. Ese día la proteína baja (con la cena Burger King en Pasivo, 73,7 g de 95 g; si es la comida, 48,9 g, porque la comida es la franja con más proteína). La cobertura mensual apenas se mueve (proteína de 111,9 % a 110,2 % con un solo día libre).
+- **Límites**: el objetivo reequilibrado nunca baja de 1500 kcal/día por persona. Si el exceso es tan grande que ni con ese suelo se compensa, el mes quedará por encima del objetivo y el Calendario lo dirá («Te pasas X kcal en el mes»). Si el día libre es el último del mes, no hay días para compensar: el mes se pasa en lo que sobre (con una cena Burger King el día 30, 381 kcal de más, 100,6 %).
+- **Cambiar o quitar**: en la misma tarjeta, `Cambiar comer fuera` cambia el sitio o las kcal y `Quitar comer fuera` devuelve la receta del plan. Los días libres se guardan entre sesiones.
+- **Con «Cambiar receta»**: si marcas un día libre, tus cambios manuales de otros días se conservan. Una comida externa no se puede cambiar por otra receta (primero hay que quitar el día libre).
+
 ## Que muestra la aplicacion
 
 - Resumen economico del mes (coste total estimado).
