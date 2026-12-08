@@ -894,6 +894,44 @@ describe("catálogo airfryer [0022]", () => {
   });
 });
 
+describe("títulos únicos [0023]", () => {
+  it("ningún título se repite (ni exacto ni sin tildes/mayúsculas)", () => {
+    // La [0022] dejó 4 títulos duplicados exactos en el catálogo
+    // (la comprobación visual encontró "Tostada en airfryer con huevo y
+    // queso" dos veces en merienda; la auditoría encontró otros 3 pares).
+    // Dos recetas distintas con el mismo título son indistinguibles en
+    // Recetas, Inicio y Calendario aunque tengan kcal y precio distintos.
+    const seen = new Map<string, string>();
+    for (const recipe of recipes) {
+      assert.ok(!seen.has(recipe.title), `título duplicado "${recipe.title}": ${seen.get(recipe.title)} y ${recipe.id}`);
+      seen.set(recipe.title, recipe.id);
+    }
+    const normalize = (title: string) =>
+      title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const seenNormalized = new Map<string, string>();
+    for (const recipe of recipes) {
+      const key = normalize(recipe.title);
+      assert.ok(
+        !seenNormalized.has(key),
+        `título casi duplicado "${recipe.title}": ${seenNormalized.get(key)} y ${recipe.id}`,
+      );
+      seenNormalized.set(key, recipe.id);
+    }
+  });
+
+  it("las 4 recetas renombradas en [0023] tienen el título que refleja sus ingredientes", () => {
+    const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+    // snack-yogur-fruta lleva patata (130 g) y menos queso (60 g) que
+    // snack-galletas-leche; snack-fruta-chocolate lleva cacao y menos
+    // almendras que breakfast-fruta; snack-barrita lleva chía además de
+    // cacao; snack-yogurt es la ración pequeña de media mañana.
+    assert.equal(byId.get("snack-yogur-fruta")?.title, "Tostada en airfryer con huevo, queso y patata");
+    assert.equal(byId.get("snack-fruta-chocolate")?.title, "Manzana asada en airfryer con cacao y almendras");
+    assert.equal(byId.get("snack-barrita")?.title, "Plátano asado en airfryer con cacao y chía");
+    assert.equal(byId.get("snack-yogurt")?.title, "Garbanzos crujientes en airfryer para picar");
+  });
+});
+
 describe("boosters en la comida [0022]", () => {
   it("el desayuno no recibe boosters y la comida sí", () => {
     // Los boosters añaden alimentos a una franja: se mide por franja la
