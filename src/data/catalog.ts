@@ -710,7 +710,7 @@ const recipe = (
     servings: 1,
     difficulty: preparationMinutes <= 15 ? "facil" : "media",
     preparationMinutes,
-    tags: [...tags, ...(budget.recommendedForBudget ? ["económica"] : [])],
+    tags: ["airfryer", ...tags, ...(budget.recommendedForBudget ? ["económica"] : [])],
     cuisine,
     summary: `${title} lista en ${preparationMinutes} minutos, con ${ingredients.length} ingredientes principales y enfoque económico.`,
     steps,
@@ -722,895 +722,961 @@ const recipe = (
 };
 
 export const recipes: Recipe[] = [
-  // DESAYUNOS - abundantes
+  // DESAYUNOS - ligeros, en airfryer (~150-200 kcal)
   recipe(
     "breakfast-milk",
-    "Leche con cacao, galletas y plátano",
+    "Tostada en airfryer con plátano asado y vaso de leche",
     "desayuno",
-    3,
+    8,
     ["vegetariano"],
-    [["milk", 400], ["cocoa_powder", 15], ["cookies", 60], ["banana", 150]],
+    [["whole_bread", 40], ["banana", 80], ["milk", 150]],
     [
-      "Calienta la leche un poco (no hace falta hervir).",
-      "Añade el cacao en polvo y mezcla bien.",
-      "Sirve con galletas y rodajas de plátano."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta el plátano en rodajas y ponlo junto a la rebanada de pan en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 5 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-yogurt",
-    "Yogur griego con miel, plátano y galletas",
+    "Huevo en molde en airfryer con tomate y leche",
     "desayuno",
-    3,
-    ["vegetariano"],
-    [["greek_yogurt", 350], ["honey", 30], ["banana", 150], ["cookies", 40]],
+    10,
+    ["vegetariano", "sin_gluten"],
+    [["egg", 100], ["tomato", 50], ["milk", 100]],
     [
-      "Sirve el yogur griego en un bol grande.",
-      "Añade miel al gusto.",
-      "Añade rodajas de plátano y galletas."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Casca el huevo en un molde y añade el tomate en dados en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 8 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-pan-mermelada",
-    "Pan con mermelada, mantequilla y chocolate",
+    "Tostada en airfryer con mermelada",
     "desayuno",
-    5,
+    6,
     ["vegetariano"],
-    [["whole_bread", 120], ["mermelada", 50], ["butter", 20], ["chocolate", 30]],
+    [["whole_bread", 40], ["mermelada", 20]],
     [
-      "Tuesta el pan.",
-      "Unta la mantequilla.",
-      "Añade mermelada y chocolate por encima."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon la rebanada de pan  en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 4 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-cereales",
-    "Cereales con leche, plátano y galletas",
+    "Plátano asado en airfryer con almendras",
     "desayuno",
-    3,
-    ["vegetariano"],
-    [["cereals", 100], ["milk", 300], ["banana", 150], ["cookies", 40]],
+    10,
+    ["vegano", "sin_gluten"],
+    [["banana", 150], ["almonds", 15]],
     [
-      "Vierte los cereales en un bol grande.",
-      "Añade la leche fría.",
-      "Añade rodajas de plátano y galletas."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pela el plátano, córtalo por la mitad y ponlo con las almendras por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 8 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-tostada-huevo",
-    "Tostadas con huevo frito y bacon",
+    "Tostada en airfryer con huevo y tomate",
     "desayuno",
     10,
-    [],
-    [["whole_bread", 120], ["egg", 200], ["bacon", 80], ["cheese", 40], ["olive_oil", 10]],
+    ["vegetariano"],
+    [["whole_bread", 40], ["egg", 50], ["tomato", 50]],
     [
-      "Tuesta las rebanadas de pan.",
-      "Fríe los huevos con el bacon en un poco de aceite.",
-      "Coloca el huevo y el bacon sobre las tostadas y añade queso."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon el pan; casca el huevo en un molde pequeño junto al tomate en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 7 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-panqueques",
-    "Panqueques con miel y mantequilla",
+    "Mini tortilla de huevo en airfryer con espinacas y leche",
     "desayuno",
-    15,
-    ["vegetariano"],
-    [["flour", 150], ["egg", 200], ["milk", 300], ["honey", 40], ["butter", 30]],
+    12,
+    ["vegetariano", "sin_gluten"],
+    [["egg", 100], ["spinach", 50], ["milk", 50]],
     [
-      "Mezcla harina, huevo y leche hasta obtener una masa fluida.",
-      "Cocina pequeñas tortillas en una sartén con mantequilla.",
-      "Sirve con miel y mantequilla por encima."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Bate el huevo con las espinacas picadas en un molde en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 9 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-fruta",
-    "Fruta variada con frutos secos y miel",
+    "Manzana asada en airfryer con almendras",
     "desayuno",
-    2,
-    ["vegetariano", "sin_gluten"],
-    [["apple", 200], ["banana", 150], ["orange", 200], ["almonds", 40], ["honey", 30]],
+    12,
+    ["vegano", "sin_gluten"],
+    [["apple", 150], ["almonds", 15]],
     [
-      "Lava y pela la fruta.",
-      "Córtala en trozos.",
-      "Añade almendras y miel."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la manzana en gajos y ponla con las almendras en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-avena",
-    "Avena cocida con leche, miel y frutas",
+    "Avena horneada en airfryer con bebida de soja",
     "desayuno",
-    10,
+    15,
     ["vegetariano"],
-    [["oats", 120], ["milk", 400], ["honey", 30], ["banana", 150], ["apple", 100]],
+    [["oats", 30], ["soy_milk", 100]],
     [
-      "Hierve la avena con la leche a fuego lento 8 minutos.",
-      "Retira del fuego y deja reposar 2 minutos.",
-      "Sirve con miel, rodajas de plátano y manzana."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Mezcla la avena con la bebida de soja en un molde en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 12 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-tortilla",
-    "Tortilla con pan y queso",
+    "Tortilla pequeña de patata en airfryer con leche",
     "desayuno",
-    10,
-    ["vegetariano"],
-    [["egg", 250], ["whole_bread", 100], ["cheese", 60], ["butter", 15]],
+    15,
+    ["vegetariano", "sin_gluten"],
+    [["egg", 100], ["potato", 50], ["milk", 50]],
     [
-      "Bate los huevos y cocina la tortilla.",
-      "Tuesta el pan con mantequilla.",
-      "Sirve la tortilla con el pan y el queso."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Bate el huevo con la patata en dados finos en un molde en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
-  // DESAYUNOS VEGANOS (2026-12-08): antes no había ninguno que pasara el
-  // filtro vegano (la fruta con miel no es vegana), así que el plan vegano
-  // no se podía generar. Todos usan solo alimentos con etiqueta "vegano".
   recipe(
     "breakfast-soja-cacao",
-    "Bebida de soja con cacao, plátano y mermelada",
+    "Plátano asado en airfryer con cacao",
     "desayuno",
-    5,
+    10,
     ["vegano", "sin_gluten"],
-    [["soy_milk", 300], ["cocoa_powder", 15], ["banana", 150], ["mermelada", 30]],
+    [["banana", 150], ["cocoa_powder", 10]],
     [
-      "Calienta un poco la bebida de soja.",
-      "Añade el cacao y mezcla bien.",
-      "Sirve con plátano en rodajas y mermelada."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pela el plátano, córtalo por la mitad y espolvorea el cacao por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 8 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-bol-fruta",
-    "Bol de fruta con almendras y chía",
+    "Manzana y plátano asados en airfryer con chía",
     "desayuno",
-    5,
+    12,
     ["vegano", "sin_gluten"],
-    [["banana", 150], ["apple", 150], ["orange", 150], ["almonds", 30], ["chia", 15]],
+    [["apple", 100], ["banana", 80], ["chia", 20]],
     [
-      "Lava y pela la fruta.",
-      "Córtala en trozos y ponla en un bol.",
-      "Añade las almendras y la chía por encima."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la manzana y el plátano en trozos y ponlos con la chía en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 9 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-tofu-revuelto",
-    "Tofu revuelto con tomate y espinacas",
+    "Tofu en dados en airfryer con tomate",
     "desayuno",
-    10,
+    12,
     ["vegano", "sin_gluten"],
-    [["tofu", 150], ["tomato", 100], ["spinach", 50], ["olive_oil", 10]],
+    [["tofu", 100], ["tomato", 50]],
     [
-      "Desmenuza el tofu con un tenedor.",
-      "Saltéalo con el tomate y las espinacas en aceite.",
-      "Sirve caliente."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados, añade el tomate en trozos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-batido-soja",
-    "Batido de soja con plátano, cacao y almendras",
+    "Garbanzos crujientes en airfryer con tomate",
     "desayuno",
-    3,
+    12,
     ["vegano", "sin_gluten"],
-    [["soy_milk", 300], ["banana", 150], ["cocoa_powder", 10], ["almonds", 20]],
+    [["chickpeas", 100], ["tomato", 50]],
     [
-      "Pon la bebida de soja y el plátano en la batidora.",
-      "Añade el cacao y las almendras.",
-      "Bate y sirve frío."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre los garbanzos, sécalos bien y ponlos con el tomate en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "breakfast-quinoa-fruta",
-    "Quinoa con bebida de soja y fruta",
+    "Boniato asado en airfryer con almendras",
     "desayuno",
     15,
     ["vegano", "sin_gluten"],
-    [["quinoa", 150], ["soy_milk", 200], ["banana", 100], ["apple", 100]],
+    [["sweet_potato", 150], ["almonds", 10]],
     [
-      "Cuece la quinoa y déjala templar.",
-      "Añade la bebida de soja.",
-      "Sirve con plátano y manzana en trozos."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados y ponlo con las almendras por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 12 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
-
-  // SNACKS / MEDIA MAÑANA - mas abundantes
+  // SNACKS / MEDIA MAÑANA - en airfryer
   recipe(
     "snack-yogurt",
-    "Yogur con frutas y galletas",
+    "Garbanzos crujientes en airfryer",
     "media_manana",
-    2,
-    ["vegetariano"],
-    [["greek_yogurt", 250], ["banana", 150], ["cookies", 50]],
+    12,
+    ["vegano", "sin_gluten"],
+    [["chickpeas", 150], ["olive_oil", 5]],
     [
-      "Sirve el yogur en un bol.",
-      "Añade plátano troceado y galletas."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre los garbanzos, sécalos bien y ponlos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 12 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-fruta",
-    "Fruta fresca con frutos secos",
+    "Manzana asada en airfryer",
     "media_manana",
-    1,
-    ["vegetariano", "vegano", "sin_gluten"],
-    [["apple", 200], ["banana", 150], ["almonds", 40]],
+    12,
+    ["vegano", "sin_gluten"],
+    [["apple", 200], ["almonds", 15]],
     [
-      "Lava la manzana y el plátano.",
-      "Come con las almendras."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la manzana en gajos y ponla con las almendras en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-galletas",
-    "Galletas con leche",
+    "Tostada en airfryer con queso",
     "media_manana",
-    2,
+    8,
     ["vegetariano"],
-    [["cookies", 80], ["milk", 300]],
+    [["whole_bread", 40], ["cheese", 30]],
     [
-      "Come las galletas.",
-      "Bebe la leche."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon el pan y coloca el queso por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 6 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-barrita",
-    "Barrita de cereales con fruta",
+    "Plátano asado en airfryer con cacao",
     "media_manana",
-    1,
-    ["vegetariano"],
-    [["cereals_bar", 60], ["banana", 120]],
+    10,
+    ["vegano", "sin_gluten"],
+    [["banana", 150], ["cocoa_powder", 10]],
     [
-      "Come la barrita.",
-      "Añade una fruta."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pela el plátano, córtalo por la mitad y espolvorea el cacao por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 8 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-chia-soja",
-    "Bebida de soja con chía y plátano",
+    "Boniato en dados en airfryer",
     "media_manana",
-    5,
+    15,
     ["vegano", "sin_gluten"],
-    [["soy_milk", 250], ["chia", 20], ["banana", 100]],
+    [["sweet_potato", 200], ["olive_oil", 5]],
     [
-      "Mezcla la bebida de soja con la chía.",
-      "Deja reposar 3 minutos.",
-      "Añade el plátano en rodajas."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados y ponlo en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 13 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
-
-  // COMIDAS - abundantes y completas
+  // COMIDAS - en airfryer
   recipe(
     "lunch-pasta-tomate",
-    "Pasta grande con salsa de tomate y queso",
+    "Pollo en airfryer con patata, pan y zanahoria",
     "comida",
     20,
-    ["vegetariano"],
-    [["whole_pasta", 200], ["tomato_sauce", 300], ["cheese", 80], ["olive_oil", 15]],
+    [],
+    [["chicken", 225], ["potato", 520], ["whole_bread", 100], ["olive_oil", 15]],
     [
-      "Cuece la pasta según instrucciones.",
-      "Calienta la salsa de tomate.",
-      "Mezcla la pasta con la salsa, añade queso y aceite."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y la patata en dados; ponlos con la zanahoria y el pan al lado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-arroz-pollo",
-    "Arroz con pollo, huevo y verduras",
+    "Pollo en airfryer con boniato, brócoli y pan",
     "comida",
-    25,
+    20,
     [],
-    [["rice", 200], ["chicken", 250], ["egg", 100], ["carrot", 120], ["olive_oil", 15]],
+    [["chicken", 131], ["sweet_potato", 455], ["broccoli", 180], ["whole_bread", 100], ["olive_oil", 10]],
     [
-      "Cuece el arroz.",
-      "Saltea el pollo con la zanahoria.",
-      "Añade el huevo frito y mezcla todo."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y el boniato en dados; ponlos con el brócoli y el pan al lado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-lentejas",
-    "Lentejas abundantes con arroz y huevo",
+    "Hamburguesa de lentejas en airfryer con patata",
     "comida",
-    30,
+    18,
     ["vegetariano", "sin_gluten"],
-    [["lentils", 300], ["rice", 180], ["egg", 100], ["carrot", 100], ["olive_oil", 15]],
+    [["lentils", 300], ["potato", 260], ["egg", 50], ["olive_oil", 5]],
     [
-      "Cocina las lentejas hasta que estén tiernas.",
-      "Cuece el arroz por separado.",
-      "Sirve las lentejas sobre el arroz con huevo."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Tritura las lentejas con el huevo, forma una hamburguesa y ponla junto a la patata en dados en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 14 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-ensalada",
-    "Ensalada completa con pollo y queso",
+    "Pollo en airfryer con tomate y queso",
     "comida",
-    15,
-    [],
-    [["lettuce", 150], ["tomato", 150], ["chicken", 200], ["cheese", 60], ["egg", 100], ["olive_oil", 15]],
+    18,
+    ["sin_gluten"],
+    [["chicken", 200], ["tomato", 150], ["cheese", 60], ["olive_oil", 10]],
     [
-      "Lava y corta las verduras.",
-      "Añade el pollo en trozos, el queso y el huevo.",
-      "Aliña con aceite y vinagre."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y el tomate en gajos; ponlos con el queso por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-pasta-pollo",
-    "Pasta con pollo abundante y salsa",
+    "Tofu en airfryer con boniato, tomate y garbanzos",
     "comida",
-    20,
-    [],
-    [["whole_pasta", 200], ["chicken", 250], ["tomato_sauce", 250], ["cheese", 60], ["olive_oil", 12]],
+    18,
+    ["vegano", "sin_gluten"],
+    [["tofu", 250], ["sweet_potato", 325], ["tomato", 100], ["chickpeas", 120], ["olive_oil", 10]],
     [
-      "Cuece la pasta.",
-      "Saltea el pollo y añade la salsa.",
-      "Mezcla todo junto con queso."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en trozos; ponlos con el tomate y los garbanzos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-huevos-patatas",
-    "Huevos abundantes con patatas fritas",
+    "Huevos en molde en airfryer con patata y leche",
     "comida",
-    25,
-    ["vegetariano"],
-    [["egg", 250], ["potato", 350], ["olive_oil", 25]],
+    18,
+    ["vegetariano", "sin_gluten"],
+    [["egg", 250], ["potato", 455], ["milk", 100], ["olive_oil", 15]],
     [
-      "Fríe las patatas en rodajas.",
-      "Fríe los huevos.",
-      "Sirve juntos."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta la patata en dados; casca los huevos en un molde junto a la patata en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-sandwich",
-    "Sándwich triple de jamón, queso y huevo",
+    "Sándwich caliente en airfryer de jamón y queso",
     "comida",
     10,
     [],
-    [["whole_bread", 180], ["ham", 100], ["cheese", 80], ["egg", 100], ["tomato", 80], ["butter", 15]],
+    [["whole_bread", 100], ["ham", 80], ["cheese", 60], ["tomato", 50], ["butter", 10]],
     [
-      "Tosta el pan con mantequilla.",
-      "Coloca el jamón, el queso y el huevo.",
-      "Añade tomate y cierra el sándwich."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Monta el sándwich con el jamón, el queso y el tomate, y úntalo por fuera con mantequilla en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 7 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-pizza",
-    "Pizza casera rápida",
+    "Pizza en airfryer con tomate y queso",
     "comida",
     20,
-    [],
-    [["flour", 150], ["tomato_sauce", 200], ["cheese", 120], ["ham", 100], ["olive_oil", 10]],
+    ["vegetariano"],
+    [["flour", 264], ["tomato_sauce", 150], ["cheese", 100], ["olive_oil", 5]],
     [
-      "Estira la masa de harina con agua y aceite.",
-      "Añade salsa de tomate, queso y jamón.",
-      "Hornea a 200C durante 15 minutos."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Estira la masa de harina con agua y aceite, añade la salsa de tomate y el queso en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 15 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-arroz-frito",
-    "Arroz frito con huevo y verduras",
+    "Garbanzos crujientes en airfryer con patata",
     "comida",
-    15,
-    ["vegetariano", "sin_gluten"],
-    [["rice", 250], ["egg", 150], ["carrot", 100], ["olive_oil", 20]],
+    18,
+    ["vegano", "sin_gluten"],
+    [["chickpeas", 420], ["potato", 390], ["olive_oil", 15]],
     [
-      "Cocina el arroz y déjalo enfriar.",
-      "Saltea las verduras con el arroz.",
-      "Añade el huevo frito y mezcla todo."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre y seca los garbanzos; corta la patata en dados y ponlo todo en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-wrap",
-    "Wrap de pollo y queso",
+    "Pan enrollado en airfryer de pollo y queso",
     "comida",
-    10,
+    12,
     [],
-    [["whole_bread", 150], ["chicken", 200], ["cheese", 80], ["lettuce", 80]],
+    [["whole_bread", 100], ["chicken", 150], ["cheese", 80], ["lettuce", 50]],
     [
-      "Tuesta la tortilla o pan.",
-      "Añade el pollo, queso y lechuga.",
-      "Enrolla y sirve."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Enrolla el pollo y el queso en el pan con la lechuga y ponlo en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-menestra",
-    "Menestra de verduras con arroz",
+    "Verduras en airfryer con garbanzos",
     "comida",
-    20,
-    ["vegetariano", "vegano", "sin_gluten"],
-    [["rice", 200], ["broccoli", 150], ["potato", 200], ["carrot", 100], ["olive_oil", 15]],
+    18,
+    ["vegano", "sin_gluten"],
+    [["broccoli", 180], ["potato", 325], ["carrot", 120], ["chickpeas", 300], ["olive_oil", 10]],
     [
-      "Cocina las verduras con la patata.",
-      "Añade agua y cocina 15 minutos.",
-      "Sirve con arroz."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta las verduras en trozos y ponlas con los garbanzos escurridos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-guiso-lentejas",
-    "Guiso de lentejas con batata",
+    "Lentejas en airfryer con boniato",
     "comida",
     20,
-    ["vegetariano", "vegano", "sin_gluten"],
-    [["lentils", 300], ["sweet_potato", 200], ["onion", 100], ["tomato", 80], ["olive_oil", 15]],
+    ["vegano", "sin_gluten"],
+    [["lentils", 360], ["sweet_potato", 390], ["onion", 80], ["tomato", 80], ["olive_oil", 10]],
     [
-      "Sofríe la cebolla y añade las lentejas.",
-      "Añade agua y cocina 15 minutos.",
-      "Añade la batata en dados y cocina."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados y la cebolla en juliana; mézclalos con las lentejas escurridas en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-quinoa-ensalada",
-    "Ensalada de quinoa con pollo",
+    "Pollo en airfryer con calabaza y tomate",
     "comida",
-    15,
+    18,
     ["sin_gluten"],
-    [["quinoa", 200], ["chicken", 250], ["lettuce", 150], ["tomato", 100], ["olive_oil", 15]],
+    [["chicken", 250], ["pumpkin", 300], ["tomato", 100], ["olive_oil", 10]],
     [
-      "Cocina la quinoa y déjala enfriar.",
-      "Cocina el pollo a la plancha.",
-      "Mezcla todo con lechuga y tomate, aliña."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y la calabaza en dados; ponlos con el tomate en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-sopa-fideos",
-    "Sopa de fideos con pollo",
+    "Pescado blanco en airfryer con patata",
     "comida",
-    20,
-    [],
-    [["pasta", 120], ["chicken", 200], ["onion", 100], ["carrot", 80], ["olive_oil", 10]],
+    18,
+    ["sin_gluten"],
+    [["fish", 200], ["potato", 455], ["olive_oil", 10]],
     [
-      "Hierve el pollo y reserva el caldo.",
-      "Cocina los fideos en el caldo.",
-      "Sirve con el pollo troceado."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla junto al pescado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-boniato-pollo",
-    "Batata asada con pollo y ensalada",
+    "Boniato y patata en airfryer con pollo y brócoli",
     "comida",
     20,
     ["sin_gluten"],
-    [["sweet_potato", 300], ["chicken", 250], ["lettuce", 150], ["olive_oil", 15]],
+    [["sweet_potato", 455], ["chicken", 146], ["broccoli", 180], ["potato", 260], ["olive_oil", 10]],
     [
-      "Asa la batata en dados.",
-      "Cocina el pollo a la plancha.",
-      "Sirve con ensalada y aceite."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el boniato y la patata en dados y el pollo en trozos; ponlos con el brócoli en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
-  // COMIDAS NUEVAS (2026-12-08): solo 5 de las 15 comidas pasaban
-  // isRecipePlanCompliant (<=20 min, <=5 ingredientes, <=3,5 €/ración), así
-  // que la misma comida se repetía cada semana. Con estas 8, las comidas
-  // compatibles pasan de 5 a 13 y la rotación semanal varía.
   recipe(
     "lunch-garbanzos-tomate",
-    "Garbanzos con tomate, cebolla y zanahoria",
+    "Garbanzos en airfryer con tomate y cebolla",
     "comida",
     15,
     ["vegano", "sin_gluten"],
-    [["chickpeas", 300], ["tomato_sauce", 200], ["onion", 100], ["carrot", 100], ["olive_oil", 10]],
+    [["chickpeas", 420], ["tomato_sauce", 150], ["onion", 80], ["carrot", 96], ["olive_oil", 5]],
     [
-      "Sofríe la cebolla y la zanahoria en aceite.",
-      "Añade los garbanzos y la salsa de tomate.",
-      "Cocina 10 minutos y sirve."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Escurre los garbanzos y mézclalos con la salsa de tomate, la cebolla y la zanahoria en un molde en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 13 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-arroz-lentejas",
-    "Arroz con lentejas y verduras",
+    "Lentejas en airfryer con zanahoria y patata",
     "comida",
     20,
     ["vegano", "sin_gluten"],
-    [["rice", 200], ["lentils", 250], ["carrot", 100], ["onion", 80], ["olive_oil", 10]],
+    [["lentils", 360], ["carrot", 180], ["potato", 390], ["onion", 80], ["olive_oil", 10]],
     [
-      "Cuece el arroz por un lado y las lentejas por otro.",
-      "Sofríe la cebolla y la zanahoria.",
-      "Mezcla todo y sirve."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta la patata y la zanahoria en dados; mézclalas con las lentejas escurridas y la cebolla en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-tofu-verduras",
-    "Tofu salteado con brócoli, arroz integral y tomate",
+    "Tofu en airfryer con brócoli, boniato y almendras",
     "comida",
-    15,
+    18,
     ["vegano", "sin_gluten"],
-    [["tofu", 200], ["broccoli", 150], ["brown_rice", 150], ["tomato", 100], ["olive_oil", 10]],
+    [["tofu", 162], ["broccoli", 180], ["sweet_potato", 455], ["almonds", 20], ["olive_oil", 15]],
     [
-      "Cuece el arroz integral.",
-      "Saltea el tofu en dados con el brócoli.",
-      "Sirve con el arroz y el tomate."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en trozos; ponlos con el brócoli en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-ensalada-garbanzos",
-    "Ensalada de garbanzos con lechuga y tomate",
+    "Garbanzos en airfryer con tomate asado",
     "comida",
-    10,
+    15,
     ["vegano", "sin_gluten"],
-    [["chickpeas", 250], ["lettuce", 100], ["tomato", 150], ["onion", 50], ["olive_oil", 10]],
+    [["chickpeas", 360], ["tomato", 150], ["onion", 50], ["olive_oil", 10]],
     [
-      "Lava y corta la lechuga, el tomate y la cebolla.",
-      "Añade los garbanzos.",
-      "Aliña con aceite y sirve."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre y seca los garbanzos; corta el tomate en gajos y ponlo todo en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 13 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-pasta-brocoli",
-    "Pasta integral con brócoli y tomate",
+    "Patata en airfryer con huevo y queso",
     "comida",
-    20,
-    ["vegetariano"],
-    [["whole_pasta", 200], ["broccoli", 150], ["tomato_sauce", 200], ["olive_oil", 10]],
+    18,
+    ["vegetariano", "sin_gluten"],
+    [["potato", 520], ["egg", 250], ["cheese", 80], ["milk", 50], ["olive_oil", 10]],
     [
-      "Cuece la pasta y el brócoli.",
-      "Calienta la salsa de tomate.",
-      "Mezcla todo y añade un poco de aceite."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta la patata en dados; casca los huevos en un molde con el queso por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-pollo-arroz-rapido",
-    "Pollo a la plancha con arroz y zanahoria",
+    "Pavo en airfryer con patata y zanahoria",
     "comida",
-    20,
+    18,
     ["sin_gluten"],
-    [["chicken", 150], ["rice", 200], ["carrot", 100], ["olive_oil", 10]],
+    [["turkey", 200], ["potato", 455], ["carrot", 120], ["olive_oil", 10]],
     [
-      "Cuece el arroz.",
-      "Cocina el pollo a la plancha.",
-      "Sirve con la zanahoria salteada."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pavo en tiras y la patata en dados; ponlos con la zanahoria en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-pisto-huevo",
-    "Pisto de patata y tomate con huevo",
+    "Huevo en molde en airfryer con patata, tomate y leche",
     "comida",
-    20,
+    18,
     ["vegetariano", "sin_gluten"],
-    [["potato", 250], ["tomato", 150], ["onion", 100], ["egg", 100], ["olive_oil", 15]],
+    [["potato", 390], ["tomato", 150], ["egg", 200], ["milk", 100], ["olive_oil", 10]],
     [
-      "Sofríe la cebolla y la patata en aceite.",
-      "Añade el tomate y cocina 10 minutos.",
-      "Sirve con el huevo."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta la patata y el tomate en dados; casca los huevos en un molde con todo en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "lunch-quinoa-verduras",
-    "Quinoa con boniato, brócoli y tomate",
+    "Boniato y calabaza en airfryer con garbanzos",
     "comida",
-    20,
+    18,
     ["vegano", "sin_gluten"],
-    [["quinoa", 200], ["sweet_potato", 150], ["broccoli", 100], ["tomato", 100], ["olive_oil", 10]],
+    [["sweet_potato", 325], ["pumpkin", 240], ["broccoli", 120], ["chickpeas", 240], ["olive_oil", 10]],
     [
-      "Cuece la quinoa.",
-      "Asa el boniato en dados y cuece el brócoli.",
-      "Mezcla todo con el tomate y el aceite."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato y la calabaza en dados; ponlos con el brócoli y los garbanzos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
-
-  // MERIENDAS - algo dulce y abundante
+  // MERIENDAS - en airfryer
   recipe(
     "snack-merienda-yogurt",
-    "Yogur con miel y galletas",
+    "Tostada en airfryer con queso y patata",
     "merienda",
-    2,
+    12,
     ["vegetariano"],
-    [["greek_yogurt", 250], ["honey", 30], ["cookies", 50]],
+    [["whole_bread", 100], ["cheese", 90], ["potato", 260], ["tomato", 50]],
     [
-      "Sirve el yogur.",
-      "Añade un poco de miel.",
-      "Come con galletas."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la patata en dados; pon el pan con el queso y el tomate por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-arroz-leche",
-    "Arroz con leche condensada",
+    "Tostada en airfryer con plátano asado y chocolate",
     "merienda",
-    5,
+    10,
     ["vegetariano"],
-    [["rice", 150], ["condensed_milk", 80], ["milk", 200]],
+    [["whole_bread", 50], ["banana", 200], ["chocolate", 30]],
     [
-      "Cuece el arroz y déjalo enfriar.",
-      "Sirve con leche condensada y un poco de leche."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pela el plátano, córtalo por la mitad y pon el chocolate por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 8 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-fruta-chocolate",
-    "Fruta con chocolate y galletas",
+    "Manzana asada en airfryer con almendras",
     "merienda",
-    5,
-    ["vegetariano", "sin_gluten"],
-    [["banana", 200], ["chocolate", 50], ["cookies", 40]],
+    12,
+    ["vegano", "sin_gluten"],
+    [["apple", 200], ["almonds", 30]],
     [
-      "Pela el plátano.",
-      "Derrite el chocolate y baña el plátano.",
-      "Come con galletas."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la manzana en gajos y ponla con las almendras en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-galletas-leche",
-    "Galletas abundantes con leche",
+    "Tostada en airfryer con huevo y queso",
     "merienda",
-    3,
+    12,
     ["vegetariano"],
-    [["cookies", 100], ["milk", 400]],
+    [["whole_bread", 100], ["egg", 150], ["cheese", 80]],
     [
-      "Vierte la leche en un vaso grande.",
-      "Come las galletas mojando en la leche."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon el pan; casca el huevo en un molde pequeño con el queso en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-yogur-fruta",
-    "Yogur con fruta y miel",
+    "Tostada en airfryer con huevo y queso",
     "merienda",
-    2,
-    ["vegetariano", "sin_gluten"],
-    [["greek_yogurt", 250], ["banana", 150], ["honey", 30]],
+    12,
+    ["vegetariano"],
+    [["egg", 150], ["cheese", 60], ["whole_bread", 100], ["potato", 130]],
     [
-      "Sirve el yogur en un bol.",
-      "Añade el plátano troceado.",
-      "Riega con miel."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Casca los huevos en un molde con el queso; corta la patata en dados y pon el pan al lado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-tostada-mermelada",
-    "Tostada con mermelada y mantequilla",
+    "Tostada en airfryer con mantequilla y mermelada",
     "merienda",
-    3,
+    6,
     ["vegetariano"],
-    [["whole_bread", 120], ["mermelada", 40], ["butter", 15]],
+    [["whole_bread", 100], ["butter", 15], ["mermelada", 40]],
     [
-      "Tosta el pan.",
-      "Unta con mantequilla.",
-      "Añade mermelada por encima."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon el pan y úntalo con mantequilla al sacarlo en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 5 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-barrita-leche",
-    "Barrita de cereales con leche",
+    "Garbanzos crujientes en airfryer",
     "merienda",
-    2,
-    ["vegetariano"],
-    [["cereals_bar", 80], ["milk", 300]],
+    14,
+    ["vegano", "sin_gluten"],
+    [["chickpeas", 360], ["olive_oil", 15]],
     [
-      "Sirve la leche en un vaso.",
-      "Come las barritas junto con la leche."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre los garbanzos, sécalos bien y ponlos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 13 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-fruta-seca",
-    "Fruta fresca con frutos secos",
+    "Boniato en dados en airfryer con almendras",
     "merienda",
-    1,
-    ["vegetariano", "vegano", "sin_gluten"],
-    [["apple", 200], ["banana", 150], ["almonds", 40]],
+    15,
+    ["vegano", "sin_gluten"],
+    [["sweet_potato", 390], ["almonds", 40]],
     [
-      "Lava y pela la fruta.",
-      "Come con las almendras."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados y ponlo con las almendras por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 13 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-cereales-leche",
-    "Cereales con leche",
+    "Patata en airfryer con queso",
     "merienda",
-    2,
-    ["vegetariano"],
-    [["cereals", 80], ["milk", 300]],
+    18,
+    ["vegetariano", "sin_gluten"],
+    [["potato", 520], ["cheese", 100], ["olive_oil", 15]],
     [
-      "Vierte los cereales en un bowl.",
-      "Añade la leche fría.",
-      "Come directamente."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla con el queso por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-chocolate-leche",
-    "Chocolate con leche",
+    "Tostada en airfryer con plátano y chocolate",
     "merienda",
-    2,
+    8,
     ["vegetariano"],
-    [["chocolate", 50], ["milk", 300]],
+    [["whole_bread", 100], ["chocolate", 40], ["butter", 10], ["banana", 150]],
     [
-      "Derrite el chocolate en un vaso.",
-      "Añade la leche caliente.",
-      "Remueve y sirve."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon el pan con el plátano y el chocolate por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 6 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-soja-cacao",
-    "Bebida de soja con cacao y plátano",
+    "Tofu en dados en airfryer con boniato y garbanzos",
     "merienda",
-    2,
+    14,
     ["vegano", "sin_gluten"],
-    [["soy_milk", 300], ["cocoa_powder", 15], ["banana", 100]],
+    [["tofu", 200], ["sweet_potato", 260], ["chickpeas", 120], ["tomato", 100], ["olive_oil", 5]],
     [
-      "Mezcla la bebida de soja con el cacao.",
-      "Añade el plátano en rodajas.",
-      "Sirve frío o templado."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en trozos; añade los garbanzos y el tomate en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 12 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "snack-hummus-verdura",
-    "Hummus con zanahoria y tomate",
+    "Hummus con zanahoria asada en airfryer",
     "merienda",
-    5,
+    12,
     ["vegano", "sin_gluten"],
-    [["hummus", 100], ["carrot", 100], ["tomato", 100]],
+    [["hummus", 200], ["carrot", 240], ["olive_oil", 5]],
     [
-      "Corta la zanahoria en bastones y el tomate en gajos.",
-      "Sirve con el hummus para mojar."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta la zanahoria en bastones en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 10 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
-
-  // CENAS - abundantes
+  // CENAS - en airfryer
   recipe(
     "dinner-omelette",
-    "Tortilla francesa doble con pan",
+    "Tortilla en airfryer con pan y leche",
     "cena",
     15,
     ["vegetariano"],
-    [["egg", 300], ["butter", 20], ["whole_bread", 100]],
+    [["egg", 250], ["whole_bread", 188], ["milk", 50], ["butter", 15]],
     [
-      "Bate los huevos.",
-      "Cocina en una sartén con mantequilla.",
-      "Sirve con pan tostado."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Bate los huevos en un molde y pon el pan al lado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 12 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-tortilla-patata",
-    "Tortilla de patatas grande",
+    "Tortilla de patata en airfryer con pan y leche",
     "cena",
     20,
     ["vegetariano"],
-    [["egg", 350], ["potato", 400], ["olive_oil", 20]],
+    [["egg", 300], ["potato", 520], ["whole_bread", 125], ["milk", 100], ["olive_oil", 15]],
     [
-      "Fríe las patatas cortadas en rodajas.",
-      "Bate los huevos y mézclalos con las patatas.",
-      "Cocina la mezcla en la sartén hasta que cuaje."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Bate los huevos con la patata en dados finos en un molde y pon el pan al lado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-sopa",
-    "Sopa de verduras abundante",
+    "Calabaza y zanahoria en airfryer con garbanzos",
     "cena",
-    20,
-    ["vegetariano", "vegano", "sin_gluten"],
-    [["carrot", 150], ["potato", 200], ["onion", 100], ["olive_oil", 10]],
+    18,
+    ["vegano", "sin_gluten"],
+    [["pumpkin", 240], ["carrot", 180], ["chickpeas", 180], ["olive_oil", 10]],
     [
-      "Pica las verduras en trozos pequeños.",
-      "Hierve en agua con sal.",
-      "Sirve caliente."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta la calabaza y la zanahoria en dados; ponlas con los garbanzos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-pescado",
-    "Pescado al horno con patatas",
+    "Pescado blanco en airfryer con patata y pan",
     "cena",
     20,
-    ["sin_gluten"],
-    [["fish", 300], ["potato", 350], ["olive_oil", 15]],
+    [],
+    [["fish", 162], ["potato", 520], ["whole_bread", 125], ["olive_oil", 10]],
     [
-      "Coloca el pescado y las rodajas de patata en una fuente.",
-      "Rocía con aceite y hornea a 200C.",
-      "Sirve cuando el pescado esté hecho."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla junto al pescado y el pan al lado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-pollo-asado",
-    "Pollo con verduras",
+    "Pollo en airfryer con patata y zanahoria",
     "cena",
     20,
     ["sin_gluten"],
-    [["chicken", 400], ["carrot", 200], ["potato", 250], ["olive_oil", 15]],
+    [["chicken", 225], ["potato", 520], ["carrot", 180], ["olive_oil", 15]],
     [
-      "Coloca el pollo en una fuente con las verduras.",
-      "Rocía con aceite y hornea a 200C.",
-      "Sirve cuando esté dorado."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y la patata en dados; ponlos con la zanahoria en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-crema",
-    "Crema de verduras",
+    "Boniato y brócoli en airfryer con tofu",
     "cena",
-    20,
-    ["vegetariano", "vegano", "sin_gluten"],
-    [["pumpkin", 350], ["carrot", 200], ["potato", 200], ["olive_oil", 10]],
+    18,
+    ["vegano", "sin_gluten"],
+    [["sweet_potato", 455], ["broccoli", 180], ["tofu", 202], ["olive_oil", 15]],
     [
-      "Hierve todas las verduras.",
-      "Tritura con la batidora.",
-      "Sirve caliente."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados y el tofu en trozos; ponlos con el brócoli en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-huevos-cocidos",
-    "Huevos cocidos con pan y queso",
+    "Huevos en molde en airfryer con pan y queso",
     "cena",
     15,
     ["vegetariano"],
-    [["egg", 250], ["whole_bread", 120], ["cheese", 60], ["butter", 15]],
+    [["egg", 250], ["whole_bread", 125], ["cheese", 60], ["butter", 10]],
     [
-      "Cocina los huevos 10 minutos.",
-      "Tosta el pan con mantequilla y queso.",
-      "Come juntos."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Casca los huevos en un molde y pon el pan con queso al lado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 12 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-arroz-blanco",
-    "Arroz con pollo",
+    "Pollo en airfryer con boniato y pan",
     "cena",
     20,
     [],
-    [["rice", 200], ["chicken", 200], ["olive_oil", 12]],
+    [["chicken", 162], ["sweet_potato", 520], ["whole_bread", 125], ["olive_oil", 15]],
     [
-      "Cuece el arroz.",
-      "Saltea el pollo.",
-      "Mezcla todo y sirve."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y el boniato en dados; ponlos con el pan al lado en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 18 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-pasta-carbonara",
-    "Pasta carbonara cremosa",
+    "Huevo en molde en airfryer con bacon y queso",
     "cena",
-    20,
-    [],
-    [["whole_pasta", 200], ["egg", 150], ["bacon", 80], ["cheese", 50]],
+    15,
+    ["sin_gluten"],
+    [["egg", 250], ["bacon", 60], ["cheese", 60]],
     [
-      "Cuece la pasta.",
-      "Saltea el bacon y añade los huevos revueltos.",
-      "Mezcla con la pasta y el queso."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Casca los huevos en un molde con el bacon en tiras y el queso en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 12 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-ensalada-vegana",
-    "Ensalada completa vegana",
+    "Verduras en airfryer con garbanzos y tomate",
     "cena",
-    10,
-    ["vegetariano", "vegano", "sin_gluten"],
-    [["lettuce", 200], ["tomato", 150], ["carrot", 100], ["olive_oil", 15]],
+    15,
+    ["vegano", "sin_gluten"],
+    [["chickpeas", 240], ["pumpkin", 240], ["carrot", 180], ["tomato", 100], ["olive_oil", 10]],
     [
-      "Lava y corta las verduras.",
-      "Mezcla en un bowl.",
-      "Aliña con aceite y sirve."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta la calabaza y la zanahoria en dados; ponlas con los garbanzos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 14 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-tostadas",
-    "Tostadas con jamón y queso",
+    "Tostadas en airfryer con jamón y queso",
     "cena",
-    10,
+    12,
     [],
-    [["whole_bread", 180], ["ham", 100], ["cheese", 80], ["butter", 15]],
+    [["whole_bread", 150], ["ham", 80], ["cheese", 60], ["butter", 10]],
     [
-      "Tosta el pan con mantequilla.",
-      "Añade el jamón y el queso.",
-      "Sirve caliente."
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Monta las tostadas con el jamón y el queso y úntalas por fuera con mantequilla en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 9 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-sardinas",
-    "Sardinas con pan",
+    "Sardinas en airfryer con patata",
     "cena",
     15,
-    [],
-    [["sardines", 200], ["whole_bread", 120], ["olive_oil", 15]],
+    ["sin_gluten"],
+    [["sardines", 120], ["potato", 520], ["olive_oil", 10]],
     [
-      "Calienta las sardinas.",
-      "Tosta el pan.",
-      "Come todo junto con aceite."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla junto a las sardinas en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 13 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-tofu-plancha",
-    "Tofu a la plancha con boniato y brócoli",
+    "Tofu en airfryer con boniato, brócoli y garbanzos",
     "cena",
-    15,
+    18,
     ["vegano", "sin_gluten"],
-    [["tofu", 200], ["sweet_potato", 200], ["broccoli", 100], ["olive_oil", 10]],
+    [["tofu", 182], ["sweet_potato", 390], ["broccoli", 180], ["chickpeas", 120], ["olive_oil", 10]],
     [
-      "Asa el boniato en dados.",
-      "Cocina el tofu a la plancha.",
-      "Sirve con el brócoli y aceite."
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en trozos; ponlos con el brócoli y los garbanzos en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 16 minutos en la airfryer a 190 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
   ),
   recipe(
     "dinner-garbanzos-espinacas",
-    "Garbanzos con espinacas y tomate",
+    "Garbanzos en airfryer con espinacas y tomate",
     "cena",
     15,
     ["vegano", "sin_gluten"],
-    [["chickpeas", 250], ["spinach", 100], ["tomato", 100], ["onion", 50], ["olive_oil", 10]],
+    [["chickpeas", 420], ["spinach", 100], ["tomato", 150], ["onion", 50], ["olive_oil", 15]],
     [
-      "Sofríe la cebolla en aceite.",
-      "Añade los garbanzos, las espinacas y el tomate.",
-      "Cocina 10 minutos y sirve."
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre y seca los garbanzos; corta el tomate en gajos y ponlo todo en la airfryer, en una sola capa y con un poco de aceite.",
+      "Cocina 13 minutos en la airfryer a 200 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
     ]
-  )
+  ),
 ];

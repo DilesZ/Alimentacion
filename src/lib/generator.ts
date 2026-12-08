@@ -17,20 +17,20 @@ import { addNutrients, buildProgress, defaultDailyTarget, emptyNutrients, ingred
 
 const mealOrder: MealType[] = ["desayuno", "comida", "merienda", "cena"];
 
-// Pesos por franja del presupuesto diario de kcal [0021]. Son pesos
-// realistas derivados del catálogo permitido (medias reales por franja
-// ~27/27/19/27), no los 25/35/10/30 anteriores: con el peso viejo la
-// merienda tenía 215 kcal de presupuesto en Pasivo y 0 de 12 meriendas
-// permitidas están por debajo de esa cifra (mínimo 225 kcal, media 467).
-// Con 25/30/20/25 el presupuesto de merienda en Pasivo es 430 kcal y hay
-// recetas por debajo en las 4 franjas. Estos pesos SÍ se usan: buildDayPlan
-// elige cada receta contra el presupuesto acumulado del día.
+// Pesos por franja del presupuesto diario de kcal [0022]. Son pesos
+// derivados de las medias reales del catálogo airfryer permitido
+// (desayuno 184 / comida 866 / merienda 618 / cena 887 kcal, suma 2555):
+// 0,07/0,34/0,24/0,35. Con el peso viejo (25/30/20/25, de [0021]) el
+// desayuno tendría 538 kcal de presupuesto en Pasivo y ninguna de las 14
+// recetas nuevas (152-191 kcal) llegaría ni a la mitad: la desviación por
+// franja empujaría el día entero hacia arriba. Estos pesos SÍ se usan:
+// buildDayPlan elige cada receta contra el presupuesto de su franja.
 const mealWeights: Record<MealType, number> = {
-  desayuno: 0.25,
+  desayuno: 0.07,
   media_manana: 0,
-  comida: 0.3,
-  merienda: 0.2,
-  cena: 0.25
+  comida: 0.34,
+  merienda: 0.24,
+  cena: 0.35
 };
 
 // Revisión de alimentos excluidos del plan (2026-12-08): solo se excluye un
@@ -225,14 +225,15 @@ export const getAllowedRecipesByMeal = (input: GeneratorInput): Record<MealType,
   return groups;
 };
 
+// [0022] Solo queda la sustitución del pan: la de la pasta
+// (whole_pasta -> gluten_free_pasta) se eliminó porque ninguna receta
+// usa pasta desde [0022] y, además, "gluten_free_pasta" no existe en el
+// catálogo (foodMap), así que esa rama era código muerto que encima
+// perdía las kcal de la pasta en modo sin gluten.
 const scaleRecipeIngredients = (recipe: Recipe, factor: number, glutenFree: boolean): RecipeIngredient[] =>
   recipe.ingredients.map((ingredient) => {
     if (glutenFree && ingredient.foodId === "whole_bread") {
       return { ...ingredient, foodId: "gluten_free_bread", grams: round(ingredient.grams * factor) };
-    }
-
-    if (glutenFree && ingredient.foodId === "whole_pasta") {
-      return { ...ingredient, foodId: "gluten_free_pasta", grams: round(ingredient.grams * factor) };
     }
 
     return { ...ingredient, grams: round(ingredient.grams * factor) };
@@ -265,7 +266,7 @@ const findFood = (foodId: string): FoodItem => foodMap[foodId];
 // precio de evaluar ~20.000 combinaciones por día (~0,3 s por plan).
 // El primer término acerca el total al objetivo; el segundo mantiene cada
 // comida cerca de su presupuesto (pesos de mealWeights) para que el día no
-// se compense con un desayuno enorme y una cena mínima; el tercero reparte
+// se compense con una comida enorme y una cena mínima; el tercero reparte
 // los usos entre todas las recetas permitidas (variedad); el cuarto
 // mantiene la compra dentro del presupuesto (ver COST_SCORE_WEIGHT).
 // Todo es determinista: sin azar, mismo input → mismo plan. Las kcal por
@@ -275,28 +276,36 @@ const findFood = (foodId: string): FoodItem => foodMap[foodId];
 // ---------------------------------------------------------------------------
 
 // Kcal que "cuesta" repetir una receta en la misma franja dentro del mes:
-// con 100 kcal, una receta usada 3 veces (300 de penalización) pierde
-// frente a otra sin usar que esté hasta 300 kcal más lejos del objetivo.
-const USAGE_PENALTY_KCAL = 100;
+// con 50 kcal, una receta usada 3 veces (150 de penalización) pierde
+// frente a otra sin usar que esté hasta 150 kcal más lejos del objetivo.
+// [0022] Antes 100: con el catálogo airfryer la suma de medias (2397)
+// está mucho más cerca del objetivo de Pasivo (2150) que en [0021]
+// (~2600), así que Muy activo (3070) necesita repetir las recetas más
+// energéticas y la penalización de 100 lo empujaba hacia abajo (media
+// 2877, 93,7 %, 17/30 días dentro de ±5 %). Con 50, Muy activo llega al
+// 99 % y la variedad se mantiene (los tests exigen >= 8 por franja).
+const USAGE_PENALTY_KCAL = 50;
 
 // Peso de la desviación por franja en la puntuación del día: 0,5 kcal de
 // penalización por cada kcal que una franja se aleja de su presupuesto.
 const FRANJA_DEVIATION_WEIGHT = 0.5;
 
-// Peso del coste en la puntuación del día: 70 kcal de penalización por
+// Peso del coste en la puntuación del día: 100 kcal de penalización por
 // cada euro de coste por ración de la combinación. Sin él, el plan de Muy
 // activo se iba a ~254 €/mes (por encima de los 250 €) porque a 3070 kcal
 // el plan necesita más cantidad y el redondeo a packs de la compra lo
-// empuja por encima del presupuesto. El peso es deliberadamente bajo
-// frente a la penalización por uso (100) para que el coste no aplaste la
-// variedad ni la precisión de kcal: con 70 el plan de Muy activo queda en
-// ~246 € y la precisión se mantiene (todos los días dentro de ±5 %).
+// empuja por encima del presupuesto. [0021] Era 70 y el plan de Muy
+// activo quedaba en ~246 €; [0022] con los boosters ampliados (leche
+// 200 g/día, tope total 170) el coste subió a 250,72 € y con 100 vuelve
+// a ~247 € sin perder precisión (todos los días dentro de ±5 %). El peso
+// sigue siendo bajo frente a la penalización por uso para que el coste no
+// aplaste la variedad ni la precisión de kcal.
 // Margen de desempate por coste [0021]: entre las combinaciones cuya
 // puntuación está a menos de 15 kcal de la mejor, se elige la más barata
 // (suma de costPerServing de las 4 recetas). El coste mensual real se
 // calcula por packs (toShoppingList), así que el coste por ración es una
 // aproximación suficiente para mantenerlo a raya.
-const COST_SCORE_WEIGHT = 70;
+const COST_SCORE_WEIGHT = 100;
 const COST_TIEBREAK_KCAL = 15;
 
 const buildDayPlan = (
@@ -306,16 +315,19 @@ const buildDayPlan = (
   perPersonTarget: ReturnType<typeof defaultDailyTarget>,
   kcalByRecipeId: Map<string, number>,
   usageByMeal: Record<MealType, Map<string, number>>,
-  breakfastReserveKcalPerPerson: number
+  lunchReserveKcalPerPerson: number
 ): DayPlan => {
-  // Presupuesto por franja (por persona). Al desayuno se le descuenta la
-  // kcal real de los boosters de ese día, que se añaden después sobre el
-  // desayuno (ver generateMonthlyPlan): así el total del día, con boosters
-  // incluidos, es el que se acerca al objetivo.
+  // Presupuesto por franja (por persona). A la comida se le descuenta la
+  // kcal real de los boosters de ese día, que se añaden después sobre la
+  // comida (ver generateMonthlyPlan): así el total del día, con boosters
+  // incluidos, es el que se acerca al objetivo. [0022] Antes era el
+  // desayuno; con desayunos de ~170 kcal la reserva (~50-100 kcal) dejaba
+  // al desayuno sin margen para elegir receta, así que la reserva se mueve
+  // a la comida, la franja mayor.
   const mealBudgets = mealOrder.map(
     (mealType) =>
       perPersonTarget.calories * mealWeights[mealType] -
-      (mealType === "desayuno" ? breakfastReserveKcalPerPerson : 0)
+      (mealType === "comida" ? lunchReserveKcalPerPerson : 0)
   );
   const dayTarget = mealBudgets.reduce((sum, budget) => sum + budget, 0);
   const lists = mealOrder.map((mealType) => availableRecipes[mealType]);
@@ -498,7 +510,7 @@ export const buildWeeklyShopping = (days: DayPlan[]): WeeklyShoppingPlan[] => {
       wasteTips: [
         `Prioriza primero ${highlights.slice(0, 2).join(" y ").toLowerCase()} para reutilizarlos en varias recetas de la semana.`,
         "Lava y corta verduras en una sola tanda para desayunos, comidas y cenas.",
-        "Reserva sobrantes cocinados de arroz, lentejas o pollo para la siguiente receta del mismo bloque semanal."
+        "Reserva sobrantes de la airfryer (pollo, patata o garbanzos) para la siguiente receta del mismo bloque semanal."
       ]
     });
   }
@@ -604,8 +616,8 @@ const calculateBudgetStatus = (totalCost: number, budget: number): MonthlyPlan["
 // booster. En ningún caso un booster puede por sí solo disparar un nutriente
 // a valores absurdos.
 // La dosis final se escala por personas (gramosPorDía = dosis * personas) y
-// se añade al desayuno de cada día, fusionándose con la línea existente si el
-// desayuno ya lleva ese alimento (sin duplicar el mismo alimento en un día).
+// se añade a la comida de cada día, fusionándose con la línea existente si la
+// comida ya lleva ese alimento (sin duplicar el mismo alimento en un día).
 // Cada alimento solo se usa una vez como booster en todo el mes: si un
 // alimento ya cubre un nutriente, el siguiente nutriente usa su siguiente
 // candidato. Los candidatos se prueban en orden y solo valen si respetan la
@@ -619,33 +631,42 @@ const BOOSTER_COVERAGE_THRESHOLD = 90; // % de cobertura mensual por debajo de l
 const BOOSTER_MAX_DAILY_SHARE = 0.25; // tope conservador: 25 % del objetivo diario por persona
 const BOOSTER_MIN_GRAMS_PER_PERSON = 10; // dosis mínima practicable por persona y día
 const BOOSTER_GRAM_STEP = 5; // la dosis se redondea hacia abajo a múltiplos de 5 g
-// TOPE DE ENERGÍA [0021]: un booster no puede aportar más de 50 kcal/día
-// por persona. Antes el tope solo limitaba el nutriente reforzado y el
-// booster de zinc (165 g de garbanzos) añadía 271 kcal/día por sí solo;
-// los boosters sumaban ~370 kcal/día en Pasivo. Con el tope, si la dosis
-// calculada supera 50 kcal se rechaza ese candidato y se prueba el
-// siguiente; si ninguno cabe, ese nutriente queda sin refuerzo (como ya
-// ocurría con vitamina D/B12 vegana por el tope del 25 %). Consecuencia
-// medida [0021] (modos por defecto): sobreviven los boosters de vitamina D
-// (champiñones UV 35 g, ~8 kcal/día) y de calcio (leche 105–115 g, ~44–48
-// kcal/día) en los 4 modos, y de magnesio (cacao 20 g, ~46 kcal/día) solo
-// en Muy activo; zinc y vitamina E quedan sin refuerzo en los 4 modos
-// (sus candidatos eficaces cuestan 58–271 kcal/día). Coberturas finales:
-// vitamina D 41–58 %, vitamina E 56–64 %, calcio 98–101 %, zinc 58–85 %,
-// magnesio 85–98 % (antes: D 52–55 %, E 75–78 %, calcio 98–108 %, zinc
-// 100 %, magnesio 106–108 %). Es el compromiso elegido: mejor un
-// micronutriente algo bajo que +271 kcal/día.
-const BOOSTER_MAX_KCAL_PER_DAY = 50;
-// TOPE TOTAL DE ENERGÍA [0021]: todos los boosters juntos no pueden
-// aportar más de 100 kcal/día por persona. Con el tope por booster (50)
-// dos o tres boosters podían sumar 101,6 kcal/día (p. ej. leche 48,3 +
-// cacao 45,6 + champiñones 7,7 en Poco activo); el tope total lo garantiza
-// por construcción. Si un booster haría superar el total, se prueba el
+// TOPE DE ENERGÍA [0021, subido en [0022] de 50 a 90]: un booster no
+// puede aportar más de 90 kcal/día por persona. Antes el tope solo
+// limitaba el nutriente reforzado y el booster de zinc (165 g de
+// garbanzos) añadía 271 kcal/día por sí solo; los boosters sumaban
+// ~370 kcal/día en Pasivo. Con el tope, si la dosis calculada supera el
+// tope se rechaza ese candidato y se prueba el siguiente; si ninguno
+// cabe, ese nutriente queda sin refuerzo (como ya ocurría con vitamina
+// D/B12 vegana por el tope del 25 %). [0022] Con 50, el catálogo airfryer
+// dejaba el calcio base en ~50 % (sin leche ni yogur en ninguna receta)
+// y el booster de calcio (leche 200 g = 84 kcal/día, el tope del 25 %)
+// no cabía, ni el de vitamina E (almendras 10 g = 58 kcal/día): el
+// calcio final quedaba en 42–50 %. Con 90 caben ambos (84 y 58 kcal) y
+// el tope total de 100 kcal/día sigue limitando la suma; la reserva de
+// la comida descuenta esa kcal del presupuesto, así que el total del día
+// no se dispara. El zinc sigue sin refuerzo (sus candidatos eficaces
+// cuestan 58–271 kcal/día... salvo que el de 58 quepa: se mide).
+const BOOSTER_MAX_KCAL_PER_DAY = 90;
+// TOPE TOTAL DE ENERGÍA [0021: 100, subido en [0022] a 170]: todos los
+// boosters juntos no pueden aportar más de 170 kcal/día por persona. Con
+// el tope por booster (50 en [0021], 90 en [0022]) dos o tres boosters
+// podían sumar 101,6 kcal/día (p. ej. leche 48,3 + cacao 45,6 +
+// champiñones 7,7 en Poco activo); el tope total lo garantiza por
+// construcción. Si un booster haría superar el total, se prueba el
 // siguiente candidato de ese nutriente y, si ninguno cabe, ese nutriente
 // queda sin refuerzo. El orden de prioridad es el de nutrientKeys: la
 // vitamina D (cobertura ~20-40 %) se refuerza antes que el magnesio, que
-// es el que se cae cuando el total no da para todo.
-const BOOSTER_MAX_TOTAL_KCAL_PER_DAY = 100;
+// es el que se cae cuando el total no da para todo. [0022] Con 100, el
+// catálogo airfryer dejaba fuera el calcio: los boosters de vitamina C
+// (naranja 40 g, ~19 kcal) + D (champiñones 35 g, ~8 kcal) + E
+// (almendras 10 g, ~58 kcal) ya suman ~84 kcal/día en Pasivo y la leche
+// (200 g = 84 kcal, el tope del 25 % del calcio) no cabía: el calcio
+// final quedaba en 54 %. Con 170 cabe también la leche (total ~168) y el
+// calcio sube al ~79 %; la reserva de la comida descuenta esa kcal del
+// presupuesto de la comida, así que el total del día sigue cerca del
+// objetivo (medido: Pasivo 100,0 %, 30/30 días dentro de ±5 %).
+const BOOSTER_MAX_TOTAL_KCAL_PER_DAY = 170;
 
 const nutrientBoosterCandidates: Record<string, string[]> = {
   vitaminD: ["uv_mushrooms", "egg", "sardines"],
@@ -703,9 +724,9 @@ const calculateBoosterGramsPerPerson = (
 // tocar los días: es la primera mitad del antiguo applyBoosters. La
 // segunda mitad (applyBoosterPlan) aplica esta lista fija a unos días.
 // Separarlas permite [0021] calcular primero los boosters sobre un plan
-// base, reservar su kcal en el presupuesto de desayuno, regenerar los días
-// con esa reserva, volver a planificar sobre los nuevos totales (los
-// desayunos más ligeros pueden dejar algún nutriente por debajo del 90 %)
+// base, reservar su kcal en el presupuesto de comida, regenerar los días
+// con esa reserva, volver a planificar sobre los nuevos totales (las
+// comidas más ligeras pueden dejar algún nutriente por debajo del 90 %)
 // y aplicar la segunda lista a los días definitivos.
 // La selección es secuencial por nutriente y actualiza los totales
 // acumulados tras cada booster, para que el siguiente nutriente se evalúe
@@ -811,15 +832,15 @@ const boosterKcalPerPersonPerDay = (boosters: PlannedBooster[]): number =>
   }, 0);
 
 // Aplica una lista fija de boosters (planBoosters) a unos días: la dosis se
-// escala por personas y se añade al desayuno de cada día, fusionándose con
-// la línea existente si el desayuno ya lleva ese alimento.
+// escala por personas y se añade a la comida de cada día, fusionándose con
+// la línea existente si la comida ya lleva ese alimento.
 const applyBoosterPlan = (
   days: DayPlan[],
   boosters: PlannedBooster[],
   input: GeneratorInput
 ): { boostedDays: DayPlan[]; boostedTotals: ReturnType<typeof emptyNutrients> } => {
   // Copia profunda de los ingredientes: al fusionar un booster con un
-  // ingrediente que ya existe en el desayuno no se debe mutar el día original.
+  // ingrediente que ya existe en la comida no se debe mutar el día original.
   const currentDays = days.map((day) => ({
     ...day,
     meals: day.meals.map((meal) => ({
@@ -829,25 +850,25 @@ const applyBoosterPlan = (
   }));
 
   for (const booster of boosters) {
-    // La dosis se escala por personas: el desayuno lleva la cantidad total
+    // La dosis se escala por personas: la comida lleva la cantidad total
     // del hogar, no la de una sola persona.
     const gramsPerDay = booster.gramsPerPerson * input.people;
     const nutrients = ingredientsToNutrients([{ foodId: booster.foodId, grams: gramsPerDay }]);
 
     for (const day of currentDays) {
-      const breakfast = day.meals.find((meal) => meal.mealType === "desayuno");
-      if (!breakfast) {
+      const lunch = day.meals.find((meal) => meal.mealType === "comida");
+      if (!lunch) {
         continue;
       }
-      // Si el desayuno ya lleva ese alimento, se fusionan los gramos
+      // Si la comida ya lleva ese alimento, se fusionan los gramos
       // en la misma línea en vez de añadir el alimento dos veces.
-      const existing = breakfast.scaledIngredients.find((ingredient) => ingredient.foodId === booster.foodId);
+      const existing = lunch.scaledIngredients.find((ingredient) => ingredient.foodId === booster.foodId);
       if (existing) {
         existing.grams = round(existing.grams + gramsPerDay);
       } else {
-        breakfast.scaledIngredients.push({ foodId: booster.foodId, grams: gramsPerDay });
+        lunch.scaledIngredients.push({ foodId: booster.foodId, grams: gramsPerDay });
       }
-      breakfast.nutrients = addNutrients(breakfast.nutrients, nutrients);
+      lunch.nutrients = addNutrients(lunch.nutrients, nutrients);
     }
   }
 
@@ -889,7 +910,7 @@ export const generateMonthlyPlan = (input: GeneratorInput): MonthlyPlan => {
   // Genera los días con selección por presupuesto [0021]. El contador de
   // usos es nuevo en cada llamada, así que las tres fases empiezan con la
   // variedad a cero.
-  const buildDays = (breakfastReserveKcalPerPerson: number): DayPlan[] => {
+  const buildDays = (lunchReserveKcalPerPerson: number): DayPlan[] => {
     const usageByMeal = mealOrder.reduce(
       (accumulator, mealType) => {
         accumulator[mealType] = new Map<string, number>();
@@ -898,18 +919,20 @@ export const generateMonthlyPlan = (input: GeneratorInput): MonthlyPlan => {
       {} as Record<MealType, Map<string, number>>
     );
     return Array.from({ length: input.days }, (_, index) =>
-      buildDayPlan(index + 1, availableRecipes, input, perPersonTarget, kcalByRecipeId, usageByMeal, breakfastReserveKcalPerPerson)
+      buildDayPlan(index + 1, availableRecipes, input, perPersonTarget, kcalByRecipeId, usageByMeal, lunchReserveKcalPerPerson)
     );
   };
 
   // Fase 1 [0021]: días sin reserva y boosters planificados sobre sus
   // totales. Fase 2: se regeneran los días descontando del presupuesto de
-  // desayuno la kcal real de esos boosters y se vuelve a planificar: los
-  // desayunos más ligeros de la fase 2 pueden dejar algún nutriente por
+  // comida la kcal real de esos boosters y se vuelve a planificar: las
+  // comidas más ligeras de la fase 2 pueden dejar algún nutriente por
   // debajo del 90 % que en la fase 1 no lo estaba (p. ej. el calcio en
   // Pasivo, que sin esta segunda planificación quedaba sin refuerzo por
   // usar totales obsoletos). Fase 3: días definitivos con la reserva de la
-  // segunda lista y esos mismos boosters aplicados.
+  // segunda lista y esos mismos boosters aplicados. [0022] La reserva es
+  // de la comida, no del desayuno: con desayunos de ~170 kcal la reserva
+  // (~50-100 kcal) no cabe en el desayuno.
   const baseDays = buildDays(0);
   const baseTotals = baseDays.reduce((totals, day) => addNutrients(totals, day.totals), emptyNutrients());
   const firstBoosters = planBoosters(baseTotals, monthlyTarget, input);
