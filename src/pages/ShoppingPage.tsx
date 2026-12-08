@@ -81,7 +81,7 @@ export default function ShoppingPage() {
         <p className="hero-kicker">Compra mensual</p>
         <h1>Lista de Compras</h1>
         <p>
-          {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)}€ total mes ·{" "}
+          {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)} € total mes ·{" "}
           {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"}
         </p>
         {hasOverrides ? (
@@ -105,11 +105,11 @@ export default function ShoppingPage() {
       <section aria-label="Totales de la compra">
         <div className="stat-grid">
         <div className="stat-card stat-card--accent">
-          <span className="stat-value">{formatNumber(effectiveShopping.totalEstimatedCost)}€</span>
+          <span className="stat-value">{formatNumber(effectiveShopping.totalEstimatedCost)} €</span>
           <span className="stat-label">Total mes</span>
         </div>
         <div className="stat-card">
-          <span className="stat-value">{formatNumber(perPersonTotal)}€</span>
+          <span className="stat-value">{formatNumber(perPersonTotal)} €</span>
           <span className="stat-label">Por persona</span>
           <span className="badge">{budgetOk ? "Dentro del presupuesto" : "Por encima del presupuesto"}</span>
         </div>
@@ -132,7 +132,7 @@ export default function ShoppingPage() {
           <span>
             {totalSelected} {totalSelected === 1 ? "producto" : "productos"} en tu carrito
           </span>
-          <span>{formatNumber(cartTotal)}€ seleccionado</span>
+          <span>{formatNumber(cartTotal)} € seleccionado</span>
         </div>
         <div className="toolbar">
           <a className="btn btn--primary" href="#cart-summary">
@@ -158,7 +158,7 @@ export default function ShoppingPage() {
               aria-pressed={selectedWeek === week.week}
               aria-label={`Ver semana ${week.week}, ${formatNumber(week.estimatedCost)} euros`}
             >
-              Semana {week.week} · {formatNumber(week.estimatedCost)}€
+              Semana {week.week} · {formatNumber(week.estimatedCost)} €
             </button>
           ))}
         </div>
@@ -168,8 +168,8 @@ export default function ShoppingPage() {
         <section aria-labelledby="week-list-title" aria-live="polite">
           <h2 id="week-list-title">Lista de compra — Semana {selectedWeek}</h2>
           <p className="notice">
-            Esta es la lista semanal de la semana {selectedWeek} ({formatNumber(currentWeek.estimatedCost)}€). El
-            total mensual ({formatNumber(effectiveShopping.totalEstimatedCost)}€) es la compra de todo el mes
+            Esta es la lista semanal de la semana {selectedWeek} ({formatNumber(currentWeek.estimatedCost)} €). El
+            total mensual ({formatNumber(effectiveShopping.totalEstimatedCost)} €) es la compra de todo el mes
             calculada de una vez. La suma de las semanas puede superar el total mensual porque cada semana redondea
             los envases al alza por separado, mientras que el total mensual redondea una sola vez sobre todo el mes.
           </p>
@@ -211,7 +211,7 @@ export default function ShoppingPage() {
                           <small>Alternativas: {item.alternatives.join(", ")}</small>
                         ) : null}
                       </div>
-                      <span className="cart-row__price">{formatNumber(item.estimatedCost)}€</span>
+                      <span className="cart-row__price">{formatNumber(item.estimatedCost)} €</span>
                       <div className="cart-row__qty" role="group" aria-label={`Cantidad de ${item.productName} en el carrito`}>
                         <button
                           type="button"
@@ -250,7 +250,7 @@ export default function ShoppingPage() {
           Productos seleccionados: <strong>{totalSelected}</strong>
         </p>
         <p>
-          Total seleccionado: <strong>{formatNumber(cartTotal)}€</strong>
+          Total seleccionado: <strong>{formatNumber(cartTotal)} €</strong>
         </p>
 
         {cartItems.length > 0 ? (
@@ -261,7 +261,7 @@ export default function ShoppingPage() {
                 <span className="cart-row__name">{item.productName}</span>
                 <span className="cart-row__qty">x{item.selectedPacks}</span>
                 <span className="cart-row__price">
-                  {formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))}€
+                  {formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))} €
                 </span>
               </div>
             ))}
@@ -273,7 +273,7 @@ export default function ShoppingPage() {
         )}
 
         <p>
-          {formatNumber(perPersonTotal)}€ / {formatNumber(monthlyBudget)}€ objetivo por persona · {budgetPercentage}%
+          {formatNumber(perPersonTotal)} € / {formatNumber(monthlyBudget)} € objetivo por persona · {budgetPercentage}%
         </p>
         <div
           className="macro-bar"
@@ -286,7 +286,7 @@ export default function ShoppingPage() {
         </div>
         {budgetOk ? null : (
           <p className="notice notice--warn" role="status">
-            La compra por persona supera el presupuesto del plan ({formatNumber(monthlyBudget)}€).
+            La compra por persona supera el presupuesto del plan ({formatNumber(monthlyBudget)} €).
           </p>
         )}
       </aside>
@@ -295,7 +295,7 @@ export default function ShoppingPage() {
       <section className="print-only" aria-hidden="true">
         <h1>Lista de la compra mensual — Planificador Nutricional Saludable</h1>
         <p>
-          {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)}€ total estimado · {plan.input.people} personas
+          {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)} € total estimado · {plan.input.people} personas
         </p>
         {effectiveShopping.shoppingList.map((group) => (
           <div key={`${group.chain}-${group.section}`}>
@@ -306,7 +306,7 @@ export default function ShoppingPage() {
               {group.items.map((item) => (
                 <li key={item.foodId}>
                   {item.productName} — {formatNumber(item.gramsNeeded)} g · {item.packsNeeded}{" "}
-                  {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)}€
+                  {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)} €
                 </li>
               ))}
             </ul>
@@ -315,13 +315,13 @@ export default function ShoppingPage() {
         {cartItems.length > 0 && (
           <div>
             <h2>
-              Tu carrito seleccionado ({formatNumber(cartTotal)}€)
+              Tu carrito seleccionado ({formatNumber(cartTotal)} €)
             </h2>
             <ul>
               {cartItems.map((item) => (
                 <li key={item.foodId}>
                   {item.productName} x{item.selectedPacks} —{" "}
-                  {formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))}€
+                  {formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))} €
                 </li>
               ))}
             </ul>

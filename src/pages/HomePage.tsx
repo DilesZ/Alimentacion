@@ -177,7 +177,7 @@ export default function HomePage() {
         <h1>{selectedDay === TODAY ? "Tu día de hoy" : `Día ${selectedDay} de tu plan`}</h1>
         <p>
           {plan.input.days} días · {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"} ·{" "}
-          {formatNumber(monthlyPerPerson)}€ por persona al mes
+          {formatNumber(monthlyPerPerson)} € por persona al mes
         </p>
         <div className="toolbar">
           <button className="btn btn--primary" onClick={generatePlan}>
@@ -258,7 +258,7 @@ export default function HomePage() {
       <section aria-label="Resumen del plan">
         <div className="stat-grid">
         <div className="stat-card stat-card--accent">
-          <span className="stat-value">{formatNumber(plan.totalEstimatedCost)}€</span>
+          <span className="stat-value">{formatNumber(plan.totalEstimatedCost)} €</span>
           <span className="stat-label">Coste total del mes</span>
           <span className={`badge ${plan.budgetStatus}`}>{budgetStatusLabel[plan.budgetStatus]}</span>
         </div>
@@ -453,7 +453,7 @@ export default function HomePage() {
       {/* ENLACES RÁPIDOS */}
       <nav className="toolbar" aria-label="Ir a otras vistas">
         <Link className="btn btn--ghost" to="/compras">
-          Lista de compra · {plan.shoppingList.length} grupos · {formatNumber(plan.totalEstimatedCost)}€
+          Lista de compra · {plan.shoppingList.length} grupos · {formatNumber(plan.totalEstimatedCost)} €
         </Link>
         <Link className="btn btn--ghost" to="/recetas">
           Ver recetas

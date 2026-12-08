@@ -6,7 +6,7 @@
    auto-fill/auto-fit. 3. Zonas de imagen vacías neutralizadas (sin
    rectángulo gris). 4. Toolbar de Recetas con controles iguales.
    5. Stepper de Compras con caja táctil visible. 6. Revisión móvil ≤640 px.
-   ========================================================================== */
+   ==========================================================================
 
    Principios (Lifesum · Yazio · MacroFactor · Lose It! · Noom · Cal AI):
    progressive disclosure, un solo dato protagonista por vista, números
@@ -240,24 +240,23 @@ ul, ol { overflow-wrap: break-word; }
 
 /* ==========================================================================
    Anillo de calorías (home) + barras de macros — MacroFactor / Lifesum
-   El progreso se pasa con --p (0–100) en línea o desde el componente.
+   El progreso lo dibuja el SVG (strokeDasharray); --p era código muerto.
    ========================================================================== */
 
 .ring {
-  --p: 0;
   --ring-size: 180px;
   width: var(--ring-size);
   height: var(--ring-size);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(circle closest-side, #fff 78%, transparent 79%),
-    conic-gradient(var(--color-accent) calc(var(--p) * 1%), var(--color-border) 0);
 }
-.ring__value { text-align: center; line-height: 1.15; }
+/* [0012] SVG y texto comparten la misma celda de la rejilla: antes el grid los
+   ponía en dos filas dentro de 180 px y "131%" se solapaba con "2808/2150 kcal". */
+.ring svg { grid-area: 1 / 1; width: 100%; height: 100%; display: block; }
+.ring__value { grid-area: 1 / 1; margin: 0; max-width: 124px; text-align: center; line-height: 1.15; }
 .ring__value strong { display: block; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; }
-.ring__value span { font-size: 0.85rem; color: var(--color-muted); font-weight: 600; }
+.ring__value span { display: block; font-size: 0.85rem; color: var(--color-muted); font-weight: 600; }
 
 .macro-bar { display: grid; gap: 6px; }
 .macro-bar__label {
