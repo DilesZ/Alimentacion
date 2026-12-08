@@ -450,54 +450,67 @@ const buildDayPlan = (
   boosterTargetMeal: MealType,
   fixedMeals: EatOutDay[]
 ): DayPlan => {
-  // Franjas libres (a elegir) y fijas (comer fuera, [0024]). La franja
-  // fija NO se descuenta del objetivo: sus kcal se suman tal cual al
-  // total del día, así que su exceso (o defecto) respecto a su
-  // presupuesto normal es justo lo que el reequilibrio reparte entre los
-  // días posteriores (ver generateMonthlyPlan). Las franjas libres se
-  // presupuestan con su peso normal sobre el objetivo del día.
+  // Franjas fijas (comer fuera, [0024]) y libres. [0025] SELECCIÓN
+  // SOMBRA: la elección conjunta se hace sobre las 4 franjas, incluida
+  // la fija, con una receta "sombra" para esa franja que luego se
+  // descarta y se sustituye por la comida externa. Antes ([0024]) la
+  // búsqueda solo recorría las franjas libres y su objetivo era la suma
+  // de SUS presupuestos: como en un día normal las comidas libres suman
+  // ~290 kcal más que sus presupuestos (lo compensa una cena pequeña),
+  // al fijar la cena el optimizador encogía las demás comidas para
+  // acercarse a ese subtotal (la comida del día 1 pasaba de Garbanzos
+  // 894 kcal a Hamburguesa de lentejas 832 kcal sin avisar, y en el día
+  // 10 cambiaban desayuno y comida). Con la selección sombra el paisaje
+  // de puntuación es EXACTAMENTE el de un día normal con el mismo
+  // objetivo y el mismo estado de usos, así que las comidas libres salen
+  // las mismas que sin día libre: solo cambia la comida sustituida. El
+  // exceso real del día libre es entonces comer-fuera − receta
+  // sustituida, y es lo que el reequilibrio reparte entre los días
+  // posteriores (ver generateMonthlyPlan). La receta sombra NO consume
+  // uso (no se sirve) y sus kcal NO entran en el total del día: solo
+  // existe para que la elección de las demás no se deforme.
   const fixedByMeal = new Map<MealType, EatOutDay>(fixedMeals.map((eatOut) => [eatOut.mealType, eatOut]));
-  const freeMealTypes = mealOrder.filter((mealType) => !fixedByMeal.has(mealType));
-  const fixedKcalPerPerson = fixedMeals.reduce((sum, eatOut) => sum + eatOut.calories, 0);
-  // Presupuesto por franja libre (por persona). A la comida que recibe
-  // los boosters se le descuenta la kcal real de los boosters de ese día,
-  // que se añaden después sobre esa comida (ver generateMonthlyPlan):
-  // así el total del día, con boosters incluidos, es el que se acerca al
-  // objetivo. [0022] Antes la reserva era del desayuno; con desayunos de
-  // ~170 kcal la reserva (~50-100 kcal) no cabe en el desayuno. [0024]
-  // La comida que recibe los boosters puede no ser la comida (ver
-  // boosterTargetMealForDay): si la comida es comer fuera, van a la cena.
+  // Presupuesto por franja (por persona) para las 4 franjas. A la comida
+  // que recibe los boosters se le descuenta la kcal real de los boosters
+  // de ese día, que se añaden después sobre esa comida (ver
+  // generateMonthlyPlan): así el total del día, con boosters incluidos,
+  // es el que se acerca al objetivo. [0022] Antes la reserva era del
+  // desayuno; con desayunos de ~170 kcal la reserva (~50-100 kcal) no
+  // cabe en el desayuno. [0024] La comida que recibe los boosters puede
+  // no ser la comida (ver boosterTargetMealForDay): si la comida es comer
+  // fuera, van a la cena. La franja fija nunca es la de los boosters.
   const mealBudgets = new Map<MealType, number>();
-  for (const mealType of freeMealTypes) {
+  for (const mealType of mealOrder) {
     mealBudgets.set(
       mealType,
       dayTargetCaloriesPerPerson * mealWeights[mealType] -
         (mealType === boosterTargetMeal ? boosterReserveKcalPerPerson : 0)
     );
   }
-  // Objetivo de la puntuación: suma de los presupuestos libres (ya con
-  // la reserva descontada) más las kcal fijas de comer fuera. Sin días
-  // libres es exactamente el objetivo del día menos la reserva, como en
-  // [0021]-[0023].
-  const freeBudgetTotal = freeMealTypes.reduce((sum, mealType) => sum + (mealBudgets.get(mealType) ?? 0), 0);
-  const scoringTarget = freeBudgetTotal + fixedKcalPerPerson;
-  const freeLists = freeMealTypes.map((mealType) => availableRecipes[mealType]);
+  // Objetivo de la puntuación: suma de los 4 presupuestos (ya con la
+  // reserva descontada) = objetivo del día menos la reserva, como en
+  // [0021]-[0023] y como sin días libres. Las kcal fijas de comer fuera
+  // NO entran en la puntuación: su exceso es lo que se reparte después.
+  const scoringTarget = mealOrder.reduce((sum, mealType) => sum + (mealBudgets.get(mealType) ?? 0), 0);
+  const selectionLists = mealOrder.map((mealType) => availableRecipes[mealType]);
 
   const costCombination = (chosen: Recipe[]): number =>
     chosen.reduce((sum, recipe) => sum + recipe.budget.costPerServing, 0);
 
   // Puntuación de una combinación: distancia del total al objetivo, más
   // desviación por franja, más penalización por usos previos, más coste.
-  // El total incluye las kcal fijas de comer fuera, así que el exceso del
-  // día libre NO se compensa encogiendo las demás comidas de ese día: se
-  // compensa en los días posteriores (ver generateMonthlyPlan).
+  // En un día libre el total es el de la combinación sombra (las 4
+  // recetas elegidas, incluida la de la franja fija, que luego se
+  // sustituye): así el exceso del día libre NO se compensa encogiendo
+  // las demás comidas de ese día, sino en los días posteriores (ver
+  // generateMonthlyPlan).
   const scoreCombination = (chosen: Recipe[]): number => {
     let score = 0;
-    let total = fixedKcalPerPerson;
+    let total = 0;
     for (let index = 0; index < chosen.length; index++) {
       const kcal = kcalByRecipeId.get(chosen[index].id) ?? 0;
       total += kcal;
-      score += FRANJA_DEVIATION_WEIGHT * Math.abs(kcal - (mealBudgets.get(freeMealTypes[index]) ?? 0));
+      score += FRANJA_DEVIATION_WEIGHT * Math.abs(kcal - (mealBudgets.get(mealOrder[index]) ?? 0));
       // La penalización se topa en 3 usos solo en franjas con menos de 8
       // recetas permitidas: ahí cada receta se usa 4+ veces en 30 días y
       // sin tope la penalización (600) pesaría más que la distancia al
@@ -505,27 +518,27 @@ const buildDayPlan = (
       // del 89,6 % al 97,2 % con el tope). Con 8+ recetas la variedad de
       // 8 es alcanzable y la penalización no se topa, para que la rotación
       // no se agote a mitad de mes.
-      const uses = usageByMeal[freeMealTypes[index]].get(chosen[index].id) ?? 0;
-      const cappedUses = freeLists[index].length < 8 ? Math.min(uses, 3) : uses;
+      const uses = usageByMeal[mealOrder[index]].get(chosen[index].id) ?? 0;
+      const cappedUses = selectionLists[index].length < 8 ? Math.min(uses, 3) : uses;
       score += USAGE_PENALTY_KCAL * cappedUses;
     }
     return score + Math.abs(total - scoringTarget) + COST_SCORE_WEIGHT * costCombination(chosen);
   };
 
-  // Dos pasadas sobre las combinaciones de las franjas LIBRES (sin días
-  // libres son 13×13×12×10 ≈ 20.000 por día; con una franja fija, menos):
-  // primero la mejor puntuación, luego la más barata entre las
-  // casi-mejores. Sin almacenar combinaciones. La enumeración es
-  // recursiva porque el número de franjas libres varía con los días
-  // libres (4 sin ellos, 3 con uno, 2 con dos).
+  // Dos pasadas sobre las combinaciones (sin días libres son
+  // 13×13×12×10 ≈ 20.000 por día; con días libres las mismas, porque la
+  // franja fija también participa con su receta sombra): primero la mejor
+  // puntuación, luego la más barata entre las casi-mejores. Sin almacenar
+  // combinaciones. La enumeración es recursiva para recorrer las 4
+  // franjas sin anidar cuatro bucles a mano.
   const forEachCombination = (callback: (chosen: Recipe[], score: number) => void): void => {
     const chosen: Recipe[] = [];
     const walk = (index: number): void => {
-      if (index === freeLists.length) {
+      if (index === selectionLists.length) {
         callback([...chosen], scoreCombination(chosen));
         return;
       }
-      for (const recipe of freeLists[index]) {
+      for (const recipe of selectionLists[index]) {
         chosen.push(recipe);
         walk(index + 1);
         chosen.pop();
@@ -563,8 +576,14 @@ const buildDayPlan = (
   }
   const selectedByMeal = new Map<MealType, Recipe>();
   for (let index = 0; index < selected.length; index++) {
-    const mealType = freeMealTypes[index];
+    const mealType = mealOrder[index];
     selectedByMeal.set(mealType, selected[index]);
+    // [0025] La receta sombra de una franja fija NO consume uso: esa
+    // comida no se sirve (la sustituye comer fuera). Solo las comidas
+    // libres cuentan para la variedad de los días siguientes.
+    if (fixedByMeal.has(mealType)) {
+      continue;
+    }
     usageByMeal[mealType].set(
       selected[index].id,
       (usageByMeal[mealType].get(selected[index].id) ?? 0) + 1
@@ -1131,7 +1150,19 @@ export const generateMonthlyPlan = (input: GeneratorInput, eatOuts: EatOutDay[] 
   // que las tres fases empiezan con la variedad a cero. Devuelve también
   // el objetivo diario (por persona) usado en cada día, para que la UI
   // muestre el reequilibrio ("los días restantes bajan a X kcal/día").
-  const buildDays = (boosterReserveKcalPerPerson: number): { days: DayPlan[]; dailyTargetsPerPerson: number[] } => {
+  // [0025] Los días libres son un parámetro de buildDays: las fases de
+  // boosters se calculan sobre el plan base (sin días libres) y solo la
+  // pasada final usa los días libres reales (ver más abajo).
+  const buildDays = (
+    boosterReserveKcalPerPerson: number,
+    eatOutsForBuild: EatOutDay[]
+  ): { days: DayPlan[]; dailyTargetsPerPerson: number[] } => {
+    const eatOutsByDayForBuild = new Map<number, EatOutDay[]>();
+    for (const eatOut of eatOutsForBuild) {
+      const list = eatOutsByDayForBuild.get(eatOut.day) ?? [];
+      list.push(eatOut);
+      eatOutsByDayForBuild.set(eatOut.day, list);
+    }
     const usageByMeal = mealOrder.reduce(
       (accumulator, mealType) => {
         accumulator[mealType] = new Map<string, number>();
@@ -1153,7 +1184,7 @@ export const generateMonthlyPlan = (input: GeneratorInput, eatOuts: EatOutDay[] 
       if (dayTarget < EAT_OUT_REBALANCE_FLOOR_KCAL) {
         dayTarget = EAT_OUT_REBALANCE_FLOOR_KCAL;
       }
-      const fixedToday = eatOutsByDay.get(dayNumber) ?? [];
+      const fixedToday = eatOutsByDayForBuild.get(dayNumber) ?? [];
       const day = buildDayPlan(
         dayNumber,
         availableRecipes,
@@ -1184,13 +1215,29 @@ export const generateMonthlyPlan = (input: GeneratorInput, eatOuts: EatOutDay[] 
   // (~50-100 kcal) no cabe en el desayuno. [0024] La reserva se descuenta
   // de la comida que recibe los boosters ese día (boosterTargetMealForDay),
   // que puede ser la cena si la comida es comer fuera.
-  const baseBuild = buildDays(0);
+  // [0025] Las fases 1 y 2 se hacen SIEMPRE sobre el plan base (sin días
+  // libres) y la lista de boosters y la reserva resultantes se reutilizan
+  // para la fase 3 con días libres. Antes ([0024]) las fases se hacían
+  // sobre el plan con días libres: la lista de boosters salía distinta
+  // (con Burger King el día 10 la reserva pasaba de 168,4 a 87,8
+  // kcal/día) y eso cambiaba la selección de TODOS los días, incluidos
+  // los anteriores al día libre (el desayuno del día 1 pasaba de Avena
+  // 162 kcal a Batido de soja 173 kcal solo por marcar un día libre el
+  // día 10). Con los boosters anclados al base, los días anteriores al
+  // primer día libre son EXACTAMENTE el base y el día libre conserva
+  // sus comidas libres (selección sombra, ver buildDayPlan).
+  // Contrapartida documentada: los boosters no intentan compensar los
+  // micros que la comida externa no aporta (ya era así en [0024]: con 3
+  // días libres el calcio mensual bajaba del 73 % al 47 %); refuerzan el
+  // plan base, no la comida externa. Sin días libres las fases son
+  // exactamente las de [0021]-[0024]: buildDays con [] y la misma reserva.
+  const baseBuild = buildDays(0, []);
   const baseTotals = baseBuild.days.reduce((totals, day) => addNutrients(totals, day.totals), emptyNutrients());
   const firstBoosters = planBoosters(baseTotals, monthlyTarget, input);
-  const reservedBuild = buildDays(boosterKcalPerPersonPerDay(firstBoosters));
+  const reservedBuild = buildDays(boosterKcalPerPersonPerDay(firstBoosters), []);
   const reservedTotals = reservedBuild.days.reduce((totals, day) => addNutrients(totals, day.totals), emptyNutrients());
   const boosters = planBoosters(reservedTotals, monthlyTarget, input);
-  const finalBuild = buildDays(boosterKcalPerPersonPerDay(boosters));
+  const finalBuild = buildDays(boosterKcalPerPersonPerDay(boosters), cleanEatOuts);
 
   const { boostedDays, boostedTotals } = applyBoosterPlan(finalBuild.days, boosters, input, cleanEatOuts);
 
