@@ -214,7 +214,7 @@ export default function CalendarPage() {
               }}
             >
               <span>Día {day.day}</span>
-              <span>{formatNumber(day.totals.calories)} kcal</span>
+              <span className="day-strip__kcal">{formatNumber(day.totals.calories)} kcal</span>
               <span>{Math.round(energyPct)}% del objetivo</span>
             </div>
           );
@@ -265,8 +265,9 @@ export default function CalendarPage() {
         <section className="section-card" aria-live="polite" aria-label={`Detalle del día ${selectedDayData.day}`}>
           <h2>Día {selectedDayData.day}</h2>
           <p>
-            {formatNumber(selectedDayData.totals.calories)} kcal · {formatNumber(selectedDayData.totals.protein)} g de
-            proteína
+            {formatNumber(selectedDayData.totals.calories)}
+            {"\u00A0"}kcal · {formatNumber(selectedDayData.totals.protein)}
+            {"\u00A0"}g de proteína
           </p>
           <div className="macro-bar" aria-hidden="true">
             <div className="macro-bar__track">
@@ -280,7 +281,7 @@ export default function CalendarPage() {
           </div>
           <p>
             {Math.round(percentage(selectedDayData.totals.calories, plan.dailyTarget.calories))}% del objetivo diario de{" "}
-            {formatNumber(plan.dailyTarget.calories)} kcal
+            {formatNumber(plan.dailyTarget.calories)}{"\u00A0"}kcal
           </p>
 
           <div className="meal-grid">
@@ -297,9 +298,11 @@ export default function CalendarPage() {
                     <span className="badge">{mealLabels[meal.mealType]}</span>
                     <h3>{meal.recipe.title}</h3>
                     <p>
-                      {meal.recipe.preparationMinutes} min · {formatNumber(meal.nutrients.calories)} kcal ·{" "}
-                      {formatNumber(meal.nutrients.protein)} g de proteína · {formatNumber(meal.nutrients.fiber)} g de
-                      fibra
+                      {meal.recipe.preparationMinutes}
+                      {"\u00A0"}min · {formatNumber(meal.nutrients.calories)}
+                      {"\u00A0"}kcal · {formatNumber(meal.nutrients.protein)}
+                      {"\u00A0"}g de proteína · {formatNumber(meal.nutrients.fiber)}
+                      {"\u00A0"}g de fibra
                     </p>
                     <p>
                       Ingredientes:{" "}
@@ -349,8 +352,9 @@ export default function CalendarPage() {
                                   aria-current={isCurrent ? true : undefined}
                                   onClick={() => chooseRecipe(selectedDayData.day, meal.mealType, option.id)}
                                 >
-                                  {option.title} · {option.preparationMinutes} min ·{" "}
-                                  {formatNumber(optionNutrients.calories)} kcal
+                                  {option.title} · {option.preparationMinutes}
+                                  {"\u00A0"}min · {formatNumber(optionNutrients.calories)}
+                                  {"\u00A0"}kcal
                                   {isCurrent ? " · Receta actual" : ""}
                                 </button>
                               </li>
@@ -374,18 +378,18 @@ export default function CalendarPage() {
       <section className="print-only" aria-hidden="true">
         <h1>Plan mensual — Planificador Nutricional Saludable</h1>
         <p>
-          {plan.days.length} días · {plan.input.people} personas · {formatNumber(plan.input.monthlyBudget)} € por persona y mes
+          {plan.days.length} días · {plan.input.people} personas · {formatNumber(plan.input.monthlyBudget)}{"\u00A0"}€ por persona y mes
         </p>
         {calendarDays.map((day) => (
           <div key={day.day}>
             <h2>
-              Día {day.day} — {formatNumber(day.totals.calories)} kcal
+              Día {day.day} — {formatNumber(day.totals.calories)}{"\u00A0"}kcal
             </h2>
             <ul>
               {day.meals.map((meal) => (
                 <li key={meal.mealType}>
-                  {mealLabels[meal.mealType]}: {meal.recipe.title} ({formatNumber(meal.nutrients.calories)} kcal,{" "}
-                  {meal.recipe.preparationMinutes} min)
+                  {mealLabels[meal.mealType]}: {meal.recipe.title} ({formatNumber(meal.nutrients.calories)}{"\u00A0"}kcal,{" "}
+                  {meal.recipe.preparationMinutes}{"\u00A0"}min)
                 </li>
               ))}
             </ul>

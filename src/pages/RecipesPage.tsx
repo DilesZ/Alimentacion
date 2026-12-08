@@ -120,7 +120,7 @@ export default function RecipesPage() {
           </select>
         </div>
 
-        <div className="chip-row" role="group" aria-label="Filtrar por tipo de comida">
+        <div className="chip-row chip-row--filters" role="group" aria-label="Filtrar por tipo de comida">
           {allMealTypes.map((option) => {
             const active = mealTypeFilter === option;
             return (
@@ -178,11 +178,11 @@ export default function RecipesPage() {
                           " · " entre ellos (JSX elimina el salto de línea
                           entre elementos, por eso antes se veía "3 min626 kcal"). */}
                       <span className="recipe-card__meta">
-                        <span>{recipe.preparationMinutes} min</span>
+                        <span>{recipe.preparationMinutes}{"\u00A0"}min</span>
                         <span aria-hidden="true">·</span>
-                        <span>{formatNumber(nutrition.calories)} kcal</span>
+                        <span>{formatNumber(nutrition.calories)}{"\u00A0"}kcal</span>
                         <span aria-hidden="true">·</span>
-                        <span>{formatNumber(recipe.budget.costPerServing)} € por porción</span>
+                        <span>{formatNumber(recipe.budget.costPerServing)}{"\u00A0"}€ por porción</span>
                       </span>
                     </span>
                   </button>
@@ -197,8 +197,8 @@ export default function RecipesPage() {
             {/* Sin cabecera gris vacía: el detalle empieza en los badges. */}
             <div className="chip-row">
               <span className="badge">{mealLabels[selectedRecipe.mealType]}</span>
-              <span className="badge">{selectedRecipe.preparationMinutes} min</span>
-              <span className="badge">{formatNumber(selectedRecipe.budget.costPerServing)} € por porción</span>
+              <span className="badge">{selectedRecipe.preparationMinutes}{"\u00A0"}min</span>
+              <span className="badge">{formatNumber(selectedRecipe.budget.costPerServing)}{"\u00A0"}€ por porción</span>
             </div>
 
             <h2>{selectedRecipe.title}</h2>
@@ -221,15 +221,15 @@ export default function RecipesPage() {
                 <span>kcal</span>
               </div>
               <div className="stat-card">
-                <span>{formatNumber(recipeNutrition.protein)} g</span>
+                <span>{formatNumber(recipeNutrition.protein)}{"\u00A0"}g</span>
                 <span>proteína</span>
               </div>
               <div className="stat-card">
-                <span>{formatNumber(recipeNutrition.fiber)} g</span>
+                <span>{formatNumber(recipeNutrition.fiber)}{"\u00A0"}g</span>
                 <span>fibra</span>
               </div>
               <div className="stat-card">
-                <span>{formatNumber(recipeNutrition.carbs)} g</span>
+                <span>{formatNumber(recipeNutrition.carbs)}{"\u00A0"}g</span>
                 <span>carbohidratos</span>
               </div>
             </div>
@@ -253,7 +253,7 @@ export default function RecipesPage() {
                     <li key={`${selectedRecipe.id}-${ingredient.foodId}`}>
                       {/* Nombre y cantidad en un solo texto con " · " real:
                           dos spans adyacentes en JSX se pegaban ("Leche400 g"). */}
-                      {foodMap[ingredient.foodId].name} · {Math.round(ingredient.grams * servings)} g
+                      {foodMap[ingredient.foodId].name} · {Math.round(ingredient.grams * servings)}{"\u00A0"}g
                     </li>
                   ))}
                 </ul>

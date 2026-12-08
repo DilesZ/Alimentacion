@@ -177,7 +177,7 @@ export default function HomePage() {
         <h1>{selectedDay === TODAY ? "Tu día de hoy" : `Día ${selectedDay} de tu plan`}</h1>
         <p>
           {plan.input.days} días · {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"} ·{" "}
-          {formatNumber(monthlyPerPerson)} € por persona al mes
+          {formatNumber(monthlyPerPerson)}{"\u00A0"}€ por persona al mes
         </p>
         <div className="toolbar">
           <button className="btn btn--primary" onClick={generatePlan}>
@@ -220,11 +220,11 @@ export default function HomePage() {
               <p className="ring__value">
                 <strong>{kcalPercentage}%</strong>
                 <span>
-                  {formatNumber(dayPerPerson.calories)} / {formatNumber(dayTarget.calories)} kcal
+                  {formatNumber(dayPerPerson.calories)} / {formatNumber(dayTarget.calories)}{"\u00A0"}kcal
                 </span>
               </p>
             </div>
-            <p className="today-card__target">Objetivo del día por persona: {formatNumber(dayTarget.calories)} kcal.</p>
+            <p className="today-card__target">Objetivo del día por persona: {formatNumber(dayTarget.calories)}{"\u00A0"}kcal.</p>
           </div>
           <div className="today-card__macros">
             {/* MACROS — proteína primero, luego hidratos y grasas */}
@@ -258,7 +258,7 @@ export default function HomePage() {
                 );
               })}
             </div>
-            <p>Fibra del día: {formatNumber(dayPerPerson.fiber)} g por persona.</p>
+            <p>Fibra del día: {formatNumber(dayPerPerson.fiber)}{"\u00A0"}g por persona.</p>
           </div>
         </div>
       </section>
@@ -267,7 +267,7 @@ export default function HomePage() {
       <section aria-label="Resumen del plan">
         <div className="stat-grid">
         <div className="stat-card stat-card--accent">
-          <span className="stat-value">{formatNumber(plan.totalEstimatedCost)} €</span>
+          <span className="stat-value">{formatNumber(plan.totalEstimatedCost)}{"\u00A0"}€</span>
           <span className="stat-label">Coste total del mes</span>
           <span className={`badge ${plan.budgetStatus}`}>{budgetStatusLabel[plan.budgetStatus]}</span>
         </div>
@@ -350,8 +350,10 @@ export default function HomePage() {
                 </p>
                 <h3>{meal.recipe.title}</h3>
                 <p>
-                  {meal.recipe.preparationMinutes} min · {formatNumber(meal.nutrients.calories / peopleCount)} kcal
-                  por persona · {formatNumber(meal.nutrients.protein / peopleCount)} g de proteína
+                  {meal.recipe.preparationMinutes}
+                  {"\u00A0"}min · {formatNumber(meal.nutrients.calories / peopleCount)}
+                  {"\u00A0"}kcal por persona · {formatNumber(meal.nutrients.protein / peopleCount)}
+                  {"\u00A0"}g de proteína
                 </p>
                 <p>
                   {meal.scaledIngredients.slice(0, 4).map((ing) => foodMap[ing.foodId]?.name).filter(Boolean).join(" · ")}
@@ -402,8 +404,9 @@ export default function HomePage() {
                               >
                                 <span>{candidate.title}</span>{" "}
                                 <span>
-                                  {candidate.preparationMinutes} min ·{" "}
-                                  {formatNumber(nutrients.calories / peopleCount)} kcal por persona
+                                  {candidate.preparationMinutes}
+                                  {"\u00A0"}min · {formatNumber(nutrients.calories / peopleCount)}
+                                  {"\u00A0"}kcal por persona
                                 </span>
                               </button>
                             </li>
@@ -465,7 +468,7 @@ export default function HomePage() {
       {/* ENLACES RÁPIDOS */}
       <nav className="toolbar" aria-label="Ir a otras vistas">
         <Link className="btn btn--ghost" to="/compras">
-          Lista de compra · {plan.shoppingList.length} grupos · {formatNumber(plan.totalEstimatedCost)} €
+          Lista de compra · {plan.shoppingList.length} grupos · {formatNumber(plan.totalEstimatedCost)}{"\u00A0"}€
         </Link>
         <Link className="btn btn--ghost" to="/recetas">
           Ver recetas
