@@ -54,6 +54,81 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0013] 2026-12-08 13:30:00 +01:00 - feat: pulido de los últimos detalles visibles tras el [0012]
+
+### Contexto previo
+
+Tras el [0012] el CSS ya se aplica y la comprobación visual en navegador concluyó que la web parece una app de nutrición limpia y profesional en escritorio (Inter, acentos teal, tarjetas con borde y sombra, botones con caja, activos visibles, anillo sin solape, importes con espacio y +/− con caja). Quedaban solo detalles de pulido visibles en escritorio 1920px: el botón “Hoy” recortado en la tira de días, una barra de scroll horizontal fea, espacio vacío junto al anillo, botones “Cambiar” con poco contraste, filtro duplicado en Recetas, receta seleccionada sin distinción, etiquetas “Vegetariano” muy pálidas y casillas de Compras pequeñas. La vista móvil seguía sin verificarse visualmente. David aprobó pulir estos detalles. El trabajo se organizó en 3 lotes paralelos sin solapamiento de archivos (Inicio, Recetas, Calendario y Compras), preparados en local e integrados por el coordinador antes de subir.
+
+### Cambios realizados
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: `193-263` (tarjeta del anillo reestructurada en dos columnas) y `~364` (botón “Cambiar”)
+- Tipo de cambio: reestructuracion y edicion
+- Detalle tecnico: la tarjeta “Cómo va tu día” pasa a `.today-card` con `.today-card__main` en dos columnas (anillo + objetivo a la izquierda, macros + fibra a la derecha); el botón “Cambiar” de cada comida pasa de `btn btn--ghost` a `btn btn--secondary`. Sin tocar datos, textos, valores ni aria-labels; solo se reordena el marcado.
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: `~93-124` (eliminado el select “Tipo de comida”) y `~161` (clase condicional de seleccionada)
+- Tipo de cambio: borrado y edicion
+- Detalle tecnico: eliminado el bloque `.field` completo del select de tipo de comida; las pastillas quedan como única forma de filtrar por tipo (estado `mealTypeFilter` y filtrado intactos). La tarjeta pasa a `className={`recipe-card${active ? " recipe-card--selected" : ""}`}` con `aria-pressed` ya presente. En `main` no existían filtros de tiempo ni de orden en esta página.
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `~317` (botón “Cambiar receta”)
+- Tipo de cambio: edicion
+- Detalle tecnico: `className` de `btn btn--ghost` a `btn btn--secondary`; la clase la define el lote A, aquí solo se usa.
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Lineas afectadas: `~197-232` (fila del carrito)
+- Tipo de cambio: edicion
+- Detalle tecnico: matiz — en el código actual no existe ninguna casilla “Comprado”; el control real es el stepper +/−, ya de 40×40 px desde el [0011]. La fila pasa a `cart-row--selected` cuando la cantidad es mayor que 0, el nombre lleva `cart-row__title`, los detalles `cart-row__detail` y los botones +/− `cart-row__qty-btn` con el número `cart-row__qty-value`. Sin cambiar datos ni textos.
+- Archivo: `src/styles.css`
+- Lineas afectadas: `final del archivo` (fragmentos añadidos)
+- Tipo de cambio: edicion
+- Detalle tecnico: los tres fragmentos CSS se añaden al final y ganan por cascada: tira de días de `grid` a `flex` con `flex: 0 0 auto` por chip y `scroll-padding-inline` (el “Hoy” ya no se corta), barra de scroll fina (`scrollbar-width: thin`, color del diseño), `.today-card__main` en dos columnas con apilado en ≤640 px, `.btn--secondary` completa (fondo blanco, borde visible, texto teal ≈7:1), `.recipe-card--selected` (borde de acento + fondo suave), `.badge` base con más contraste (`#667085` → `#344054`, ~9,76:1), `.cart-row` con `align-items: flex-start`, `.cart-row__title`, `.cart-row__detail`, `.cart-row--selected`, `.cart-row__qty-btn` de 40×40 px y reglas móviles nuevas (fila de Compras en dos líneas; botones de “Cambiar receta” a ancho completo). Cabecera y `:root` intactos; llaves balanceadas 221/221; sin prosa fuera de comentario.
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/registro-continuidad.md`
+- Lineas afectadas: `1-fin` (entradas nuevas)
+- Tipo de cambio: edicion
+- Detalle tecnico: se registra esta entrada [0013] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- Tras el [0012] lo que quedaba ya no eran errores graves sino detalles de acabado que se ven en la primera visita: un botón cortado, una barra fea, un filtro duplicado y botones sin contraste restan profesionalidad aunque el resto esté bien.
+- El stepper de Compras ya estaba bien desde el [0011]; inventar una casilla “Comprado” que no existe habría añadido funcionalidad no pedida, así que se pulió lo que sí existe (estructura de fila y estado visible).
+
+### Problemas resueltos
+
+- Botón “Hoy” recortado (“Ho”) en la tira de días de Inicio.
+- Barra de scroll horizontal gruesa y gris bajo los días 1–30.
+- Vacío blanco a la derecha del anillo en “Cómo va tu día”.
+- Botones “Cambiar” y “Cambiar receta” con poco contraste y sin caja.
+- Filtro por tipo de comida duplicado en Recetas (select + pastillas).
+- Receta seleccionada indistinguible y etiquetas “Vegetariano” casi ilegibles.
+- Filas de Compras sin jerarquía ni estado visible de producto ya en el carrito.
+
+### Decisiones tecnicas tomadas
+
+- Integración por fragmentos CSS añadidos al final de `src/styles.css`: cada lote preparó solo sus reglas nuevas o modificadas y el coordinador las fusionó por cascada, sin reescribir el archivo y sin tocar su cabecera (la lección del [0012]).
+- `btn--secondary` se define una sola vez (lote A) y se reutiliza en Calendario (lote C) para que el botón secundario sea idéntico en ambas vistas.
+- No se fingen fotos ni se añaden dependencias: las tarjetas siguen siendo de texto, ordenadas y con jerarquía.
+- Verificación local limitada: el clon local quedó bloqueado por un control de riesgo de ejecución del runtime (como en [0007] y [0012]), así que no se pudo ejecutar `npm ci`, `npm test` ni `npm run build` en local; cada lote validó el parseo de su TSX con esbuild y el coordinador comparó los diffs contra `main` (solo cambios intencionados) y validó el CSS (cabecera intacta, `:root` presente, llaves 221/221, clases nuevas presentes). La verificación del build queda en el despliegue de producción de Vercel (ejecuta `tsc -b && vite build`) y en la inspección visual del agente principal tras el despliegue.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador y verificación del despliegue de producción en Vercel en READY.
+- Inspección visual en navegador de las 4 rutas tras el [0013], en escritorio y, si es posible, en móvil (sin verificar visualmente todavía).
+- La vista móvil sigue sin verificación visual: solo revisión por código de los breakpoints ≤640 px.
+
+### Estado del proyecto
+
+- Estado funcional y operativo al cerrar la entrada: pulido [0013] preparado e integrado en local, pendiente de subida a `main` y de verificación en vivo.
+
+---
+
 ## [0012] 2026-12-08 13:16:00 +01:00 - fix: causa raíz del CSS sin aplicar y dos defectos menores de la re-inspección
 
 ### Contexto previo
