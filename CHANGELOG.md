@@ -14,6 +14,68 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0020] 2026-12-08 18:10:00 +01:00 - feat: modos de vida (Pasivo / Poco activo / Activo / Muy activo) con objetivo diario y sesgo de recetas
+
+### Contexto previo
+
+Desde 2026-12-08 David está en modo de vida pasivo: sin ejercitarse, trabajando desde casa lunes, martes y miércoles, y en oficina jueves y viernes. Pidió añadir modos de vida a Alimentación para que el plan generado cambie según el modo elegido. Hasta ahora el objetivo diario era una constante fija (`defaultDailyTarget()` en `src/lib/nutrition.ts:60-76`: 2150 kcal, 95 g proteína, 250 g hidratos, 72 g grasa, 30 g fibra por persona y día), sin BMR/TDEE ni factor de actividad, y la selección de recetas era una rotación cíclica determinista ordenada solo por el bonus de preferencia culinaria. La distinción teletrabajo/oficina por día (almuerzos de tupper jueves/viernes) quedó fuera de este lote como posible siguiente paso.
+
+### Cambios realizados
+
+- `src/types.ts`: nuevo tipo `LifestyleMode = "pasivo" | "poco_activo" | "activo" | "muy_activo"`, mapa `LIFESTYLE_MODES` con etiqueta y descripción corta por modo, y campo `lifestyle: LifestyleMode` nuevo en `GeneratorInput`.
+- `src/lib/nutrition.ts`: tabla de objetivos diarios por modo y función nueva `lifestyleDailyTarget(mode)`, que parte de `defaultDailyTarget()` y sustituye solo energía y macros. Pasivo devuelve exactamente `defaultDailyTarget()` (2150 kcal, 95 g, 250 g, 72 g); fibra (30 g) y micronutrientes son iguales en todos los modos, sin escalar.
+- `src/lib/generator.ts`: `generateMonthlyPlan` usa `lifestyleDailyTarget(input.lifestyle ?? "pasivo")` en vez de `defaultDailyTarget()` directamente (el `?? "pasivo"` es compatibilidad para inputs antiguos sin el campo: generan el plan por defecto). Nuevo helper exportado `sortRecipesByLifestyle(recipes, mode, preferences = [])`, aplicado en `getAllowedRecipesByMeal` sin tocar los filtros de dieta/alergias ni `isRecipePlanCompliant`: pasivo sin sesgo (mismo orden actual), poco_activo por kcal/ración descendente, activo y muy_activo por densidad proteica (g proteína / 100 kcal) descendente, con desempate por kcal/ración descendente y bonus de preferencia como desempate final. Las métricas (kcal/ración y densidad) se calculan con `ingredientsToNutrients` una sola vez por receta dentro de cada llamada (Map por id); la ordenación se hace una vez por generación, nunca por día.
+- `src/app/PlannerProvider.tsx`: `initialInput` añade `lifestyle: "pasivo"`. Nada más (`preferenceOptions` no cambia).
+- `src/pages/HomePage.tsx`: 5.º grupo del formulario con `<label htmlFor="form-lifestyle">Modo de vida</label>` y `<select id="form-lifestyle">` con las 4 opciones (etiquetas de `LIFESTYLE_MODES`, descripción en `title`); `lifestyle` añadido a la comparación de `hasUnappliedChanges`; texto del botón que abre el formulario pasa a "Cambiar personas, días, presupuesto, alergias o modo de vida"; el hero muestra el modo activo junto a días/personas/presupuesto ("· Pasivo / Sedentario"). Reutiliza las clases CSS existentes; `src/styles.css` no se toca.
+- `src/pages/CalendarPage.tsx`: el hero muestra el modo activo (días · semanas · etiqueta del modo). Cambio de una línea; la sección de impresión no se toca.
+- `test/generator.test.ts`: `defaultInput` con `lifestyle: "pasivo"`; 15 tests nuevos (30 en total, 15 existentes en verde sin adaptar): objetivo diario exacto por modo (4 modos), input sin campo `lifestyle` (plan por defecto, 2150 kcal), cambio pasivo → muy_activo (`dailyTarget` y `monthlyTarget`), plan completo por modo, y 7 tests del helper de ordenación (pasivo conserva el orden y no muta, activo/muy_activo por densidad con recetas reales y par construido, poco_activo por kcal, desempate final por bonus de preferencia).
+- `README.md`, `docs/manual-usuario.md` y `docs/registro-continuidad.md`: se registra esta entrada [0020] siguiendo la regla de continuidad del repositorio.
+
+### Tabla de objetivos diarios por modo (por persona y día)
+
+| Modo | kcal | Proteína | Hidratos | Grasa | Fibra |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pasivo / Sedentario | 2150 | 95 g | 250 g | 72 g | 30 g |
+| Poco activo | 2380 | 105 g | 278 g | 80 g | 30 g |
+| Activo | 2690 | 119 g | 313 g | 90 g | 30 g |
+| Muy activo | 3070 | 136 g | 357 g | 103 g | 30 g |
+
+### Razones del cambio
+
+- El plan de una persona pasiva y el de una persona que entrena casi a diario no deberían tener el mismo objetivo de 2150 kcal: el modo ajusta el objetivo diario (y con él el mensual, la cobertura y el anillo de kcal del día) sin tocar dieta, alergias, presupuesto ni personas.
+- El sesgo de recetas hace que el cambio de modo se note también en el menú, no solo en las cifras: con más actividad, las recetas con más proteína por kcal suben en la rotación; con poca actividad, suben las más energéticas. En pasivo el menú no cambia en absoluto.
+- Pasivo es el modo por defecto y reproduce exactamente el comportamiento anterior, así que los planes ya generados y los 15 tests existentes no cambian.
+
+### Problemas resueltos
+
+- El generador ignoraba el nivel de actividad: todo el mundo recibía el mismo objetivo de 2150 kcal y la misma rotación de recetas.
+
+### Decisiones tecnicas tomadas
+
+- Tabla fija de objetivos por modo, no BMR/TDEE con peso/edad/sexo: la app no pide esos datos y el encargo definía los 4 valores exactos. La fibra y los micronutrientes no escalan con el modo.
+- No se corrige la inconsistencia preexistente de los macros (95 g proteína + 250 g hidratos + 72 g grasa = 2028 kcal, no 2150): los macros son gramos fijos independientes, y el encargo lo excluía expresamente.
+- El sesgo solo reordena; no filtra ni cambia raciones. La rotación cíclica (`selectRecipeForDay`) sigue igual, así que el efecto del sesgo es que las recetas favorecidas aparecen antes en cada ciclo semanal. Los boosters no se tocan (solo micronutrientes y fibra, tope 25 %).
+- `sortRecipesByLifestyle` recibe las preferencias como tercer parámetro opcional para poder testear el desempate final por bonus sin pasar por `getAllowedRecipesByMeal`.
+- `LIFESTYLE_MODES` vive en `src/types.ts` (junto al tipo) para que Inicio y Calendario compartan etiquetas y descripciones sin duplicarlas.
+- El `formState` sigue sin persistir en `localStorage` (como el resto del formulario): el modo elegido se aplica al pulsar "Generar nuevo plan", igual que personas, días, presupuesto y alergias.
+- La distinción teletrabajo/oficina por día (almuerzos de tupper jueves/viernes) NO se implementa en este lote: queda como siguiente paso, a decidir por David.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador y verificación del despliegue de producción en Vercel en READY, comprobando también los chunks lazy, no solo el bundle principal (lección del [0016]).
+- Inspección visual en navegador de las 4 rutas tras el [0020], en móvil (vista estrecha) y en escritorio ancho, comprobando el selector "Modo de vida" en Inicio, el modo en el hero de Inicio y Calendario, y que cambiar de modo y regenerar cambia el objetivo del anillo y el orden de recetas.
+- Decidir el siguiente paso: distinción teletrabajo/oficina por día (almuerzos de tupper jueves/viernes), fuera de [0020].
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
 ## [0019] 2026-12-08 17:38:00 +01:00 - fix: badge de Inicio con texto corto «En presupuesto» / «Sobre presupuesto» (unificación con Compras)
 
 ### Contexto previo
