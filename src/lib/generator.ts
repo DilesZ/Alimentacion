@@ -306,6 +306,24 @@ export const sanitizeEatOuts = (eatOuts: EatOutDay[], days: number): EatOutDay[]
   );
 };
 
+// ¿Dos inputs del generador describen el mismo plan? [0026-C-a] Compara
+// por CONTENIDO, no por identidad de objeto: «Generar nuevo plan» crea
+// siempre un input nuevo, así que comparar referencias borraría los
+// cambios manuales aunque el formulario no hubiera cambiado (hallazgo H4
+// de la auditoría [0026]). Con contenido igual, regenerar no borra nada
+// ni mueve el anclaje de fechas; con contenido distinto, los cambios
+// manuales eran del plan anterior y se limpian (ver PlannerProvider).
+export const sameGeneratorInput = (a: GeneratorInput, b: GeneratorInput): boolean =>
+  a.people === b.people &&
+  a.days === b.days &&
+  a.monthlyBudget === b.monthlyBudget &&
+  a.lifestyle === b.lifestyle &&
+  a.preferences.join(",") === b.preferences.join(",") &&
+  a.restrictions.vegetarian === b.restrictions.vegetarian &&
+  a.restrictions.vegan === b.restrictions.vegan &&
+  a.restrictions.glutenFree === b.restrictions.glutenFree &&
+  a.restrictions.allergies.join(",") === b.restrictions.allergies.join(",");
+
 // Etiqueta visible de un día libre ("Burger King", "Chino", ...; el
 // personalizado no tiene nombre de sitio).
 export const eatOutPresetLabel = (eatOut: EatOutDay): string =>
