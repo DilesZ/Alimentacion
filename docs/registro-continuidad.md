@@ -54,6 +54,82 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0022] 2026-12-08 - feat: todas las recetas en airfryer y desayunos ligeros
+
+### Contexto previo
+
+Tras [0021] el plan quedaba cerca del objetivo en los 4 modos (medias 2152/2378/2683/3052 kcal, 99,4-100,1 %, todos los días dentro de ±5 %, compra 202/210/222/246 €). David pidió modificar Alimentación para que todas las recetas sean para airfryer y bajar los desayunos, porque apenas toma nada en el desayuno. Zeta propuso desayuno ligero ~150-170 kcal (del 25 % al 8 %) y airfryer solo donde tenga sentido; David eligió la opción literal: todas en airfryer aunque se pierdan sopas, pastas y ensaladas. El primer intento de trabajo se bloqueó al inicio porque el sistema avisó de que procesar ese código puede ejecutarlo y exigió confirmación expresa de David para seguir; no se creó `~/workspace/alimentacion-0022/`, no se modificó ni se subió nada, y el HEAD verificado seguía siendo `1e92c0a9` ([0021]). El 2026-12-08 a las 19:47 CET David confirmó expresamente que siguiera con la [0022] como hasta ahora, y el trabajo se relanzó con esa autorización. Base: main HEAD `1e92c0a9` ([0021]), clon verificado y limpio en `/tmp/alimentacion-0022-mirror`, copiado a `~/workspace/alimentacion-0022/work/` (sin `.git` ni `node_modules`). Sin subir nada a GitHub ni a Vercel: trabajo preparado y probado en local, pendiente de aprobación de subida.
+
+### Cambios realizados
+
+- Archivo: `src/data/catalog.ts`
+- Lineas afectadas: `1-fin` (sección `recipes` regenerada; helper `recipe()` con tag automático)
+- Tipo de cambio: reestructuración
+- Detalle tecnico: las 68 recetas reescritas a airfryer con los mismos IDs (no se rompen los overrides del calendario): título, ingredientes, pasos y resumen. Cada receta tiene 4 pasos (precalentar a 180-200 °C 3 minutos; preparar en una sola capa en la cesta con un poco de aceite; cocinar X minutos a 180-200 °C removiendo o dando la vuelta a mitad; sacar y servir caliente) y el helper `recipe()` añade el tag `"airfryer"` automáticamente. Eliminadas sopas, pastas, arroces cocidos, ensaladas crudas y yogures/batidos sin cocinar; los sustitutos usan alimentos YA en el catálogo (pollo, tofu, huevo, patata, boniato, brócoli, zanahoria, garbanzos, pan, etc.), sin alimentos nuevos. Los 14 desayunos pasan de ~500 kcal a 153-233 kcal (media 184 kcal, ninguno por encima de 250): tostada en airfryer, huevo en molde, manzana/plátano asado, tortilla pequeña, tofu en dados, garbanzos crujientes, boniato asado. Media mañana (5) y merienda (12) también en airfryer. Raciones de comida/cena/merienda subidas con kcal baratas (patata, boniato, garbanzos, lentejas, pan, harina: 0,0002-0,0017 €/kcal frente a 0,0064 €/kcal del pollo) y recorte de la proteína cara en pasos del 10 % si el coste por ración supera 3,40 € (tope de `isRecipePlanCompliant`: 3,5 €). Medias reales por franja (permitidas): desayuno 184 / comida 866 / merienda 618 / cena 887 kcal (suma 2555); techos 233/1353/833/1313 kcal/día. Recetas permitidas por franja y dieta: vegano 7/9/5/5, vegetariano 14/14/12/8, sin gluten 10/18/6/8 (desayuno/comida/merienda/cena). La generación del catálogo se hizo con un script en Python (`/tmp/build_catalog_0022.py`, fuera del repo) que calcula kcal/coste reales desde los alimentos del catálogo y deriva las etiquetas de dieta desde los alimentos (vegano solo si TODOS los alimentos son veganos), para no dejar etiquetas incoherentes.
+
+- Archivo: `src/lib/generator.ts`
+- Lineas afectadas: `mealWeights`, `USAGE_PENALTY_KCAL`, `COST_SCORE_WEIGHT`, `BOOSTER_MAX_KCAL_PER_DAY`, `BOOSTER_MAX_TOTAL_KCAL_PER_DAY`, `scaleRecipeIngredients`, `buildDayPlan`, `applyBoosterPlan`, `generateMonthlyPlan`, `buildWeeklyShopping`
+- Tipo de cambio: edición
+- Detalle tecnico: `mealWeights` 25/30/20/25 → 7/34/24/35 (medias reales del catálogo nuevo 184/866/618/887 kcal, suma 2555; con el peso viejo el desayuno tendría 538 kcal de presupuesto en Pasivo y ninguna receta llegaría ni a la mitad). Los boosters se mueven del desayuno a la comida: reserva de kcal en el presupuesto de comida (`buildDayPlan`, parámetro renombrado a `lunchReserveKcalPerPerson`), destino de `applyBoosterPlan` (fusión con la línea existente de la comida) y todos los comentarios; con desayunos de ~184 kcal la reserva (~150-170 kcal/día) no cabía en el desayuno. Tope de energía por booster 50 → 90 kcal/día y tope total 100 → 170 kcal/día: con 50 el calcio quedaba fuera (leche 200 g = 84 kcal no cabía tras vitamina C + D + E, ~84 kcal/día) y el calcio final era 54 % en Pasivo; con 90/170 cabe la leche y sube al 76 %. Penalización por repetir recetas 100 → 50 kcal: con 100, Muy activo se quedaba en 93,7 % (17/30 días dentro de ±5 %) porque la suma de medias del catálogo (2555) está mucho más cerca del objetivo de Pasivo (2150) que en [0021] (~2600) y Muy activo necesita repetir las recetas más energéticas; con 50 llega al 99,4 % (30/30). Se probaron 75 y 60 como intermedios: 75 daba Pasivo 101,0 % y vegetariano-Pasivo 106,4 % (17/30) tras un cambio de merienda, y 60 daba Pasivo 29/30 y vegetariano-Pasivo 27/30; 50 es el punto más limpio y estable. Peso del coste 70 → 100: con 70, Muy activo se iba a 250,72 € (por la leche de los boosters, 6 L/mes); con 100 vuelve a 235,17 € sin perder precisión. Eliminada la sustitución sin gluten de la pasta en `scaleRecipeIngredients` (y en `CalendarPage`/`HomePage`): ninguna receta usa pasta desde [0022] y `gluten_free_pasta` no existe en el catálogo (`foodMap`), así que esa rama era código muerto que además perdía las kcal de la pasta en modo sin gluten. `wasteTips` sin arroz/lentejas («Reserva sobrantes de la airfryer (pollo, patata o garbanzos)...»).
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: `tagLabels`, `usePageMeta`, hero
+- Tipo de cambio: edición
+- Detalle tecnico: etiqueta visible «Airfryer» en cada tarjeta y en el detalle (entrada `airfryer: "Airfryer"` en `tagLabels`), hero «Todas se cocinan en airfryer» y meta description con airfryer. Sin filtro/chip «Airfryer»: filtraría siempre las 68 recetas; la búsqueda sí encuentra «airfryer».
+
+- Archivo: `test/generator.test.ts`
+- Lineas afectadas: `1-fin` (7 tests nuevos, adaptaciones)
+- Tipo de cambio: edición
+- Detalle tecnico: 54 → 61 tests, todos en verde. Nuevos [0022]: tag airfryer en las 68 recetas; todos los pasos mencionan la airfryer y al menos uno lleva temperatura en °C; ningún paso menciona sartén/horno/hervir/cocer/sopa (con límites de palabra: «cebolla» y «enrolla» contienen «olla» pero no son la olla); ningún desayuno supera 250 kcal (media 150-210); al menos 4 recetas permitidas por franja y dieta (vegano 7/9/5/5, vegetariano 14/14/12/8, sin gluten 10/18/6/8); boosters en la comida (desayuno sin extras, comida con ~168 kcal/día en Pasivo, tope 170); plan en los 4 modos dentro de ±5 % de media con desayunos ligeros. Adaptados: escalado por personas (cena en vez de comida, que ahora lleva boosters); ordenación por modo (densidad mayor `lunch-quinoa-ensalada` 13,64 g/100 kcal, antes `lunch-sopa-fideos` 7,55; `lunch-pasta-tomate` 1151 kcal antes que `lunch-quinoa-verduras` 865 en poco_activo); tope de boosters 170 kcal/día; variedad ≥ 6 (antes 8); vegano llega a Activo (techo 3057 kcal/día: 220 + 1122 + 771 + 944, Muy activo 94,7 %) y sin gluten Poco activo 100,0 %.
+
+- Archivo: `README.md`, `docs/tecnica.md`, `docs/manual-usuario.md`, `CHANGELOG.md`
+- Tipo de cambio: edición
+- Detalle tecnico: `README.md`: punto [0022] en «Cambios realizados». `docs/tecnica.md`: pasos 3 y 6 del algoritmo (airfryer, desayunos ligeros, pesos 7/34/24/35, boosters en la comida, topes 90/170). `docs/manual-usuario.md`: airfryer y desayuno ligero en «Qué muestra la aplicación». `CHANGELOG.md`: entrada [0022] con tabla de medias y trade-offs.
+
+### Razones del cambio
+
+- Decisión literal de David: todas las recetas en airfryer aunque se pierdan sopas, pastas y ensaladas; desayunos bajos porque apenas toma nada en el desayuno.
+- Con desayunos de ~184 kcal los boosters no cabían en el desayuno: la reserva (~150-170 kcal/día) dejaba al desayuno sin margen para elegir receta, así que se mueven a la comida, la franja mayor.
+- El tope de 50 kcal por booster y 100 kcal en total, válido en [0021], dejaba fuera el calcio en el catálogo nuevo (sin leche ni yogur en ninguna receta, el calcio base cayó al ~54 %): la leche (200 g = 84 kcal) necesitaba 90/170 para caber.
+
+### Problemas resueltos
+
+- Activo 94,0 % y Muy activo 84,4 % en la primera medida del catálogo nuevo (suma de medias 2186 kcal, demasiado cerca del objetivo de Pasivo): se subieron las raciones de comida/cena/merienda con kcal baratas (suma final 2555) y se bajó la penalización por uso a 50.
+- Merienda sin extremo bajo (tras subir todas las meriendas, Pasivo se fue a 106,3 % y vegetariano-Pasivo a 115,4 %): se revirtieron 4 meriendas a ligeras (278-518 kcal) y la merienda quedó bimodal (4 bajas, 8 altas), Pasivo volvió a 100,0 %.
+- Calcio de Pasivo en 54 % por el tope total de boosters: subido a 170, ahora 76 %.
+- Coste de Muy activo en 250,72 € (por encima de 250 €): peso del coste 70 → 100, ahora 235,17 €.
+- Código muerto de la sustitución sin gluten de la pasta (`gluten_free_pasta` inexistente).
+
+### Decisiones tecnicas tomadas
+
+- Mismos 68 IDs de receta: no se rompen los overrides del calendario.
+- Sin alimentos nuevos en el catálogo: todos los sustitutos usan alimentos ya existentes con precio y nutrientes.
+- Tag «airfryer» automático en el helper `recipe()`, no receta por receta.
+- Sin filtro «Airfryer» en Recetas: las 68 recetas lo tienen, el filtro no filtraría nada.
+- Variedad mínima por franja en el test: 8 → 6. El catálogo airfryer es bimodal por franja (rung bajo ~300-500 kcal y rung alto ~700-1350 kcal) y cada modo usa el rung cercano a su presupuesto: Pasivo rota 6 cenas y 7 meriendas, Muy activo 9-11 por franja. Con ≥ 8 el test fallaba en Pasivo aunque el plan sea correcto (30/30 días dentro de ±5 %).
+- Topes de boosters 90/170 (antes 50/100): el compromiso de [0021] (mejor un micronutriente algo bajo que +271 kcal/día) se mantiene — el zinc sigue sin booster (sus dosis eficaces cuestan 58-271 kcal/día) — pero el calcio y la vitamina E vuelven a caber.
+
+### Dependencias anadidas o eliminadas
+
+- ninguna.
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Aprobación de David para subir a main (envíos agrupados propuestos en el informe de entrega; `upload.py` preparado en `~/workspace/alimentacion-0022/upload.py`, SIN ejecutar).
+- Comprobación visual en navegador de las 4 rutas tras la subida (móvil y escritorio), como en [0011]-[0021]: anillo ~100 % en los 4 modos, etiquetas «Airfryer» visibles en Recetas, sin regresiones.
+- Calcio vegetariano-Pasivo en 42 % y B12 vegana en 25 %: si David quiere subirlos, habría que valorar un alimento con calcio/B12 apto para esas dietas o aceptar el compromiso (la levadura nutricional sigue excluida por coste/disponibilidad).
+- La distinción teletrabajo/oficina por día (almuerzos de tupper jueves/viernes) sigue fuera como posible siguiente paso.
+
+### Estado del proyecto
+
+- Trabajo [0022] preparado y probado en local, SIN subir: `npm test` 61/61 en verde, `npm run build` OK. Medias por modo 2151/2377/2687/3052 kcal (100,0 %/99,9 %/99,9 %/99,4 %), todos los días dentro de ±5 %, compra 212/216/219/235 € (dentro de 250 €). Vegano llega a Activo (100,5 %); sin gluten llega a Activo (99,9 %) y Muy activo queda en 94,5 % por techo del catálogo. Pendiente de aprobación de subida y de verificación visual en el despliegue.
+
+---
+
 ## [0021] 2026-12-08 18:49:00 +01:00 - fix: el plan generado se acerca al objetivo de kcal en los 4 modos (selección por presupuesto, tope de kcal en boosters, macros coherentes)
 
 ### Contexto previo
