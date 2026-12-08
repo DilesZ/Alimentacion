@@ -72,202 +72,198 @@ export default function ShoppingPage() {
   // manual del calendario sacó un alimento de la lista, su carrito guardado
   // ya no suma al total seleccionado.
   const totalSelected = cartItems.reduce((sum, item) => sum + item.selectedPacks, 0);
+  const budgetPercentage = Math.round((perPersonTotal / monthlyBudget) * 100);
 
   return (
-    <div className="page-grid">
-      {/* HERO - Totales del mes y acciones de imprimir / vaciar carrito */}
-      <section className="hero-section shopping-hero">
-        <div className="hero-content">
-          <p className="hero-kicker">Compra mensual</p>
-          <h1>Lista de Compras</h1>
-          <p className="hero-subtitle">
-            {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)}€ total mes
+    <div className="page">
+      {/* HERO — qué hay que comprar este mes y cuánto cuesta */}
+      <section className="page-hero">
+        <p className="hero-kicker">Compra mensual</p>
+        <h1>Lista de Compras</h1>
+        <p>
+          {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)}€ total mes ·{" "}
+          {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"}
+        </p>
+        {hasOverrides ? (
+          <p className="notice" role="status" aria-live="polite">
+            La lista incluye tus cambios manuales del calendario.
           </p>
-          {hasOverrides && (
-            <p className="calendar-note"><span aria-hidden="true">✏️</span> La lista incluye tus cambios manuales del calendario</p>
-          )}
-          <div className="hero-actions no-print toolbar">
-            <button className="btn btn--primary" type="button" onClick={() => window.print()}>
-              <span aria-hidden="true">🖨️</span> Imprimir lista de la compra
+        ) : null}
+        <div className="toolbar">
+          <button className="btn btn--primary" type="button" onClick={() => window.print()}>
+            Imprimir lista de la compra
+          </button>
+          {totalSelected > 0 ? (
+            <button className="btn btn--ghost" type="button" onClick={() => setCart({})}>
+              Vaciar carrito
             </button>
-            {totalSelected > 0 && (
-              <button className="btn btn--ghost" type="button" onClick={() => setCart({})}>
-                Vaciar carrito
-              </button>
-            )}
-          </div>
+          ) : null}
         </div>
       </section>
 
-      {/* RESUMEN RÁPIDO - Total estimado, por persona y estado de presupuesto */}
-      <section className="quick-stats">
-        <div className="stat-card stat-card--accent stat-cost">
-          <div className="stat-icon" aria-hidden="true">💰</div>
-          <div className="stat-info">
-            <span className="stat-value">{formatNumber(effectiveShopping.totalEstimatedCost)}€</span>
-            <span className="stat-label">Total mes</span>
-          </div>
+      {/* TOTALES — 4 tarjetas, sin tablas */}
+      <section aria-label="Totales de la compra">
+        <div className="stat-grid">
+        <div className="stat-card stat-card--accent">
+          <span className="stat-value">{formatNumber(effectiveShopping.totalEstimatedCost)}€</span>
+          <span className="stat-label">Total mes</span>
         </div>
-        <div className="stat-card stat-perperson">
-          <div className="stat-icon" aria-hidden="true">👤</div>
-          <div className="stat-info">
-            <span className="stat-value">{formatNumber(perPersonTotal)}€</span>
-            <span className="stat-label">Por persona</span>
-          </div>
-          <span className={`badge stat-badge ${budgetOk ? "dentro" : "ajustado"}`}>
-            {budgetOk ? "✅ Dentro" : "⚠️ Ajustado"}
-          </span>
+        <div className="stat-card">
+          <span className="stat-value">{formatNumber(perPersonTotal)}€</span>
+          <span className="stat-label">Por persona</span>
+          <span className="badge">{budgetOk ? "Dentro del presupuesto" : "Por encima del presupuesto"}</span>
         </div>
-        <div className="stat-card stat-products">
-          <div className="stat-icon" aria-hidden="true">📦</div>
-          <div className="stat-info">
-            <span className="stat-value">{effectiveShopping.shoppingList.length}</span>
-            <span className="stat-label">grupos</span>
-          </div>
+        <div className="stat-card">
+          <span className="stat-value">{flatItems.length}</span>
+          <span className="stat-label">productos</span>
         </div>
-        <div className="stat-card stat-weeks">
-          <div className="stat-icon" aria-hidden="true">📅</div>
-          <div className="stat-info">
-            <span className="stat-value">{effectiveShopping.weeklyShopping.length}</span>
-            <span className="stat-label">semanas</span>
-          </div>
+        <div className="stat-card">
+          <span className="stat-value">{effectiveShopping.weeklyShopping.length}</span>
+          <span className="stat-label">semanas</span>
+        </div>
         </div>
       </section>
 
-      {/* SELECTOR DE SEMANA */}
-      <section className="week-selector panel">
-        <div className="week-tabs toolbar">
+      {/* SELECTOR DE SEMANA — una semana a la vista, el resto bajo demanda */}
+      <section aria-label="Elegir semana">
+        <div className="toolbar" role="group" aria-label="Semana de la compra">
           {effectiveShopping.weeklyShopping.map((week) => (
             <button
               key={week.week}
-              className={`week-tab ${selectedWeek === week.week ? "active" : ""}`}
+              type="button"
+              className={`chip ${selectedWeek === week.week ? "chip--active" : ""}`}
               onClick={() => setSelectedWeek(week.week)}
+              aria-pressed={selectedWeek === week.week}
+              aria-label={`Ver semana ${week.week}, ${formatNumber(week.estimatedCost)} euros`}
             >
-              <span className="week-num">Semana {week.week}</span>
-              <span className="week-cost">{formatNumber(week.estimatedCost)}€</span>
+              Semana {week.week} · {formatNumber(week.estimatedCost)}€
             </button>
           ))}
         </div>
       </section>
 
-      {/* CONTENIDO PRINCIPAL */}
-      <div className="shopping-content">
-        {/* LISTA DE COMPRA POR SECCIONES */}
-        <section className="shopping-list panel">
-          <h2><span aria-hidden="true">🛒</span> Lista de compra - Semana {selectedWeek}</h2>
+      {currentWeek ? (
+        <section aria-labelledby="week-list-title" aria-live="polite">
+          <h2 id="week-list-title">Lista de compra — Semana {selectedWeek}</h2>
+          <p className="notice">
+            Esta es la lista semanal de la semana {selectedWeek} ({formatNumber(currentWeek.estimatedCost)}€). El
+            total mensual ({formatNumber(effectiveShopping.totalEstimatedCost)}€) es la compra de todo el mes
+            calculada de una vez. La suma de las semanas puede superar el total mensual porque cada semana redondea
+            los envases al alza por separado, mientras que el total mensual redondea una sola vez sobre todo el mes.
+          </p>
+          {currentWeek.reuseHighlights.length > 0 ? (
+            <p>
+              Para reutilizar esta semana: {currentWeek.reuseHighlights.join(", ").toLowerCase()}.
+            </p>
+          ) : null}
 
-          {currentWeek ? (
-            <>
-              <p className="calendar-note">
-                Esta es la lista semanal de la semana {selectedWeek} ({formatNumber(currentWeek.estimatedCost)}€). El total mensual ({formatNumber(effectiveShopping.totalEstimatedCost)}€) es la compra de todo el mes calculada de una vez. La suma de las semanas puede superar el total mensual porque cada semana redondea los envases al alza por separado, mientras que el total mensual redondea una sola vez sobre todo el mes.
-              </p>
-              {currentWeek.shoppingList.map((group) => (
-                <article key={`${group.chain}-${group.section}`} className="section-card shopping-section">
-                  <div className="section-header">
-                    <span className="section-chain"><span aria-hidden="true">{group.chain === "Mercadona" ? "🏪" : "🏬"}</span> {group.chain}</span>
-                    <span className="section-name">{group.section}</span>
-                  </div>
+          {currentWeek.shoppingList.map((group) => (
+            <article key={`${group.chain}-${group.section}`} className="section-card">
+              <h3>
+                {group.chain} · {group.section}
+              </h3>
+              <div>
+                {group.items.map((item) => {
+                  const productUrl = item.url
+                    ? item.url
+                    : (item.chain === "Mercadona"
+                      ? `https://tienda.mercadona.es/search?term=${encodeURIComponent(item.productName)}`
+                      : `https://www.consum.es/search?q=${encodeURIComponent(item.productName)}`);
+                  const qty = cart[item.foodId] ?? 0;
 
-                  <div className="section-items">
-                    {group.items.map((item) => {
-                      const productUrl = item.url
-                        ? item.url
-                        : (item.chain === "Mercadona"
-                          ? `https://tienda.mercadona.es/search?term=${encodeURIComponent(item.productName)}`
-                          : `https://www.consum.es/search?q=${encodeURIComponent(item.productName)}`);
-
-                      return (
-                        <div key={item.foodId} className="shopping-item">
-                          <div className="item-info">
-                            <a
-                              href={productUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="item-name item-link"
-                            >
-                              {item.productName} ↗
-                            </a>
-                            <span className="item-details">
-                              {formatNumber(item.gramsNeeded)}g · {item.packsNeeded} {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)}€
-                            </span>
-                            <span className="item-details">
-                              Disponibilidad: {item.availability === "alta" ? "Alta" : "Media"}
-                            </span>
-                            {item.alternatives.length > 0 ? (
-                              <span className="item-details">Alternativas: {item.alternatives.join(", ")}</span>
-                            ) : null}
-                          </div>
-                          <div className="item-controls">
-                            <button
-                              className="qty-btn"
-                              onClick={() => updateCart(item, -1)}
-                              disabled={(cart[item.foodId] ?? 0) === 0}
-                            >
-                              −
-                            </button>
-                            <span className="qty-value">{cart[item.foodId] ?? 0}</span>
-                            <button
-                              className="qty-btn"
-                              onClick={() => updateCart(item, 1)}
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </article>
-              ))}
-            </>
-          ) : (
-            <div className="empty-state">
-              <p>No hay lista de compra disponible para esta semana.</p>
-            </div>
-          )}
+                  return (
+                    <div key={item.foodId} className="cart-row">
+                      <div>
+                        <a href={productUrl} target="_blank" rel="noopener noreferrer">
+                          {item.productName}
+                        </a>
+                        <p>
+                          {formatNumber(item.gramsNeeded)} g · {item.packsNeeded}{" "}
+                          {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)}€
+                        </p>
+                        <p>Disponibilidad: {item.availability === "alta" ? "Alta" : "Media"}</p>
+                        {item.alternatives.length > 0 ? (
+                          <p>Alternativas: {item.alternatives.join(", ")}</p>
+                        ) : null}
+                      </div>
+                      <div className="toolbar" role="group" aria-label={`Cantidad de ${item.productName} en el carrito`}>
+                        <button
+                          className="btn btn--ghost"
+                          type="button"
+                          onClick={() => updateCart(item, -1)}
+                          disabled={qty === 0}
+                          aria-label={`Quitar un envase de ${item.productName}`}
+                        >
+                          −
+                        </button>
+                        <span aria-label={`${qty} ${qty === 1 ? "envase" : "envases"} seleccionados`}>{qty}</span>
+                        <button
+                          className="btn btn--ghost"
+                          type="button"
+                          onClick={() => updateCart(item, 1)}
+                          aria-label={`Añadir un envase de ${item.productName}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          ))}
         </section>
+      ) : (
+        <div className="empty-state">
+          <p>No hay lista de compra disponible para esta semana.</p>
+        </div>
+      )}
 
-        {/* RESUMEN LATERAL - Carrito persistente y presupuesto */}
-        <aside className="shopping-summary panel">
-          <h3><span aria-hidden="true">📋</span> Resumen</h3>
+      {/* RESUMEN DEL CARRITO — lo seleccionado y el presupuesto */}
+      <aside className="section-card" aria-labelledby="cart-summary-title">
+        <h2 id="cart-summary-title">Tu carrito</h2>
+        <p>
+          Productos seleccionados: <strong>{totalSelected}</strong>
+        </p>
+        <p>
+          Total seleccionado: <strong>{formatNumber(cartTotal)}€</strong>
+        </p>
 
-          <div className="summary-stats">
-            <div className="summary-stat">
-              <span className="summary-label">Productos seleccionados</span>
-              <span className="summary-value">{totalSelected}</span>
-            </div>
-            <div className="summary-stat highlight">
-              <span className="summary-label">Total seleccionado</span>
-              <span className="summary-value">{formatNumber(cartTotal)}€</span>
-            </div>
+        {cartItems.length > 0 ? (
+          <div>
+            <h3>En tu carrito:</h3>
+            {cartItems.map((item) => (
+              <div key={item.foodId} className="cart-row">
+                <span>{item.productName}</span>
+                <span>x{item.selectedPacks}</span>
+                <span>{formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))}€</span>
+              </div>
+            ))}
           </div>
-
-          {cartItems.length > 0 && (
-            <div className="cart-items-list">
-              <h4>En tu carrito:</h4>
-              {cartItems.map((item) => (
-                <div key={item.foodId} className="cart-item-line">
-                  <span>{item.productName}</span>
-                  <span className="cart-qty">x{item.selectedPacks}</span>
-                  <span className="cart-price">{formatNumber(item.selectedPacks * (item.estimatedCost / item.packsNeeded))}€</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="budget-indicator">
-            <div className="budget-bar">
-              <div
-                className="budget-fill"
-                style={{ width: `${Math.min((perPersonTotal / monthlyBudget) * 100, 100)}%` }}
-              />
-            </div>
-            <span className="budget-text">
-              {formatNumber(perPersonTotal)}€ / {formatNumber(monthlyBudget)}€ objetivo por persona
-            </span>
+        ) : (
+          <div className="empty-state">
+            <p>Aún no has añadido nada al carrito. Usa los botones + de cada producto para ir marcando la compra.</p>
           </div>
-        </aside>
-      </div>
+        )}
+
+        <p>
+          {formatNumber(perPersonTotal)}€ / {formatNumber(monthlyBudget)}€ objetivo por persona · {budgetPercentage}%
+        </p>
+        <div
+          className="macro-bar"
+          role="img"
+          aria-label={`Presupuesto por persona: ${formatNumber(perPersonTotal)} de ${formatNumber(monthlyBudget)} euros, ${budgetPercentage} por ciento`}
+        >
+          <div className="macro-bar__track">
+            <div className="macro-bar__fill" style={{ width: `${Math.min(budgetPercentage, 100)}%` }} />
+          </div>
+        </div>
+        {budgetOk ? null : (
+          <p className="notice notice--warn" role="status">
+            La compra por persona supera el presupuesto del plan ({formatNumber(monthlyBudget)}€).
+          </p>
+        )}
+      </aside>
 
       {/* VERSIÓN PARA IMPRIMIR (PDF): solo visible en @media print */}
       <section className="print-only" aria-hidden="true">
@@ -276,7 +272,7 @@ export default function ShoppingPage() {
           {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)}€ total estimado · {plan.input.people} personas
         </p>
         {effectiveShopping.shoppingList.map((group) => (
-          <div key={`${group.chain}-${group.section}`} className="print-group">
+          <div key={`${group.chain}-${group.section}`}>
             <h2>
               {group.chain} · {group.section}
             </h2>
@@ -291,7 +287,7 @@ export default function ShoppingPage() {
           </div>
         ))}
         {cartItems.length > 0 && (
-          <div className="print-cart">
+          <div>
             <h2>
               Tu carrito seleccionado ({formatNumber(cartTotal)}€)
             </h2>
