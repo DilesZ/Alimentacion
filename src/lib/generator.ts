@@ -17,12 +17,20 @@ import { addNutrients, buildProgress, defaultDailyTarget, emptyNutrients, ingred
 
 const mealOrder: MealType[] = ["desayuno", "comida", "merienda", "cena"];
 
+// Pesos por franja del presupuesto diario de kcal [0021]. Son pesos
+// realistas derivados del catálogo permitido (medias reales por franja
+// ~27/27/19/27), no los 25/35/10/30 anteriores: con el peso viejo la
+// merienda tenía 215 kcal de presupuesto en Pasivo y 0 de 12 meriendas
+// permitidas están por debajo de esa cifra (mínimo 225 kcal, media 467).
+// Con 25/30/20/25 el presupuesto de merienda en Pasivo es 430 kcal y hay
+// recetas por debajo en las 4 franjas. Estos pesos SÍ se usan: buildDayPlan
+// elige cada receta contra el presupuesto acumulado del día.
 const mealWeights: Record<MealType, number> = {
   desayuno: 0.25,
   media_manana: 0,
-  comida: 0.35,
-  merienda: 0.1,
-  cena: 0.3
+  comida: 0.3,
+  merienda: 0.2,
+  cena: 0.25
 };
 
 // Revisión de alimentos excluidos del plan (2026-12-08): solo se excluye un
@@ -231,22 +239,165 @@ const scaleRecipeIngredients = (recipe: Recipe, factor: number, glutenFree: bool
   });
 
 const findFood = (foodId: string): FoodItem => foodMap[foodId];
-const selectRecipeForDay = (recipesForMeal: Recipe[], dayNumber: number, offset: number) => {
-  const weekIndex = Math.floor((dayNumber - 1) / 7);
-  const weeklySpan = Math.min(5, recipesForMeal.length);
-  const weeklySlot = (dayNumber - 1) % weeklySpan;
-  return recipesForMeal[(weekIndex * weeklySpan + weeklySlot + offset) % recipesForMeal.length];
-};
+// ---------------------------------------------------------------------------
+// SELECCIÓN POR PRESUPUESTO DE KCAL [0021]
+// ---------------------------------------------------------------------------
+// Antes buildDayPlan usaba selectRecipeForDay, un round-robin determinista
+// sobre el catálogo filtrado: la kcal diaria resultante era la media del
+// catálogo (~2600 kcal base) fuera cual fuera el objetivo, así que Pasivo
+// (2150) salía al 138 % y Muy activo (3070) al 91 %.
+// La elección es conjunta sobre las 4 recetas del día: se evalúan todas
+// las combinaciones (una receta permitida por franja) y se elige la de
+// menor puntuación:
+//   |total del día − objetivo del día|
+//     + FRANJA_DEVIATION_WEIGHT × Σ |kcal de la franja − presupuesto de la franja|
+//     + USAGE_PENALTY_KCAL × Σ usos previos de cada receta en su franja
+//     + COST_SCORE_WEIGHT × Σ coste por ración de la combinación
+// DESVIACIÓN RESPECTO A LA PROPUESTA DE LA INVESTIGACIÓN [0021]: la
+// investigación proponía elección glotona por franja contra el presupuesto
+// acumulado. Al implementarla, la última franja (cena) no podía compensar
+// lo elegido antes: con penalización por uso 100, un día de Pasivo salía a
+// 2576 kcal (+19,8 %) por una cena forzada de 941 kcal, y la variedad de
+// cena se quedaba en 7 recetas (la banda ±20 % solo contiene 2 cenas en
+// Pasivo). La elección conjunta resuelve ambas cosas — cada día se acerca
+// al objetivo como un todo (rango medido 2122–2190 kcal en Pasivo, todos
+// los días dentro de ±5 %) y la variedad llega a 8–13 por franja — al
+// precio de evaluar ~20.000 combinaciones por día (~0,3 s por plan).
+// El primer término acerca el total al objetivo; el segundo mantiene cada
+// comida cerca de su presupuesto (pesos de mealWeights) para que el día no
+// se compense con un desayuno enorme y una cena mínima; el tercero reparte
+// los usos entre todas las recetas permitidas (variedad); el cuarto
+// mantiene la compra dentro del presupuesto (ver COST_SCORE_WEIGHT).
+// Todo es determinista: sin azar, mismo input → mismo plan. Las kcal por
+// ración se calculan una sola vez por generación (kcalByRecipeId) y se
+// comparan en términos por persona (las recetas tienen servings: 1 y se
+// escalan por personas, así que la comparación no depende de input.people).
+// ---------------------------------------------------------------------------
+
+// Kcal que "cuesta" repetir una receta en la misma franja dentro del mes:
+// con 100 kcal, una receta usada 3 veces (300 de penalización) pierde
+// frente a otra sin usar que esté hasta 300 kcal más lejos del objetivo.
+const USAGE_PENALTY_KCAL = 100;
+
+// Peso de la desviación por franja en la puntuación del día: 0,5 kcal de
+// penalización por cada kcal que una franja se aleja de su presupuesto.
+const FRANJA_DEVIATION_WEIGHT = 0.5;
+
+// Peso del coste en la puntuación del día: 70 kcal de penalización por
+// cada euro de coste por ración de la combinación. Sin él, el plan de Muy
+// activo se iba a ~254 €/mes (por encima de los 250 €) porque a 3070 kcal
+// el plan necesita más cantidad y el redondeo a packs de la compra lo
+// empuja por encima del presupuesto. El peso es deliberadamente bajo
+// frente a la penalización por uso (100) para que el coste no aplaste la
+// variedad ni la precisión de kcal: con 70 el plan de Muy activo queda en
+// ~246 € y la precisión se mantiene (todos los días dentro de ±5 %).
+// Margen de desempate por coste [0021]: entre las combinaciones cuya
+// puntuación está a menos de 15 kcal de la mejor, se elige la más barata
+// (suma de costPerServing de las 4 recetas). El coste mensual real se
+// calcula por packs (toShoppingList), así que el coste por ración es una
+// aproximación suficiente para mantenerlo a raya.
+const COST_SCORE_WEIGHT = 70;
+const COST_TIEBREAK_KCAL = 15;
 
 const buildDayPlan = (
   dayNumber: number,
   availableRecipes: Record<MealType, Recipe[]>,
   input: GeneratorInput,
-  perPersonTarget: ReturnType<typeof defaultDailyTarget>
+  perPersonTarget: ReturnType<typeof defaultDailyTarget>,
+  kcalByRecipeId: Map<string, number>,
+  usageByMeal: Record<MealType, Map<string, number>>,
+  breakfastReserveKcalPerPerson: number
 ): DayPlan => {
+  // Presupuesto por franja (por persona). Al desayuno se le descuenta la
+  // kcal real de los boosters de ese día, que se añaden después sobre el
+  // desayuno (ver generateMonthlyPlan): así el total del día, con boosters
+  // incluidos, es el que se acerca al objetivo.
+  const mealBudgets = mealOrder.map(
+    (mealType) =>
+      perPersonTarget.calories * mealWeights[mealType] -
+      (mealType === "desayuno" ? breakfastReserveKcalPerPerson : 0)
+  );
+  const dayTarget = mealBudgets.reduce((sum, budget) => sum + budget, 0);
+  const lists = mealOrder.map((mealType) => availableRecipes[mealType]);
+
+  const costCombination = (chosen: Recipe[]): number =>
+    chosen.reduce((sum, recipe) => sum + recipe.budget.costPerServing, 0);
+
+  // Puntuación de una combinación: distancia del total al objetivo, más
+  // desviación por franja, más penalización por usos previos, más coste.
+  const scoreCombination = (chosen: Recipe[]): number => {
+    let score = 0;
+    let total = 0;
+    for (let index = 0; index < chosen.length; index++) {
+      const kcal = kcalByRecipeId.get(chosen[index].id) ?? 0;
+      total += kcal;
+      score += FRANJA_DEVIATION_WEIGHT * Math.abs(kcal - mealBudgets[index]);
+      // La penalización se topa en 3 usos solo en franjas con menos de 8
+      // recetas permitidas: ahí cada receta se usa 4+ veces en 30 días y
+      // sin tope la penalización (600) pesaría más que la distancia al
+      // objetivo, hundiendo la media diaria (p. ej. vegano Pasivo pasaba
+      // del 89,6 % al 97,2 % con el tope). Con 8+ recetas la variedad de
+      // 8 es alcanzable y la penalización no se topa, para que la rotación
+      // no se agote a mitad de mes.
+      const uses = usageByMeal[mealOrder[index]].get(chosen[index].id) ?? 0;
+      const cappedUses = lists[index].length < 8 ? Math.min(uses, 3) : uses;
+      score += USAGE_PENALTY_KCAL * cappedUses;
+    }
+    return score + Math.abs(total - dayTarget) + COST_SCORE_WEIGHT * costCombination(chosen);
+  };
+
+  // Dos pasadas sobre las combinaciones (13×13×12×10 ≈ 20.000 por día):
+  // primero la mejor puntuación, luego la más barata entre las
+  // casi-mejores. Sin almacenar combinaciones.
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (const first of lists[0]) {
+    for (const second of lists[1]) {
+      for (const third of lists[2]) {
+        for (const fourth of lists[3]) {
+          const score = scoreCombination([first, second, third, fourth]);
+          if (score < bestScore) {
+            bestScore = score;
+          }
+        }
+      }
+    }
+  }
+
+  let bestCombination: Recipe[] | null = null;
+  let bestCost = Number.POSITIVE_INFINITY;
+  let bestCombinationScore = Number.POSITIVE_INFINITY;
+  for (const first of lists[0]) {
+    for (const second of lists[1]) {
+      for (const third of lists[2]) {
+        for (const fourth of lists[3]) {
+          const chosen = [first, second, third, fourth];
+          const score = scoreCombination(chosen);
+          if (score > bestScore + COST_TIEBREAK_KCAL) {
+            continue;
+          }
+          const cost = costCombination(chosen);
+          if (cost < bestCost || (cost === bestCost && score < bestCombinationScore)) {
+            bestCombination = chosen;
+            bestCost = cost;
+            bestCombinationScore = score;
+          }
+        }
+      }
+    }
+  }
+
+  // generateMonthlyPlan ya garantiza que ninguna lista está vacía.
+  const selected = bestCombination as Recipe[];
+  for (let index = 0; index < selected.length; index++) {
+    const mealType = mealOrder[index];
+    usageByMeal[mealType].set(
+      selected[index].id,
+      (usageByMeal[mealType].get(selected[index].id) ?? 0) + 1
+    );
+  }
+
   const meals = mealOrder.map((mealType, index) => {
-    const recipesForMeal = availableRecipes[mealType];
-    const selectedRecipe = selectRecipeForDay(recipesForMeal, dayNumber, index);
+    const selectedRecipe = selected[index];
     const scaledIngredients = scaleRecipeIngredients(selectedRecipe, input.people, input.restrictions.glutenFree);
 
     return {
@@ -255,7 +406,7 @@ const buildDayPlan = (
       scaledIngredients,
       nutrients: ingredientsToNutrients(scaledIngredients),
       notes: [
-        `Objetivo aproximado del bloque: ${Math.round(perPersonTarget.calories * mealWeights[mealType] * input.people)} kcal.`,
+        `Objetivo aproximado del bloque: ${Math.round(mealBudgets[index] * input.people)} kcal.`,
         `Receta base: ${mealLabels[mealType]}.`
       ]
     };
@@ -468,6 +619,33 @@ const BOOSTER_COVERAGE_THRESHOLD = 90; // % de cobertura mensual por debajo de l
 const BOOSTER_MAX_DAILY_SHARE = 0.25; // tope conservador: 25 % del objetivo diario por persona
 const BOOSTER_MIN_GRAMS_PER_PERSON = 10; // dosis mínima practicable por persona y día
 const BOOSTER_GRAM_STEP = 5; // la dosis se redondea hacia abajo a múltiplos de 5 g
+// TOPE DE ENERGÍA [0021]: un booster no puede aportar más de 50 kcal/día
+// por persona. Antes el tope solo limitaba el nutriente reforzado y el
+// booster de zinc (165 g de garbanzos) añadía 271 kcal/día por sí solo;
+// los boosters sumaban ~370 kcal/día en Pasivo. Con el tope, si la dosis
+// calculada supera 50 kcal se rechaza ese candidato y se prueba el
+// siguiente; si ninguno cabe, ese nutriente queda sin refuerzo (como ya
+// ocurría con vitamina D/B12 vegana por el tope del 25 %). Consecuencia
+// medida [0021] (modos por defecto): sobreviven los boosters de vitamina D
+// (champiñones UV 35 g, ~8 kcal/día) y de calcio (leche 105–115 g, ~44–48
+// kcal/día) en los 4 modos, y de magnesio (cacao 20 g, ~46 kcal/día) solo
+// en Muy activo; zinc y vitamina E quedan sin refuerzo en los 4 modos
+// (sus candidatos eficaces cuestan 58–271 kcal/día). Coberturas finales:
+// vitamina D 41–58 %, vitamina E 56–64 %, calcio 98–101 %, zinc 58–85 %,
+// magnesio 85–98 % (antes: D 52–55 %, E 75–78 %, calcio 98–108 %, zinc
+// 100 %, magnesio 106–108 %). Es el compromiso elegido: mejor un
+// micronutriente algo bajo que +271 kcal/día.
+const BOOSTER_MAX_KCAL_PER_DAY = 50;
+// TOPE TOTAL DE ENERGÍA [0021]: todos los boosters juntos no pueden
+// aportar más de 100 kcal/día por persona. Con el tope por booster (50)
+// dos o tres boosters podían sumar 101,6 kcal/día (p. ej. leche 48,3 +
+// cacao 45,6 + champiñones 7,7 en Poco activo); el tope total lo garantiza
+// por construcción. Si un booster haría superar el total, se prueba el
+// siguiente candidato de ese nutriente y, si ninguno cabe, ese nutriente
+// queda sin refuerzo. El orden de prioridad es el de nutrientKeys: la
+// vitamina D (cobertura ~20-40 %) se refuerza antes que el magnesio, que
+// es el que se cae cuando el total no da para todo.
+const BOOSTER_MAX_TOTAL_KCAL_PER_DAY = 100;
 
 const nutrientBoosterCandidates: Record<string, string[]> = {
   vitaminD: ["uv_mushrooms", "egg", "sardines"],
@@ -506,25 +684,48 @@ const calculateBoosterGramsPerPerson = (
   const gramsForCap = ((BOOSTER_MAX_DAILY_SHARE * dailyTargetPerPerson) / per100g) * 100;
   const grams = Math.floor(Math.min(gramsForDeficit, gramsForCap) / BOOSTER_GRAM_STEP) * BOOSTER_GRAM_STEP;
 
-  return grams >= BOOSTER_MIN_GRAMS_PER_PERSON ? grams : null;
+  if (grams < BOOSTER_MIN_GRAMS_PER_PERSON) {
+    return null;
+  }
+
+  // Tope de energía [0021]: la dosis no puede aportar más de
+  // BOOSTER_MAX_KCAL_PER_DAY por persona y día; si lo supera, el llamador
+  // prueba el siguiente candidato de la lista.
+  const kcalPerDay = (food.nutrientsPer100g.calories * grams) / 100;
+  if (kcalPerDay > BOOSTER_MAX_KCAL_PER_DAY) {
+    return null;
+  }
+
+  return grams;
 };
 
-const applyBoosters = (
-  days: DayPlan[],
+// Decide qué boosters aplicar y con qué dosis (por persona y día), sin
+// tocar los días: es la primera mitad del antiguo applyBoosters. La
+// segunda mitad (applyBoosterPlan) aplica esta lista fija a unos días.
+// Separarlas permite [0021] calcular primero los boosters sobre un plan
+// base, reservar su kcal en el presupuesto de desayuno, regenerar los días
+// con esa reserva, volver a planificar sobre los nuevos totales (los
+// desayunos más ligeros pueden dejar algún nutriente por debajo del 90 %)
+// y aplicar la segunda lista a los días definitivos.
+// La selección es secuencial por nutriente y actualiza los totales
+// acumulados tras cada booster, para que el siguiente nutriente se evalúe
+// con la cobertura real ya reforzada (incluidos los nutrientes que cada
+// alimento aporta de propina).
+export interface PlannedBooster {
+  foodId: string;
+  gramsPerPerson: number;
+}
+
+const planBoosters = (
   monthlyTotals: ReturnType<typeof emptyNutrients>,
   monthlyTarget: ReturnType<typeof defaultDailyTarget>,
   input: GeneratorInput
-): { boostedDays: DayPlan[]; boostedTotals: ReturnType<typeof emptyNutrients> } => {
+): PlannedBooster[] => {
+  const boosters: PlannedBooster[] = [];
   let currentTotals = { ...monthlyTotals };
-  // Copia profunda de los ingredientes: al fusionar un booster con un
-  // ingrediente que ya existe en el desayuno no se debe mutar el día original.
-  const currentDays = days.map((day) => ({
-    ...day,
-    meals: day.meals.map((meal) => ({
-      ...meal,
-      scaledIngredients: meal.scaledIngredients.map((ingredient) => ({ ...ingredient }))
-    }))
-  }));
+  // Kcal/día por persona que ya aportan los boosters elegidos: el tope
+  // total de [0021] (100 kcal/día) se comprueba aquí, candidato a candidato.
+  let boosterKcalSoFar = 0;
   // Un mismo alimento solo se añade una vez como booster en todo el mes
   // (por ejemplo el huevo cubre vitamina D y B12, las almendras vitamina E
   // y magnesio): así no aparece duplicado en el mismo día.
@@ -555,7 +756,10 @@ const applyBoosters = (
     }
 
     // Primer candidato permitido por dieta/alergias, no usado ya como
-    // booster y con una dosis calculable y practicable.
+    // booster y con una dosis calculable y practicable (incluido el tope
+    // de kcal de [0021]: si la dosis supera 50 kcal/día, o si sumada a
+    // los boosters ya elegidos supera 100 kcal/día en total, se prueba el
+    // siguiente candidato).
     let chosenFoodId: string | null = null;
     let gramsPerPerson = 0;
     for (const candidate of candidates) {
@@ -564,6 +768,11 @@ const applyBoosters = (
       }
       const grams = calculateBoosterGramsPerPerson(candidate, nutrientKey, deficitPerPersonPerDay, dailyTargetPerPerson);
       if (grams === null) {
+        continue;
+      }
+      const candidateFood = foodMap[candidate];
+      const candidateKcal = candidateFood ? (candidateFood.nutrientsPer100g.calories * grams) / 100 : 0;
+      if (boosterKcalSoFar + candidateKcal > BOOSTER_MAX_TOTAL_KCAL_PER_DAY) {
         continue;
       }
       chosenFoodId = candidate;
@@ -576,36 +785,73 @@ const applyBoosters = (
     }
 
     boostedFoodIds.add(chosenFoodId);
+    boosters.push({ foodId: chosenFoodId, gramsPerPerson });
+    const chosenFood = foodMap[chosenFoodId];
+    if (chosenFood) {
+      boosterKcalSoFar += (chosenFood.nutrientsPer100g.calories * gramsPerPerson) / 100;
+    }
+    // Actualizar los totales acumulados con lo que aporta este booster en
+    // todo el mes, para que el siguiente nutriente se evalúe con la
+    // cobertura real ya reforzada.
+    const nutrientsPerDay = ingredientsToNutrients([{ foodId: chosenFoodId, grams: gramsPerPerson * input.people }]);
+    currentTotals = addNutrients(currentTotals, multiplyNutrients(nutrientsPerDay, input.days));
+  }
+
+  return boosters;
+};
+
+// Kcal por persona y día que aporta una lista de boosters planificados.
+const boosterKcalPerPersonPerDay = (boosters: PlannedBooster[]): number =>
+  boosters.reduce((sum, booster) => {
+    const food = foodMap[booster.foodId];
+    if (!food) {
+      return sum;
+    }
+    return sum + (food.nutrientsPer100g.calories * booster.gramsPerPerson) / 100;
+  }, 0);
+
+// Aplica una lista fija de boosters (planBoosters) a unos días: la dosis se
+// escala por personas y se añade al desayuno de cada día, fusionándose con
+// la línea existente si el desayuno ya lleva ese alimento.
+const applyBoosterPlan = (
+  days: DayPlan[],
+  boosters: PlannedBooster[],
+  input: GeneratorInput
+): { boostedDays: DayPlan[]; boostedTotals: ReturnType<typeof emptyNutrients> } => {
+  // Copia profunda de los ingredientes: al fusionar un booster con un
+  // ingrediente que ya existe en el desayuno no se debe mutar el día original.
+  const currentDays = days.map((day) => ({
+    ...day,
+    meals: day.meals.map((meal) => ({
+      ...meal,
+      scaledIngredients: meal.scaledIngredients.map((ingredient) => ({ ...ingredient }))
+    }))
+  }));
+
+  for (const booster of boosters) {
     // La dosis se escala por personas: el desayuno lleva la cantidad total
     // del hogar, no la de una sola persona.
-    const gramsPerDay = gramsPerPerson * input.people;
-    const nutrients = ingredientsToNutrients([{ foodId: chosenFoodId, grams: gramsPerDay }]);
+    const gramsPerDay = booster.gramsPerPerson * input.people;
+    const nutrients = ingredientsToNutrients([{ foodId: booster.foodId, grams: gramsPerDay }]);
 
-    let boostedDayCount = 0;
-    for (let dayIndex = 0; dayIndex < currentDays.length; dayIndex++) {
-      const breakfast = currentDays[dayIndex].meals.find(m => m.mealType === "desayuno");
-      if (breakfast) {
-        // Si el desayuno ya lleva ese alimento, se fusionan los gramos
-        // en la misma línea en vez de añadir el alimento dos veces.
-        const existing = breakfast.scaledIngredients.find((ingredient) => ingredient.foodId === chosenFoodId);
-        if (existing) {
-          existing.grams = round(existing.grams + gramsPerDay);
-        } else {
-          breakfast.scaledIngredients.push({ foodId: chosenFoodId, grams: gramsPerDay });
-        }
-        breakfast.nutrients = addNutrients(breakfast.nutrients, nutrients);
-        boostedDayCount++;
+    for (const day of currentDays) {
+      const breakfast = day.meals.find((meal) => meal.mealType === "desayuno");
+      if (!breakfast) {
+        continue;
       }
-    }
-
-    // Actualizar los totales acumulados tras cada booster, para que el
-    // siguiente nutriente se evalúe con la cobertura real ya reforzada.
-    if (boostedDayCount > 0) {
-      currentTotals = addNutrients(currentTotals, multiplyNutrients(nutrients, boostedDayCount));
+      // Si el desayuno ya lleva ese alimento, se fusionan los gramos
+      // en la misma línea en vez de añadir el alimento dos veces.
+      const existing = breakfast.scaledIngredients.find((ingredient) => ingredient.foodId === booster.foodId);
+      if (existing) {
+        existing.grams = round(existing.grams + gramsPerDay);
+      } else {
+        breakfast.scaledIngredients.push({ foodId: booster.foodId, grams: gramsPerDay });
+      }
+      breakfast.nutrients = addNutrients(breakfast.nutrients, nutrients);
     }
   }
 
-  const boostedDaysWithTotals = currentDays.map(day => {
+  const boostedDaysWithTotals = currentDays.map((day) => {
     const totals = day.meals.reduce((acc, meal) => addNutrients(acc, meal.nutrients), emptyNutrients());
     return { ...day, totals };
   });
@@ -631,11 +877,48 @@ export const generateMonthlyPlan = (input: GeneratorInput): MonthlyPlan => {
   const dailyTarget = multiplyNutrients(perPersonTarget, input.people);
   const monthlyTarget = multiplyNutrients(dailyTarget, input.days);
 
-  const days = Array.from({ length: input.days }, (_, index) => buildDayPlan(index + 1, availableRecipes, input, perPersonTarget));
+  // Kcal por ración (servings: 1) de cada receta permitida, calculadas una
+  // sola vez por generación para la selección por presupuesto [0021].
+  const kcalByRecipeId = new Map<string, number>();
+  for (const mealType of mealOrder) {
+    for (const recipe of availableRecipes[mealType]) {
+      kcalByRecipeId.set(recipe.id, ingredientsToNutrients(recipe.ingredients).calories);
+    }
+  }
 
-  const monthlyTotals = days.reduce((totals, day) => addNutrients(totals, day.totals), emptyNutrients());
+  // Genera los días con selección por presupuesto [0021]. El contador de
+  // usos es nuevo en cada llamada, así que las tres fases empiezan con la
+  // variedad a cero.
+  const buildDays = (breakfastReserveKcalPerPerson: number): DayPlan[] => {
+    const usageByMeal = mealOrder.reduce(
+      (accumulator, mealType) => {
+        accumulator[mealType] = new Map<string, number>();
+        return accumulator;
+      },
+      {} as Record<MealType, Map<string, number>>
+    );
+    return Array.from({ length: input.days }, (_, index) =>
+      buildDayPlan(index + 1, availableRecipes, input, perPersonTarget, kcalByRecipeId, usageByMeal, breakfastReserveKcalPerPerson)
+    );
+  };
 
-  const { boostedDays, boostedTotals } = applyBoosters(days, monthlyTotals, monthlyTarget, input);
+  // Fase 1 [0021]: días sin reserva y boosters planificados sobre sus
+  // totales. Fase 2: se regeneran los días descontando del presupuesto de
+  // desayuno la kcal real de esos boosters y se vuelve a planificar: los
+  // desayunos más ligeros de la fase 2 pueden dejar algún nutriente por
+  // debajo del 90 % que en la fase 1 no lo estaba (p. ej. el calcio en
+  // Pasivo, que sin esta segunda planificación quedaba sin refuerzo por
+  // usar totales obsoletos). Fase 3: días definitivos con la reserva de la
+  // segunda lista y esos mismos boosters aplicados.
+  const baseDays = buildDays(0);
+  const baseTotals = baseDays.reduce((totals, day) => addNutrients(totals, day.totals), emptyNutrients());
+  const firstBoosters = planBoosters(baseTotals, monthlyTarget, input);
+  const reservedDays = buildDays(boosterKcalPerPersonPerDay(firstBoosters));
+  const reservedTotals = reservedDays.reduce((totals, day) => addNutrients(totals, day.totals), emptyNutrients());
+  const boosters = planBoosters(reservedTotals, monthlyTarget, input);
+  const days = buildDays(boosterKcalPerPersonPerDay(boosters));
+
+  const { boostedDays, boostedTotals } = applyBoosterPlan(days, boosters, input);
 
   const nutrientProgress = buildProgress(boostedTotals, monthlyTarget);
   // La compra se calcula sobre los días CON boosters, para que los

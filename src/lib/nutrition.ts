@@ -60,7 +60,7 @@ export const emptyNutrients = (): NutrientSet => ({
 export const defaultDailyTarget = (): NutrientSet => ({
   calories: 2150,
   protein: 95,
-  carbs: 250,
+  carbs: 280,
   fat: 72,
   fiber: 30,
   vitaminA: 900,
@@ -80,14 +80,16 @@ export const defaultDailyTarget = (): NutrientSet => ({
 // mismos en todos los modos, sin escalar: se heredan de
 // defaultDailyTarget(). Los valores de "pasivo" son exactamente los de
 // defaultDailyTarget(), así que el plan por defecto no cambia.
-// NOTA PREEXISTENTE (no corregida aquí): los gramos de macros no suman
-// las kcal del objetivo (p. ej. 95 g proteína + 250 g hidratos + 72 g
-// grasa = 2028 kcal, no 2150); los macros son gramos fijos independientes.
+// COHERENCIA MACROS ↔ KCAL [0021]: los gramos de macros suman (4/4/9) el
+// objetivo de kcal de cada modo, con redondeo a gramos enteros: pasivo
+// 95×4 + 280×4 + 72×9 = 2148 (−2 kcal), poco_activo 2380 exacto, activo
+// 2690 exacto y muy_activo 136×4 + 400×4 + 103×9 = 3071 (+1 kcal). Antes
+// de [0021] sumaban un 5,7 % menos (p. ej. 2028 en vez de 2150).
 const lifestyleEnergyMacros: Record<LifestyleMode, { calories: number; protein: number; carbs: number; fat: number }> = {
-  pasivo: { calories: 2150, protein: 95, carbs: 250, fat: 72 },
-  poco_activo: { calories: 2380, protein: 105, carbs: 278, fat: 80 },
-  activo: { calories: 2690, protein: 119, carbs: 313, fat: 90 },
-  muy_activo: { calories: 3070, protein: 136, carbs: 357, fat: 103 }
+  pasivo: { calories: 2150, protein: 95, carbs: 280, fat: 72 },
+  poco_activo: { calories: 2380, protein: 105, carbs: 310, fat: 80 },
+  activo: { calories: 2690, protein: 119, carbs: 351, fat: 90 },
+  muy_activo: { calories: 3070, protein: 136, carbs: 400, fat: 103 }
 };
 
 export const lifestyleDailyTarget = (mode: LifestyleMode): NutrientSet => {
