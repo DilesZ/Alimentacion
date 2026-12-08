@@ -13,7 +13,7 @@ import {
   sortRecipesByLifestyle,
   summarizeDailyCoverage,
 } from "../src/lib/generator";
-import { lifestyleDailyTarget } from "../src/lib/nutrition";
+import { lifestyleDailyTarget, ingredientsToNutrients } from "../src/lib/nutrition";
 import { foodMap } from "../src/data/catalog";
 import type { DayPlan, GeneratorInput, LifestyleMode, MealType, NutrientKey, Recipe } from "../src/types";
 
@@ -376,11 +376,15 @@ describe("variantes de duración", () => {
 
 // Tabla exacta de objetivos diarios por modo (por persona y día); la fibra
 // (30 g) y los micronutrientes son iguales en todos los modos.
+// [0021] Los hidratos se subieron para que los macros sumen (4/4/9) la kcal
+// del objetivo: pasivo 95×4+280×4+72×9=2148 (−2), poco_activo 2380 exacto,
+// activo 2690 exacto, muy_activo 136×4+400×4+103×9=3071 (+1). Antes sumaban
+// un 5,7 % menos (p. ej. 2028 en vez de 2150).
 const lifestyleTargets: Record<LifestyleMode, { calories: number; protein: number; carbs: number; fat: number }> = {
-  pasivo: { calories: 2150, protein: 95, carbs: 250, fat: 72 },
-  poco_activo: { calories: 2380, protein: 105, carbs: 278, fat: 80 },
-  activo: { calories: 2690, protein: 119, carbs: 313, fat: 90 },
-  muy_activo: { calories: 3070, protein: 136, carbs: 357, fat: 103 },
+  pasivo: { calories: 2150, protein: 95, carbs: 280, fat: 72 },
+  poco_activo: { calories: 2380, protein: 105, carbs: 310, fat: 80 },
+  activo: { calories: 2690, protein: 119, carbs: 351, fat: 90 },
+  muy_activo: { calories: 3070, protein: 136, carbs: 400, fat: 103 },
 };
 
 describe("objetivo diario por modo de vida [0020]", () => {
@@ -404,7 +408,7 @@ describe("objetivo diario por modo de vida [0020]", () => {
     const target = lifestyleDailyTarget("pasivo");
     assert.equal(target.calories, 2150);
     assert.equal(target.protein, 95);
-    assert.equal(target.carbs, 250);
+    assert.equal(target.carbs, 280);
     assert.equal(target.fat, 72);
   });
 });
@@ -427,7 +431,7 @@ describe("generación con modo de vida [0020]", () => {
     assert.equal(passive.dailyTarget.calories, 2150);
     assert.equal(veryActive.dailyTarget.calories, 3070);
     assert.equal(veryActive.dailyTarget.protein, 136);
-    assert.equal(veryActive.dailyTarget.carbs, 357);
+    assert.equal(veryActive.dailyTarget.carbs, 400);
     assert.equal(veryActive.dailyTarget.fat, 103);
     assert.equal(passive.monthlyTarget.calories, 2150 * 30);
     assert.equal(veryActive.monthlyTarget.calories, 3070 * 30);
@@ -602,5 +606,176 @@ describe("ordenación de recetas por modo de vida [0020]", () => {
       sortRecipesByLifestyle([asian, mediterranean], "activo", []).map((recipe) => recipe.id),
       ["test-igual-asi", "test-igual-med"],
     );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Ajuste del generador a la kcal objetivo [0021]
+// ---------------------------------------------------------------------------
+//
+// Causa raíz (medida en la investigación [0021]): el generador no tenía
+// ningún presupuesto de kcal — elegía recetas por round-robin y los
+// boosters añadían ~370 kcal/día sin contabilizar energía. Pasivo salía al
+// 138 % del objetivo (2976 de media) y Muy activo al 91 % (2786), con el
+// mismo plan en Activo y Muy activo. Ahora la selección es por presupuesto
+// (elección conjunta del día contra el objetivo, con reserva de la kcal de
+// los boosters en el desayuno) y cada booster tiene un tope de 50 kcal/día.
+//
+// Cifras medidas con el input por defecto y preferencias vacías (este
+// archivo de tests): medias 2152/2378/2683/3052 kcal (100,1 %/99,9 %/
+// 99,7 %/99,4 %), todos los días dentro de ±5 %, boosters 52/56/56/100
+// kcal/día (máx. 99,5, garantizado por el tope total de 100) y costes
+// 202/210/222/246 €. Con las preferencias de la UI (["mediterranea",
+// "rapido"]) las cifras son las mismas salvo el redondeo.
+
+// Kcal media diaria de un plan, y kcal/día aportadas por los boosters:
+// total del día menos la suma de las recetas base escaladas por personas
+// (los boosters solo añaden alimentos al desayuno).
+const meanDailyKcal = (plan: ReturnType<typeof generateMonthlyPlan>): number =>
+  plan.days.reduce((sum, day) => sum + day.totals.calories, 0) / plan.days.length;
+
+const boosterKcalPerDay = (plan: ReturnType<typeof generateMonthlyPlan>, input: GeneratorInput): number => {
+  let boosterTotal = 0;
+  for (const day of plan.days) {
+    let base = 0;
+    for (const meal of day.meals) {
+      base += ingredientsToNutrients(
+        meal.recipe.ingredients.map((ingredient) => ({ ...ingredient, grams: ingredient.grams * input.people })),
+      ).calories;
+    }
+    boosterTotal += day.totals.calories - base;
+  }
+  return boosterTotal / plan.days.length;
+};
+
+// Receta más energética permitida por franja (techo del día alcanzable con
+// el catálogo y las restricciones dadas): suma de los máximos por franja.
+const maxAchievableDayKcal = (input: GeneratorInput): number => {
+  const allowed = getAllowedRecipesByMeal(input);
+  return mealTypes.reduce((sum, mealType) => {
+    const kcal = allowed[mealType].map(
+      (recipe) => ingredientsToNutrients(recipe.ingredients).calories,
+    );
+    return sum + Math.max(...kcal);
+  }, 0);
+};
+
+describe("el plan generado se acerca al objetivo de kcal en los 4 modos [0021]", () => {
+  for (const mode of Object.keys(lifestyleTargets) as LifestyleMode[]) {
+    const target = lifestyleTargets[mode].calories;
+    const plan = generateMonthlyPlan({ ...defaultInput, lifestyle: mode });
+
+    it(`media diaria del modo ${mode} dentro de ±5 % (${target} kcal)`, () => {
+      const mean = meanDailyKcal(plan);
+      assert.ok(
+        Math.abs(mean - target) / target <= 0.05,
+        `media ${mean.toFixed(1)} fuera de ±5 % de ${target}`,
+      );
+    });
+
+    it(`cada día del modo ${mode} dentro de ±15 % (${target} kcal)`, () => {
+      for (const day of plan.days) {
+        assert.ok(
+          Math.abs(day.totals.calories - target) / target <= 0.15,
+          `día ${day.day}: ${day.totals.calories} kcal fuera de ±15 % de ${target}`,
+        );
+      }
+    });
+
+    it(`los boosters del modo ${mode} aportan como mucho 100 kcal/día`, () => {
+      const boosterKcal = boosterKcalPerDay(plan, { ...defaultInput, lifestyle: mode });
+      assert.ok(boosterKcal <= 100, `boosters ${boosterKcal.toFixed(1)} kcal/día, más de 100`);
+    });
+
+    it(`cada franja del modo ${mode} usa al menos 8 recetas distintas en 30 días`, () => {
+      for (const mealType of mealTypes) {
+        const distinct = new Set(
+          plan.days.map((day) => day.meals.find((meal) => meal.mealType === mealType)!.recipe.id),
+        ).size;
+        assert.ok(distinct >= 8, `${mealType} usa solo ${distinct} recetas distintas`);
+      }
+    });
+
+    it(`la compra del modo ${mode} sigue dentro del presupuesto (250 €)`, () => {
+      assert.ok(
+        plan.totalEstimatedCost <= 250,
+        `coste ${plan.totalEstimatedCost} € por encima de 250 €`,
+      );
+    });
+  }
+
+  it("los macros de cada modo suman su kcal objetivo (±2 kcal por el redondeo a gramos enteros)", () => {
+    for (const mode of Object.keys(lifestyleTargets) as LifestyleMode[]) {
+      const target = lifestyleDailyTarget(mode);
+      const fromMacros = target.protein * 4 + target.carbs * 4 + target.fat * 9;
+      assert.ok(
+        Math.abs(fromMacros - target.calories) <= 2,
+        `${mode}: macros suman ${fromMacros} kcal frente a ${target.calories} kcal`,
+      );
+    }
+  });
+});
+
+describe("dietas restrictivas y techo del catálogo [0021]", () => {
+  it("el plan vegano en pasivo queda dentro de ±5 % y en poco_activo dentro de ±10 %", () => {
+    // Vegano Pasivo 97,2 % y Poco activo 93,2 % (medidos): el subconjunto
+    // permitido es pequeño (5/7/3/5 recetas por franja) y la media se
+    // resiente, pero sigue dentro de la tolerancia documentada.
+    const passive = generateMonthlyPlan({ ...veganInput, lifestyle: "pasivo" });
+    const meanPassive = meanDailyKcal(passive);
+    assert.ok(
+      Math.abs(meanPassive - 2150) / 2150 <= 0.05,
+      `vegano pasivo: media ${meanPassive.toFixed(1)} fuera de ±5 % de 2150`,
+    );
+    const littleActive = generateMonthlyPlan({ ...veganInput, lifestyle: "poco_activo" });
+    const meanLittle = meanDailyKcal(littleActive);
+    assert.ok(
+      Math.abs(meanLittle - 2380) / 2380 <= 0.1,
+      `vegano poco_activo: media ${meanLittle.toFixed(1)} fuera de ±10 % de 2380`,
+    );
+  });
+
+  it("el plan vegano no puede llegar a 2690 ni a 3070 kcal: techo del catálogo", () => {
+    // La receta vegana más energética por franja suma 529+725+469+582 =
+    // 2305 kcal/día como máximo: Activo (2690) y Muy activo (3070) son
+    // inalcanzables sin inventar recetas ni usar la media_manana (5
+    // recetas que mealOrder no sirve). No es un fallo del ajuste: es el
+    // techo del catálogo permitido. Activo y Muy activo generan por eso
+    // el mismo plan vegano.
+    const ceiling = maxAchievableDayKcal(veganInput);
+    assert.ok(ceiling < 2690, `techo vegano ${ceiling} debería estar por debajo de 2690`);
+    assert.ok(ceiling < 3070, `techo vegano ${ceiling} debería estar por debajo de 3070`);
+    const active = generateMonthlyPlan({ ...veganInput, lifestyle: "activo" });
+    const veryActive = generateMonthlyPlan({ ...veganInput, lifestyle: "muy_activo" });
+    assert.deepEqual(
+      veryActive.days.map((day) => day.meals.map((meal) => meal.recipe.id)),
+      active.days.map((day) => day.meals.map((meal) => meal.recipe.id)),
+      "vegano activo y muy_activo generan el mismo plan: el techo manda",
+    );
+  });
+
+  it("el plan sin gluten llega a ±5 % hasta activo y a ±10 % en muy_activo", () => {
+    // Sin gluten Pasivo 99,7 %, Poco activo 98,6 %, Activo 96,6 % y Muy
+    // activo 92,1 % (medidos): en Muy activo el techo del catálogo
+    // permitido (~2949 kcal/día como máximo) impide llegar a 3070.
+    for (const [mode, tolerance] of [
+      ["pasivo", 0.05],
+      ["poco_activo", 0.05],
+      ["activo", 0.05],
+      ["muy_activo", 0.1],
+    ] as Array<[LifestyleMode, number]>) {
+      const input = {
+        ...defaultInput,
+        restrictions: { vegetarian: false, vegan: false, glutenFree: true, allergies: [] },
+        lifestyle: mode,
+      };
+      const plan = generateMonthlyPlan(input);
+      const mean = meanDailyKcal(plan);
+      const target = lifestyleTargets[mode].calories;
+      assert.ok(
+        Math.abs(mean - target) / target <= tolerance,
+        `sin gluten ${mode}: media ${mean.toFixed(1)} fuera de ±${tolerance * 100} % de ${target}`,
+      );
+    }
   });
 });
