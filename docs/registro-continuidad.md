@@ -54,6 +54,95 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0024] 2026-12-08 - feat: día libre «Comer fuera» con reequilibrio en lo que queda de mes
+
+### Contexto previo
+
+David entra en la web y no puede cambiar un día para que el resto del mes compense un día en que come algo distinto (chino, Burger King, Telepizza). Verificado antes de empezar: la app solo permite «Cambiar receta» por otra receta del catálogo (overrides `"día:tipoComida" -> id` en localStorage, aplicados en `CalendarPage`/`HomePage`/`ShoppingPage` vía `applyOverridesToDays`) y el modo de vida es global para todo el mes. No existía día libre ni reequilibrio mensual. David aprobó el 2026-12-08 a las 21:35 CET la opción de día libre con reequilibrio en lo que queda de mes. Base: main HEAD `a6dd0a63` ([0023], 63 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 72/72 en verde, `npm run build` OK; medidas en `~/workspace/alimentacion-0024/medidas-0024-final.txt` (entrada `medidas-entry.ts`).
+
+### Cambios realizados
+
+- Archivo: `src/types.ts`
+- Lineas afectadas: `40-78` (tipos y constantes nuevos), `254-261` (`MonthlyPlan`)
+- Tipo de cambio: edicion
+- Detalle tecnico: `EatOutMealType` (`"comida" | "cena"`), `EatOutPresetId`, `EatOutPreset`, `EAT_OUT_PRESETS` (chino 900, burger_king 1100, telepizza 1000 kcal por persona), `EatOutDay`, `EAT_OUT_MIN_KCAL = 300`, `EAT_OUT_MAX_KCAL = 2500`, `EAT_OUT_REBALANCE_FLOOR_KCAL = 1500`, `EAT_OUT_STORAGE_KEY = "alimentacion:eat-out-v1"`; `MonthlyPlan` gana `eatOuts: EatOutDay[]` y `dailyTargetsPerPerson: number[]` (objetivo de kcal por persona usado cada día, longitud = días del mes).
+
+- Archivo: `src/lib/generator.ts`
+- Lineas afectadas: `1-fin` (reescritura de `buildDayPlan` y `generateMonthlyPlan`, helpers nuevos)
+- Tipo de cambio: edicion
+- Detalle tecnico: `sanitizeEatOuts` (descarta días fuera de rango, desayuno/merienda y presets desconocidos; último gana por hueco día+franja; kcal canónicas por preset; personalizado recortado a 300–2500; ordenado por día, comida antes que cena); `EAT_OUT_RECIPE_ID_PREFIX = "eat-out-"`, `isEatOutRecipe()`, `eatOutPresetLabel()`, `buildEatOutRecipe()` (título «Burger King (comer fuera)», 0 min, tag `comer-fuera`, sin ingredientes) y `buildEatOutMealEntry()` (solo kcal, resto de nutrientes a 0, nota «Comer fuera: … · N kcal por persona. Macros no estimados.»); `boosterTargetMealForDay()` (comida → cena → merienda → desayuno); `buildDayPlan` ahora recibe el objetivo de ese día, la reserva de boosters y las franjas fijas — las franjas fijas no se descuentan del objetivo, las libres mantienen sus pesos normales, y la enumeración de combinaciones es recursiva solo sobre las franjas libres (`forEachCombination`); `applyOverridesToDays` ignora los overrides sobre una franja externa (vuelven al quitar el día libre); `applyBoosterPlan` usa `boosterTargetMealForDay` por día; `generateMonthlyPlan(input, eatOuts = [])` genera en orden secuencial con `buildDays(reserve)`: objetivo del día = presupuesto restante / días restantes con suelo 1500, resta la kcal real de cada día (recetas + comida externa + reserva de boosters); la estructura de 3 fases de boosters de [0021]/[0022] se conserva y el plan devuelto incluye `eatOuts` saneados y `dailyTargetsPerPerson`.
+
+- Archivo: `src/app/PlannerProvider.tsx`
+- Lineas afectadas: `1-fin` (imports, `emptyPlan`, `storedEatOuts`, estado `eatOuts`, `generatePlan`, `applyEatOuts`, contexto)
+- Tipo de cambio: edicion
+- Detalle tecnico: los días libres viven en el Provider, persistentes en `localStorage` con `usePersistentState(EAT_OUT_STORAGE_KEY, [])`; se leen al inicio (saneados con 31 días, el máximo, para no perder un día 31 al recargar con un plan de 30 días; `generateMonthlyPlan` re-sanea con los días reales) y el plan inicial se genera con ellos. `applyEatOuts(nextEatOuts)` sanea, guarda y regenera con el MISMO objeto `plan.input`, así que marcar o quitar un día libre conserva los cambios manuales de receta; solo «Generar nuevo plan» (input nuevo) los borra. El contexto expone `eatOuts` y `applyEatOuts`.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `1-fin` (imports, estado del formulario, helpers, hero, tira de días, detalle del día, tarjetas de comida)
+- Tipo de cambio: edicion
+- Detalle tecnico: estado `eatOutTarget`, `eatOutPreset` (por defecto `burger_king`), `eatOutKcal` (por defecto `"1100"`); helpers `eatOutFor`, `openEatOutForm` (prellena desde el día libre existente o por defecto), `saveEatOut` (personalizado recortado a 300–2500, preset con kcal canónicas), `removeEatOut`, `rebalanceSummary` (useMemo: primer día libre, días restantes y su objetivo medio, exceso mensual). El efecto que limpia los overrides pasa de `plan.days` a `plan.input` (mismo cambio en Inicio). Hero con la lista de días libres, «Los N días restantes bajan a una media de X kcal/día por persona para compensar» (o «Es el último día del mes: no hay días restantes para compensar») y el exceso mensual si el suelo o el último día impiden compensar. La tira de días compara cada día con SU objetivo reequilibrado (hogar) y marca los días libres. El detalle del día usa `selectedDayTargetHousehold` (definido después de `peopleCount` para evitar un error TDZ) en la barra de macros y el «% del objetivo diario de X kcal», con «(reequilibrado por comer fuera)» cuando difiere. La tarjeta de comida externa muestra la pastilla «Comer fuera · Burger King · 1100 kcal», solo kcal + «Macros no estimados» y «Sin ingredientes del plan: esta comida no se compra»; botones «Cambiar comer fuera» / «Quitar comer fuera»; en comida/cena normales, botón «Comer fuera» además de «Cambiar receta». Formulario con `<select>` de sitio, número de kcal si es Personalizado, aviso de macros no estimados y botones «Guardar comer fuera» / «Cancelar» (ids `eat-out-preset-<día>-<franja>` / `eat-out-kcal-<día>-<franja>` con `htmlFor`).
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: `1-fin` (import, efecto de overrides, `dayTarget`, tarjetas de comida)
+- Tipo de cambio: edicion
+- Detalle tecnico: la comida externa se ve con pastilla «Comer fuera», solo kcal + «Macros no estimados» y «Sin ingredientes del plan: esta comida no se compra», sin botón «Cambiar» (enlace «Cambiar o quitar en el calendario» a `/calendario`); el anillo de kcal usa el objetivo reequilibrado de ese día (`plan.dailyTargetsPerPerson[selectedDay - 1]`, con fallback al objetivo del modo), los objetivos de macros no cambian; el efecto que limpia los overrides pasa de `plan.days` a `plan.input`.
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Lineas afectadas: aviso nuevo junto al de overrides
+- Tipo de cambio: edicion
+- Detalle tecnico: aviso «La lista no incluye las comidas fuera de casa (N día(s) libre(s))» cuando `plan.eatOuts.length > 0`. La lista ya las excluía: `buildShoppingFromDays` solo suma ingredientes y la comida externa no tiene.
+
+- Archivo: `test/generator.test.ts`
+- Lineas afectadas: `1-fin` (imports) y bloque nuevo al final
+- Tipo de cambio: edicion
+- Detalle tecnico: 9 tests nuevos en el describe «comer fuera con reequilibrio mensual [0024]» (72 en total): presets y solo-kcal; mes dentro de ±2 % con bajada de objetivo; varios días libres en orden cronológico; último día sin reequilibrio; suelo de 1500 con 5 cenas de 2500 kcal; `sanitizeEatOuts` (fuera de rango, duplicados, recortes); boosters que cambian a la cena con comida externa en la comida; overrides combinados (ignorado en la franja externa, activo en otro hueco); sin días libres los objetivos son los del modo. El plan de Burger King día 10 se genera una sola vez en el cuerpo del describe y se comparte entre sus tests (cada generación tarda ~2,4 s; la suite completa tarda ~112 s).
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Lineas afectadas: `README.md` (punto [0024] y tests 54 → 72), `CHANGELOG.md` (entrada [0024] con tabla de medidas), `docs/manual-usuario.md` (sección «Comer fuera»), `docs/tecnica.md` (puntos 3 y 6 del algoritmo + sección «Día libre»), `docs/registro-continuidad.md` (esta entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: el reequilibrio se explica con el ejemplo real medido (cena Burger King día 10 en Pasivo: día 2503 kcal, 116,4 %; días 11–30 a 2122 kcal/día de media; mes 64501/64500, 100,0 %) y la limitación de macros no estimados con su efecto en la proteína de ese día (73,7 g de 95 g con cena externa; 48,9 g con comida externa).
+
+### Razones del cambio
+
+- David pidió poder marcar un día como comer fuera (chino, Burger King, Telepizza) y que el resto del mes se reequilibre para compensarlo; eligió la opción de día libre con reequilibrio en lo que queda de mes frente a solo cambiar la receta de ese día.
+- El objetivo mensual no cambia: es el compromiso que pidió (compensar, no saltarse el plan).
+- La comida externa solo aporta kcal porque inventar macros de un menú de restaurante sería fabricar datos; la UI lo dice en Inicio, Calendario, el manual y la técnica.
+
+### Problemas resueltos
+
+- No había forma de registrar un día fuera del plan sin romper el mes: «Cambiar receta» solo sustituye por otra receta del catálogo y no reequilibra nada.
+- El generador de [0021] elegía cada día contra un objetivo fijo; ahora el objetivo varía por día sin tocar la lógica de selección (solo se le pasa el objetivo de ese día y las franjas fijas).
+- Los boosters podían caer en la comida externa (que no se compra): ahora van a la siguiente franja libre.
+
+### Decisiones tecnicas tomadas
+
+- Estado en `PlannerProvider` (no solo en `CalendarPage`): Inicio, Calendario y Compras ven el mismo plan efectivo; la clave de localStorage es nueva (`alimentacion:eat-out-v1`) para no mezclar con los overrides.
+- Las franjas fijas no se descuentan del objetivo del día: las franjas libres mantienen sus pesos normales (7/34/24/35) y el exceso del día libre es lo que absorben los días posteriores. Alternativa descartada: descontar la kcal externa del objetivo y repartir el resto entre las franjas libres (habría inflado o desinflado las otras comidas de ese mismo día).
+- Suelo de 1500 kcal/persona/día: por debajo no se considera un día completo de plan; si impide compensar, el mes queda por encima y la UI lo muestra, en vez de generar días imposibles.
+- Solo comida o cena: el desayuno es ligero (~184 kcal) y la merienda no es una comida de restaurante habitual; ampliarlo es un cambio pequeño (`EatOutMealType` + `canEatOut` en Calendario + `sanitizeEatOuts`) si David lo pide.
+- `dailyTargetsPerPerson` en `MonthlyPlan` (no recalcularlo en cada página): es la fuente única del objetivo de cada día para el anillo de Inicio y el detalle del Calendario.
+- El efecto que limpia los overrides se ancla a `plan.input` (no a `plan.days`): marcar un día libre regenera el plan con el mismo input, así que los cambios manuales se conservan; solo «Generar nuevo plan» los borra. Primera versión anclada a `plan.days` los borraba al marcar un día libre (detectado al revisar el flujo, antes de los tests).
+
+### Dependencias anadidas o eliminadas
+
+- ninguna.
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Comprobación visual en navegador (escritorio 1920 px y móvil ~886 px) de las 4 rutas tras la subida: formulario «Comer fuera», aviso de reequilibrio, anillo de Inicio con objetivo reequilibrado y aviso de Compras. La hace el agente principal tras la aprobación de subida de David.
+- Valorar ampliar el día libre a desayuno/merienda si David lo pide.
+- El workflow de CI (`.github/workflows/ci.yml`) sigue pendiente porque la app de GitHub no tiene permiso workflows; el archivo está preparado en `workspace/alimentacion-0008/ci.yml` para añadirlo manualmente desde la web de GitHub.
+
+### Estado del proyecto
+
+- La [0024] está preparada en local (`~/workspace/alimentacion-0024/work/`, con `stage/` y `upload.py` pendientes de copiar/adaptar) y NO subida: a la espera de la aprobación de subida de David. `npm test` 72/72 en verde, `npm run build` OK. Medidas: sin días libres el plan no cambia (medias 2151/2380/2690/3070 kcal, 100,0 % en los 4 modos, 30/30 días dentro de ±5 %; vegano-Pasivo vuelve a 30/30; compra 206/210/220/236 €); con cena Burger King el día 10 en Pasivo el mes queda en 64501/64500 kcal (100,0 %) y los días 11–30 bajan a 2122 kcal/día de media; en Activo 80695/80700 (100,0 %); con tres días libres el mes queda en 100,0 % y la proteína mensual baja a 99,4 %; día libre el último día: mes 100,6 % (te pasas 381 kcal); cinco cenas de 2500 kcal: suelo de 1500 y mes en 111,1 %. La vista móvil (~886 px) sigue sin verificar en este chat (ventana fija en 1920 px).
+
+---
+
 ## [0023] 2026-12-08 - fix: títulos duplicados, pastilla «Airfryer» en Inicio y Calendario, y «·» colgando en metadatos
 
 ### Contexto previo
