@@ -54,6 +54,100 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0023] 2026-12-08 - fix: títulos duplicados, pastilla «Airfryer» en Inicio y Calendario, y «·» colgando en metadatos
+
+### Contexto previo
+
+La comprobación visual en escritorio (1920 px) tras la [0022] confirmó el cambio (hero «Todas se cocinan en airfryer», pastilla «Airfryer» en Recetas, pasos con 180 °C y tiempos, sin recetas antiguas, desayuno de 162 kcal y día en 2158/2150 kcal, 100 %, Compras 35 productos y 212 €, sin desbordamiento horizontal) y dejó 3 defectos: título duplicado «Tostada en airfryer con huevo y queso» en dos recetas de merienda distintas (snack-galletas-leche y snack-yogur-fruta, 702 y 742 kcal), falta la pastilla «Airfryer» en las tarjetas de Inicio y Calendario, y un «·» colgando al final de la línea de metadatos al saltar de línea. La primera visita a Recetas leyó «90 recetas disponibles» y las siguientes repetidamente 68 (la cifra correcta); no se reprodujo. La vista móvil (~886 px) quedó sin verificar porque la ventana del navegador estaba fija en 1920 px. El 2026-12-08 a las 20:39 CET David aprobó corregir estos defectos como [0023]. Base: main HEAD `2bfc3370` ([0022]); los 6 archivos de trabajo se verificaron byte a byte contra main con `get_file_contents` antes de tocar nada. Sin subir nada a GitHub ni a Vercel: trabajo preparado y probado en local, pendiente de aprobación de subida.
+
+### Cambios realizados
+
+- Archivo: `src/data/catalog.ts`
+- Lineas afectadas: `922-927` (snack-yogurt), `968-973` (snack-barrita), `1350-1357` (snack-fruta-chocolate), `1381-1388` (snack-yogur-fruta)
+- Tipo de cambio: edición
+- Detalle tecnico: la auditoría de los 68 títulos encontró 4 duplicados exactos, no solo el de la tostada. Se renombra una receta de cada par, con los mismos IDs: `snack-yogur-fruta` → «Tostada en airfryer con huevo, queso y patata» (lleva patata, 130 g, y menos queso, 60 g, que `snack-galletas-leche`; solo título); `snack-fruta-chocolate` → «Manzana asada en airfryer con cacao y almendras» (cacao 10 g, almendras 30 → 20 g; el ID ya apuntaba a chocolate; paso 2 actualizado con el cacao); `snack-barrita` → «Plátano asado en airfryer con cacao y chía» (chía 15 g; la avena no vale: tiene gluten y no es vegana, rompería las etiquetas vegano/sin_gluten de la receta; paso 2 actualizado); `snack-yogurt` → «Garbanzos crujientes en airfryer para picar» (ración pequeña de media mañana, 150 g, frente a los 360 g de `snack-barrita-leche`; solo título). Los comentarios [0023] van ANTES de cada `recipe(`, no entre el ID y el título: un comentario entre argumentos es válido en JS pero ciega los greps de auditoría de títulos. Verificado con script: 68 recetas, 0 duplicados exactos y 0 normalizados (sin tildes/mayúsculas).
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: `1` (import `Fragment`), `340-350` (nombres de ingredientes), `356-397` (badges, meta, ingredientes)
+- Tipo de cambio: edición
+- Detalle tecnico: pastilla «Airfryer» en las tarjetas de comida (una sola vez, si la receta lleva el tag; las 68 lo llevan), tras el badge del tipo de comida. Causa: los badges se construyen a mano desde booleanos derivados (`isVeg`, `isGlutenFree`) y nunca se renderiza `recipe.tags`, donde vive «airfryer»; Recetas sí lo muestra porque renderiza los tags con `visibleTags`. Meta de la comida en `.meta-item` (ver `styles.css`). Lista de ingredientes: ya no se une con `join(" · ")` (mismo «·» colgando); cada nombre va en su `.meta-item` con el «·» por delante salvo el primero, y el «+N más» como último item.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `265-274` (resumen del día), `301-321` (badges y meta del detalle)
+- Tipo de cambio: edición
+- Detalle tecnico: pastilla «Airfryer» en las tarjetas del detalle del día, misma causa que en Inicio (la tarjeta solo renderizaba el badge del tipo de comida y nunca `recipe.tags`); los badges van en un `<p>` para que queden en línea, como en Inicio (antes el badge era hijo directo del grid `.meal-card__body`). Meta de 4 datos (min, kcal, proteína, fibra) y resumen del día en `.meta-item`.
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: `222-236` (meta de la tarjeta)
+- Tipo de cambio: edición
+- Detalle tecnico: el separador «·» era un span suelto dentro de `.recipe-card__meta` (flex con wrap), así que podía partir la línea justo después de él («15 min · 162 kcal ·»). Ahora cada dato va en su `.meta-item` con el «·» por delante salvo el primero, con el separador en un span `aria-hidden` como antes.
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: `370-384` (nueva regla `.meta-item`)
+- Tipo de cambio: edición
+- Detalle tecnico: `.meta-item { white-space: nowrap; }`. Cada dato de una línea de metadatos (con su separador «·» por delante, salvo el primero) no se rompe por dentro: la línea solo puede partirse ENTRE datos, nunca después de un separador, así que el «·» no queda colgando al final de línea ni solo al principio de la siguiente. Sin `overflow-x: hidden`: el salto sigue existiendo, pero siempre entre datos completos. Una línea puede empezar por «· 162 kcal», que es el comportamiento tipográfico estándar del separador.
+
+- Archivo: `test/generator.test.ts`
+- Lineas afectadas: `897-927` (nuevo describe)
+- Tipo de cambio: edición
+- Detalle tecnico: 61 → 63 tests, todos en verde. Nuevos [0023]: ningún título se repite (ni exacto ni normalizado sin tildes/mayúsculas) y las 4 recetas renombradas tienen el título que refleja sus ingredientes (fijado por ID).
+
+- Archivo: `README.md`, `CHANGELOG.md`
+- Tipo de cambio: edición
+- Detalle tecnico: `README.md`: punto [0023] en «Cambios realizados». `CHANGELOG.md`: entrada [0023] con tabla de medias y trade-offs. `docs/tecnica.md` y `docs/manual-usuario.md` no se tocan: no documentan el renderizado de badges ni de metadatos (sin menciones a `visibleTags`, badges o «·»).
+
+### Razones del cambio
+
+- Dos recetas distintas con el mismo título son indistinguibles en Recetas, Inicio y Calendario aunque tengan kcal y precio distintos; el usuario las ve como un error de la app.
+- La pastilla «Airfryer» es la marca visual de la [0022] y faltaba justo en las dos vistas principales (Inicio y Calendario); en Recetas ya estaba.
+- El «·» colgando es el mismo defecto de composición que la [0011] ya corrigió en parte («3 min626 kcal»): los separadores no pueden ser tokens sueltos que partan la línea.
+
+### Problemas resueltos
+
+- 4 títulos duplicados (la auditoría encontró 3 pares más además del reportado).
+- Pastilla «Airfryer» ausente en Inicio y Calendario.
+- «·» colgando en las metadatos de las tarjetas (Recetas, Inicio, Calendario), el resumen del día de Calendario y la lista de ingredientes de Inicio.
+
+### Decisiones tecnicas tomadas
+
+- Renombrar por ingredientes reales, no por adornos: donde había una diferencia real (patata, cacao, chía, ración) el título la refleja; donde no la había (garbanzos 150 g frente a 360 g) se usa el rol («para picar») en vez de inventar un ingrediente.
+- `snack-barrita` lleva chía y no avena: la avena tiene gluten y no es vegana, y habría roto las etiquetas vegano/sin_gluten de la receta y el test de permitidas por franja y dieta. La chía es vegana, sin gluten y sin alérgenos.
+- No se extrae un componente compartido de metadatos ni se tocan Recetas más allá de su meta: el arreglo es local a cada página y usa la clase CSS compartida `.meta-item` como único punto común.
+- No se tocan los textos con « · » de los heroes, las listas de «Cambiar receta» ni Compras: mismo patrón, pero no son líneas de metadatos de tarjetas y no fueron defectos observados; quedan como ocurrencias conocidas, no como defectos.
+- Conteo «90 recetas»: investigado, sin arreglo inventado (ver abajo).
+
+### Investigación del conteo 90/68 (sin cambio)
+
+- Ambos contadores de Recetas leen el mismo array: el hero usa `recipes.length` y la lista `filteredRecipes.length` (sin filtros, igual a `recipes.length`). El catálogo importado tiene 68 recetas (`recipes.length === 68` en tests y en medidas).
+- No hay ningún otro origen de recetas: ni segundo catálogo, ni fusión con `localStorage` (solo guarda overrides del calendario, semana y carrito), ni recetas de usuario.
+- El service worker (`public/sw.js`, registrado en `src/main.tsx`) es network-first en navegaciones (el HTML siempre es fresco) y cache-first solo en recursos estáticos, pero los JS de Vite llevan hash de contenido nuevo en cada despliegue, así que un despliegue nuevo no puede servirse con el JS viejo cacheado; solo puede servir bundles ya servidos antes. En el historial del repo el catálogo ha tenido 50 recetas (antes de [0008]) o 68 (desde [0008]), nunca 90.
+- La primera visita del navegador fue a las 19:37-19:38 UTC, justo cuando terminaba la subida de la [0022] (último commit 19:34 UTC, despliegue READY después): la hipótesis más plausible es un estado transitorio de propagación del despliegue o una lectura errónea de la capa de texto en la primera carga, pero no es verificable desde el código. No se cambia nada por ello; si vuelve a aparecer, hay que capturar el hash del bundle servido en ese momento (el HTML referencia `index-*.js`).
+
+### Medidas (input por defecto: 1 persona, 30 días, 250 €; `medidas-0023-final.txt`)
+
+- Pasivo 2153,1 kcal (100,1 %, 30/30 días dentro de ±5 %, boosters 168,4 kcal/día, 204,18 € dentro); Poco activo 2379,3 (100,0 %, 30/30, 166,1 kcal/día, 211,02 € dentro); Activo 2686,8 (99,9 %, 30/30, 149,6 kcal/día, 219,02 € dentro); Muy activo 3051,9 (99,4 %, 30/30, 163,7 kcal/día, 235,17 € ajustado).
+- Vegano: Pasivo 2159,5 (100,4 %, 29/30 días dentro de ±5 %, 30/30 dentro de ±15 %), Poco activo 100,2 %, Activo 100,5 %. Vegetariano: Pasivo 100,6 %, Activo 99,9 %. Sin gluten: Pasivo 100,4 %, Activo 99,9 %, Muy activo 94,5 %.
+- Matices frente a [0022]: vegano-Pasivo pasa de 30/30 a 29/30 días dentro de ±5 % (un día en 2290,8 kcal, +6,5 %; la media mejora de 101,0 % a 100,4 %); calcio de Pasivo 75,6 % → 74,0 % y vitamina E 77,0 % → 73,8 % (almendras 30 → 20 g en `snack-fruta-chocolate`); coste de Pasivo 212,13 → 204,18 € y de Poco activo 215,52 → 211,02 € (reoptimización del generador tras el cambio de merienda, no cambio de precios).
+- Los 4 avisos de «recetas con sartén/horno/hervir/cocer en pasos» del script de medida son falsos positivos de su regex sin límites de palabra («cebolla» en 3, «Enrolla» en 1); el test [0022] con `\b` pasa.
+
+### Dependencias anadidas o eliminadas
+
+- ninguna.
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Comprobación visual en navegador de las 4 rutas (móvil ~886 px y escritorio 1920 px) tras la subida: confirmar la pastilla «Airfryer» en Inicio y Calendario, los 4 títulos nuevos sin duplicados y que ninguna línea de metadatos termina en «·». La vista móvil quedó sin verificar tras la [0022] (ventana del navegador fija en 1920 px).
+
+### Estado del proyecto
+
+- Trabajo [0023] preparado y probado en local (`npm test` 63/63 en verde, `npm run build` OK, medidas por modo en `medidas-0023-final.txt`), pendiente de aprobación de subida a main.
+
+---
+
 ## [0022] 2026-12-08 - feat: todas las recetas en airfryer y desayunos ligeros
 
 ### Contexto previo
