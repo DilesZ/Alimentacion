@@ -57,6 +57,14 @@ El plan tiene fechas de verdad: el día 1 es el día en que empezaste el plan (n
 - **Cuando el plan termina**: si hoy ya pasó del último día del ciclo, la app lo dice («Tu plan terminó el 6 de enero de 2027») y te ofrece `Empezar un plan nuevo hoy`. Como el ciclo viejo ya pasó entero, al empezar de nuevo se pierden los días libres y cambios manuales viejos: el diálogo lo dice antes de que aceptes.
 - **Si tu plan es de antes de las fechas**: la primera vez que abras la app después de este cambio, tu día 1 se ancla a hoy. El plan no cambia (las mismas recetas y kcal), solo se le ponen fechas empezando hoy.
 
+## Ilustraciones de plato
+
+Cada receta lleva su ilustración en la parte superior de su tarjeta (en Inicio, en el Calendario y en Recetas) y presidiendo el detalle de la receta: un plato con un dibujo sencillo de su ingrediente principal (una tostada, un huevo, unos garbanzos, un muslo de pollo…) sobre el color de su hueco (desayuno, comida, merienda o cena).
+
+- **Son ilustraciones, no fotos**: se dibujan en la propia app, así que todas las recetas tienen la suya y no hace falta descargar nada. Un día libre de comer fuera no lleva un plato, lleva una bolsa de comida para llevar, porque el plato de fuera no es uno concreto (puede ser chino, Burger King, Telepizza o lo que pongas a mano).
+- **El dibujo es del ingrediente principal**: si una receta es «Tostada en airfryer con huevo y tomate», el dibujo es una tostada (el pan es su ingrediente principal), no un huevo.
+- **Fotos reales**: de momento no hay. Solo unos pocos platos genéricos (tortilla de patatas, hummus, sardinas) tienen foto libre, y ninguna se parece al plato concreto tal como se cocina en airfryer; por eso se optó por la ilustración para las 68 por igual. Si algún día se añaden fotos, serán de esos platos primero.
+
 ## Que muestra la aplicacion
 
 - Resumen economico del mes (coste total estimado).

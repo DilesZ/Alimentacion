@@ -14,6 +14,44 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0026-C-b] 2026-12-08 - feat: ilustraciones de plato por receta (nivel C, pieza C-b de la propuesta [0026])
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, hallazgo H10 y §2.3) encontró que ninguna tarjeta mostraba imagen de plato: `src/lib/media.ts` (`getRecipeIllustration`) y `src/data/catalog.ts` (`buildRecipeCardSvg`, `gallery`, `video`) ya generaban ilustraciones SVG por receta, pero ninguna página las renderizaba. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso; la C-a (fechas reales) ya está en main y en vivo, y esta es la segunda pieza, C-b. Base: main HEAD `78e44ee4` ([0026-C-a], 95 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida.
+
+### Decisión: ilustraciones SVG, no fotos (con evidencia)
+
+Las opciones gratis eran (1) ilustraciones SVG deterministas por receta, (2) fotos libres curadas de Wikimedia Commons servidas en `public/`, (3) mezcla. Se investigó antes de decidir, con búsquedas el 2026-12-08:
+
+- **Tortilla de patatas**: sí hay fotos CC en Commons (Juan Emilio Prades Bel, CC BY 4.0; Bea.miau, CC0; Tamorlan, CC BY 3.0). Servirían para `dinner-tortilla-patata`, `dinner-omelette` y `breakfast-tortilla`.
+- **Hummus**: sí (Houmous.jpg, Hummus_from_The_Nile.jpg en Commons). Serviría para `snack-hummus-verdura`.
+- **Sardinas asadas (espeto)**: sí (fotos de espetos en Commons, p. ej. Sardines_03_beach_Torre_del_Mar.JPG). Serviría para `dinner-sardinas`.
+- **Garbanzos crujientes en airfryer**: NO hay ninguna foto CC: solo fotos con copyright de blogs y Cookpad. Es el contraejemplo que decide: el plato más repetido del catálogo (8 recetas con garbanzos como ingrediente principal) no tiene foto libre.
+
+Conclusión: solo una minoría de platos genéricos tiene foto CC, y ninguna se parece al plato concreto en airfryer («Pollo en airfryer con boniato, brócoli y pan» no es «pollo asado»). Curar 68 fotos (buscar, verificar licencia una a una, descargar, recortar, servir y atribuir) es muchas horas y no cabe en esta pieza; una mezcla (foto en 5 recetas, SVG en 63) quedaría incoherente: unas tarjetas fotográficas y el resto ilustradas, y las fotos mostrarían platos que no son los de la receta. Se hace la opción (1) completa, 68/68, y la curación de fotos queda como trabajo futuro con la lista de candidatas en `docs/tecnica.md`.
+
+### Diseño de la ilustración
+
+- **Nuevo `src/lib/recipeArt.ts`**: función pura y determinista. Un plato blanco sobre el degradado del color del hueco (misma paleta que `buildRecipeCardSvg` en `catalog.ts`), con un pictograma simple del ingrediente principal (primer ingrediente de la receta) y tenedor y cuchillo a los lados. Sin texto dentro de la imagen (el título ya está en la tarjeta: ponerlo dentro duplicaría el texto y no sería accesible), sin emoji (renderizan distinto según el sistema), sin URLs externas: el resultado es un data URI `data:image/svg+xml` (~3 KB por ilustración).
+- **17 pictogramas** para los 18 ingredientes principales reales (pollo comparte pavo; pescado comparte salmón): tostada 12, huevo 9, garbanzos 8, pollo 7, boniato 6, tofu 5, manzana 4, plátano 3, lentejas 3, patata 3, pescado 2, avena 1, pizza 1, brócoli 1, hummus 1, calabaza 1, sardinas 1. Ninguna receta cae en el genérico (ensalada), que solo existe como fallback para ingredientes nuevos o recetas sin ingredientes.
+- **Comer fuera** tiene su propia ilustración (una bolsa de comida para llevar, distinta en comida y cena por el degradado del hueco, y distinta de cualquier receta): el plato no es uno concreto (chino, Burger King, Telepizza o personalizado), así que fingir uno sería mentir.
+- **Renderizado**: la imagen va en `.meal-card__media` (Inicio y Calendario) y `.recipe-card__media` (Recetas), con las reglas CSS que ya existían desde [0011] (16/9, `object-fit: cover`, sin rectángulo gris vacío cuando no hay imagen) y `loading="lazy"` + `decoding="async"`; el detalle de Recetas la lleva como hero (`.recipe-detail__media`, regla nueva). La imagen es decorativa: `alt=""` y `aria-hidden="true"` porque el título está justo debajo (ponerle el título como alt lo repetiría en el lector de pantalla). La galería por pasos y el vídeo del catálogo siguen sin usarse en la UI: eso es C-c, no esta pieza.
+- **Las listas para elegir otra receta siguen siendo solo texto**, a propósito: con una imagen 16/9 por candidata la lista se haría larguísima y dejaría de ser escaneable (el hallazgo H8 ya se quejaba de que cambiar es a ciegas por lo larga que es la lista).
+
+### Medidas
+
+- Sin días libres el plan no se mueve respecto a [0026-C-a] (Pasivo 2150,7 kcal, 100 %, 30/30 días, 206,03 €; Poco activo 2380,0; Activo 2690,0; Muy activo 3069,6; vegano-Pasivo 2149,9). Escenario Burger King día 1 intacto: base 2158/2104/2135/2155/2159/2153/2146, con día libre 2622/2104/2135/2091/2117/2135/2131 (solo cambia la cena), al quitarlo base exacto receta a receta.
+- Cobertura: 68/68 recetas con ilustración, 0 URLs externas, determinista (la 2ª llamada da el mismo data URI). Peso: min 2786 B, media 3006 B, max 3336 B; las 68 juntas 199,6 KiB en memoria (solo se generan las de las tarjetas visibles, con caché por receta); el chunk servido (`recipeArt`) es de 9,04 KB (2,64 KB gzip).
+- Verificación local: `npm test` 100/100 en verde (76 del generador + 19 de fechas + 5 nuevos de ilustraciones), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-b/medidas-0026-c-b.txt` (entrada `medidas-cb.ts`, esbuild + node).
+
+### Trade-offs
+
+- **No son fotos**: la ilustración rompe el muro de texto y da identidad, pero un usuario que espere foto de plato verá un dibujo. Es la contrapartida honesta de cero costes y cobertura total: la foto real de cada plato concreto no existe gratis.
+- **El pictograma sigue al ingrediente principal, no al título**: «Tostada en airfryer con huevo y tomate» lleva tostada (su primer ingrediente es el pan), no huevo. Es coherente (el pictograma es «de qué está hecho sobre todo»), pero una receta puede parecer de otro ingrediente si solo se mira la imagen.
+- **Las 68 ilustraciones en la página de Recetas suman ~200 KB de data URIs en el DOM**: aceptable (son cadenas en memoria, sin peticiones de red), y con `loading="lazy"` el navegador no las pinta hasta que entran en vista.
+- **No se toca nada más**: generador, recetas, precios, modos de vida, días libres con fechas reales ([0026-C-a]), presets y suelo 1500 quedan como están.
+
 ## [0026-C-a] 2026-12-08 - feat: fechas reales en el Calendario (nivel C, pieza C-a de la propuesta [0026])
 
 ### Contexto previo
