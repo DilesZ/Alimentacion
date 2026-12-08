@@ -19,9 +19,9 @@ export const initialInput: GeneratorInput = {
 export const preferenceOptions = ["mediterranea", "alto en proteina", "rapido", "vegetal"];
 
 export const budgetStatusLabel: Record<MonthlyPlan["budgetStatus"], string> = {
-  dentro: "Dentro del presupuesto",
+  dentro: "En presupuesto",
   ajustado: "Muy ajustado",
-  excedido: "Por encima del presupuesto"
+  excedido: "Sobre presupuesto"
 };
 
 type PlannerContextValue = {
