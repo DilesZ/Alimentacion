@@ -1,5 +1,14 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from "react";
-import { generateMonthlyPlan, sanitizeEatOuts } from "../lib/generator";
+import { generateMonthlyPlan, sameGeneratorInput, sanitizeEatOuts } from "../lib/generator";
+import {
+  planEndISODate,
+  remapEatOutsByDate,
+  remapOverridesByDate,
+  resolveAnchor,
+  todayDayNumber,
+  todayISODate,
+  type OverridesMap
+} from "../lib/dates";
 import { buildProgress, defaultDailyTarget, emptyNutrients, multiplyNutrients } from "../lib/nutrition";
 import { usePersistentState } from "../lib/usePersistentState";
 import { EAT_OUT_STORAGE_KEY, EatOutDay, GeneratorInput, MonthlyPlan } from "../types";
@@ -20,11 +29,32 @@ export const initialInput: GeneratorInput = {
 
 export const preferenceOptions = ["mediterranea", "alto en proteina", "rapido", "vegetal"];
 
+// Fechas reales [0026-C-a]: el día 1 del plan es esta fecha (ISO local).
+// Se guarda en localStorage; la primera vez (o si el valor guardado es
+// inválido o futuro, p. ej. planes creados antes de C-a, que no tenían
+// anclaje) es hoy. Regenerar el plan NO mueve nunca el anclaje; solo lo
+// mueve la acción explícita «Empezar el plan hoy» (ver reanchorToToday).
+export const PLAN_START_STORAGE_KEY = "alimentacion:plan-start-v1";
+// Cambios manuales de receta [0026-C-a]: antes vivían en HomePage y
+// CalendarPage (misma clave, dos usePersistentState); ahora son del
+// proveedor para que el re-anclaje pueda reasignarlos por fecha junto a
+// los días libres y para que regenerar sin cambios no los borre.
+export const OVERRIDES_STORAGE_KEY = "alimentacion:calendar-overrides-v1";
+
 export const budgetStatusLabel: Record<MonthlyPlan["budgetStatus"], string> = {
   dentro: "En presupuesto",
   ajustado: "Muy ajustado",
   excedido: "Sobre presupuesto"
 };
+
+export interface ReanchorSummary {
+  moved: boolean;
+  newStartDate: string;
+  keptEatOuts: number;
+  droppedEatOuts: number;
+  keptOverrides: number;
+  droppedOverrides: number;
+}
 
 type PlannerContextValue = {
   formState: GeneratorInput;
@@ -38,6 +68,22 @@ type PlannerContextValue = {
   // regenera el plan con el reequilibrio ya aplicado.
   eatOuts: EatOutDay[];
   applyEatOuts: (nextEatOuts: EatOutDay[]) => void;
+  // Fechas reales [0026-C-a]: anclaje del día 1, día de hoy dentro del
+  // plan (null si hoy está fuera del ciclo) y fecha del último día.
+  startDate: string;
+  todayDay: number | null;
+  planEndDate: string;
+  planEnded: boolean;
+  // Cambios manuales de receta («día:tipoComida» -> id de receta),
+  // compartidos por Inicio, Calendario y Compras.
+  overrides: OverridesMap;
+  setOverrides: React.Dispatch<React.SetStateAction<OverridesMap>>;
+  // Mueve el anclaje a hoy (acción explícita del usuario): los días
+  // libres y los cambios manuales se reasignan POR FECHA y se devuelve
+  // cuántos se conservaron y cuántos se perdieron por quedar fuera del
+  // nuevo ciclo. La página que llama muestra el diálogo de confirmación
+  // y el resultado; aquí solo se aplica.
+  reanchorToToday: () => ReanchorSummary;
 };
 
 const PlannerContext = createContext<PlannerContextValue | null>(null);
@@ -77,6 +123,22 @@ const storedEatOuts: EatOutDay[] = (() => {
   }
 })();
 
+// Anclaje guardado [0026-C-a]: se resuelve al arrancar (guardado válido y
+// no futuro, o hoy) y se escribe de vuelta si el valor guardado no era
+// válido, para que la próxima lectura ya lo encuentre resuelto.
+const initialStartDate: string = (() => {
+  try {
+    const raw = window.localStorage.getItem(PLAN_START_STORAGE_KEY);
+    const resolved = resolveAnchor(raw, todayISODate());
+    if (raw !== resolved) {
+      window.localStorage.setItem(PLAN_START_STORAGE_KEY, JSON.stringify(resolved));
+    }
+    return resolved;
+  } catch {
+    return todayISODate();
+  }
+})();
+
 // La generación inicial se hace una sola vez al importar el módulo y con
 // try/catch: si generateMonthlyPlan lanza, se usa el plan vacío y el error
 // queda visible en el contexto en vez de romper toda la app.
@@ -101,6 +163,22 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   // que cambian (ver applyEatOuts): el reequilibrio vive en el generador,
   // no en cada página, así que las tres vistas ven lo mismo.
   const [eatOuts, setEatOuts] = usePersistentState<EatOutDay[]>(EAT_OUT_STORAGE_KEY, []);
+  // Fechas reales [0026-C-a]: el día 1 es startDate. Nunca cambia al
+  // regenerar; solo reanchorToToday lo mueve, con confirmación del usuario.
+  const [startDate, setStartDate] = usePersistentState<string>(PLAN_START_STORAGE_KEY, initialStartDate);
+  // Cambios manuales [0026-C-a]: misma clave que antes, ahora en el
+  // proveedor (ver comentario en OVERRIDES_STORAGE_KEY).
+  const [overrides, setOverrides] = usePersistentState<OverridesMap>(OVERRIDES_STORAGE_KEY, {});
+
+  // Día de hoy dentro del ciclo (1..plan.input.days) o null si hoy está
+  // fuera de él. Se calcula en cada render con la fecha local: al pasar
+  // de día, «Hoy» avanza solo, sin tocar el plan ni el anclaje.
+  const todayDay = useMemo(
+    () => todayDayNumber(startDate, plan.input.days, todayISODate()),
+    [startDate, plan.input.days]
+  );
+  const planEndDate = useMemo(() => planEndISODate(startDate, plan.input.days), [startDate, plan.input.days]);
+  const planEnded = todayDay === null && todayISODate() > planEndDate;
 
   const generatePlanFromState = () => {
     try {
@@ -115,8 +193,19 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         }
       };
 
+      // [0026-C-a] Regenerar NUNCA mueve el anclaje: el ciclo sigue
+      // empezando el mismo día. Y los cambios manuales solo se limpian si
+      // el formulario CAMBIÓ de verdad (comparación por contenido, no por
+      // identidad de objeto): antes, regenerar con el formulario sin
+      // cambios creaba un input nuevo y las páginas borraban los cambios
+      // en silencio (hallazgo H4). Los días libres se conservan siempre:
+      // ya se pasan a generateMonthlyPlan, como en applyEatOuts.
+      const inputChanged = !sameGeneratorInput(nextInput, plan.input);
       const nextPlan = generateMonthlyPlan(nextInput, eatOuts);
       setPlan(nextPlan);
+      if (inputChanged) {
+        setOverrides({});
+      }
       setError("");
     } catch (generationError) {
       setError(generationError instanceof Error ? generationError.message : "No se pudo generar el plan.");
@@ -142,6 +231,51 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // [0026-C-a] Mueve el anclaje a hoy. Los días libres y los cambios
+  // manuales se reasignan POR FECHA (conservan su fecha, no su número de
+  // día): lo que cae dentro del nuevo ciclo se queda, lo que queda fuera
+  // se descarta. El plan solo se regenera si los días libres cambiaron
+  // (los overrides los aplican las páginas sobre plan.days). La
+  // confirmación del usuario y el aviso del resultado son de la página
+  // que llama: aquí solo se aplica el cambio y se devuelve el resumen.
+  const reanchorToToday = (): ReanchorSummary => {
+    const today = todayISODate();
+    if (today === startDate) {
+      return {
+        moved: false,
+        newStartDate: today,
+        keptEatOuts: eatOuts.length,
+        droppedEatOuts: 0,
+        keptOverrides: Object.keys(overrides).length,
+        droppedOverrides: 0
+      };
+    }
+    const eat = remapEatOutsByDate(eatOuts, startDate, today, plan.input.days);
+    const ovr = remapOverridesByDate(overrides, startDate, today, plan.input.days);
+    setStartDate(today);
+    setEatOuts(eat.kept);
+    setOverrides(ovr.kept);
+    const eatOutsChanged =
+      eat.kept.length !== eatOuts.length ||
+      eat.kept.some((kept, index) => kept.day !== eatOuts[index]?.day);
+    if (eatOutsChanged) {
+      try {
+        setPlan(generateMonthlyPlan(plan.input, eat.kept));
+        setError("");
+      } catch (generationError) {
+        setError(generationError instanceof Error ? generationError.message : "No se pudo mover el plan a hoy.");
+      }
+    }
+    return {
+      moved: true,
+      newStartDate: today,
+      keptEatOuts: eat.kept.length,
+      droppedEatOuts: eat.dropped.length,
+      keptOverrides: Object.keys(ovr.kept).length,
+      droppedOverrides: Object.keys(ovr.dropped).length
+    };
+  };
+
   const value = useMemo(
     () => ({
       formState,
@@ -152,9 +286,16 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       error,
       generatePlan: generatePlanFromState,
       eatOuts,
-      applyEatOuts
+      applyEatOuts,
+      startDate,
+      todayDay,
+      planEndDate,
+      planEnded,
+      overrides,
+      setOverrides,
+      reanchorToToday
     }),
-    [allergyInput, eatOuts, error, formState, plan]
+    [allergyInput, eatOuts, error, formState, overrides, plan, planEndDate, planEnded, startDate, todayDay]
   );
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>;
