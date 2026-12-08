@@ -14,6 +14,59 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0016] 2026-12-08 15:25:00 +01:00 - fix: etiquetas de Recetas legibles y sin duplicar, pastilla de categoría corta, stats de Compras compactas en móvil
+
+### Contexto previo
+
+Tras el [0015] el desbordamiento horizontal móvil está arreglado y la ortografía corregida, y la comprobación visual en móvil lo confirmó (Recetas y Compras encajan en el ancho, la página no se mueve lateralmente, el degradado de Calendario es claro con las kcal completas y «Media mañana», «económica» y «Plátano» ya se leen bien; el degradado de los chips de Recetas está presente pero es muy sutil). Quedaron solo detalles cosméticos menores en móvil: la etiqueta de categoría de cada tarjeta se estira a todo el ancho en vez de ser una pastilla corta, se ve «sin_gluten» con guion bajo, hay etiquetas contradictorias/duplicadas («vegetariano vegano», «Ensalada completa vegana vegetariano vegano»), una barra de scroll gris bajo los chips, las tres estadísticas de Compras ocupan cada una una fila completa y las etiquetas de dieta van en minúscula frente a otras capitalizadas. David aprobó arreglar las etiquetas ahora. El trabajo se organizó en 2 lotes paralelos sin solapamiento de archivos (CSS + Compras; Recetas), preparados en local e integrados por el coordinador antes de subir.
+
+### Cambios realizados
+
+- `src/pages/RecipesPage.tsx` (lote B): mapa de etiqueta visible `tagLabels` + `tagLabel` — las claves internas nunca se muestran tal cual: `vegetariano → Vegetariano`, `vegano → Vegano`, `sin_gluten → Sin gluten`, `económica → Económica`, con fallback genérico para claves futuras (guiones bajos → espacios, primera letra en mayúscula). Se aplica en los dos sitios donde se pintan etiquetas: la tarjeta de la galería y el detalle de la receta. Auditoría de las 68 recetas: solo existen 4 claves en todo el catálogo (`vegetariano` en 36 recetas, `vegano` en 22, `sin_gluten` en 33, `económica` auto-añadida por coste); no queda ninguna otra clave con guion bajo, en inglés o en minúscula mostrándose tal cual.
+- `src/pages/RecipesPage.tsx` (lote B): deduplicación en el renderizado (`visibleTags`): si la receta es vegana no se muestra también «vegetariano» (lo vegano ya implica vegetariano); si el título ya contiene la palabra («vegana», «vegetariana», «sin gluten») no se repite la misma etiqueta junto al título; sin duplicados. Recetas afectadas (7): `snack-fruta`, `lunch-menestra`, `lunch-guiso-lentejas`, `snack-fruta-seca`, `dinner-sopa` y `dinner-crema` pasan de «vegetariano, vegano, sin_gluten» a «Vegano, Sin gluten»; `dinner-ensalada-vegana` («Ensalada completa vegana») pasa a solo «Sin gluten» porque el título ya dice «vegana». Las otras 61 recetas solo cambian la forma de escribir sus etiquetas. Las claves internas de `recipe.tags` quedan intactas: los filtros «Vegetariano»/«Vegano» y la búsqueda siguen funcionando con ellas. `src/data/catalog.ts` no se tocó: no había ninguna etiqueta objetivamente errónea en los datos.
+- `src/styles.css` (lote A, fragmento [0016] nuevo al final): pastilla de categoría de ancho ajustado — causa: `.recipe-card__body` es `display: grid` y sus hijos estiran por defecto, así que el `.badge` medía la pista y no su contenido; regla `.recipe-card__body > .badge, .stat-card > .badge { justify-self: start; width: auto; }` (la segunda parte corrige el mismo defecto en el badge «Dentro del presupuesto» de Compras y de Inicio). Sin tocar el JSX.
+- `src/styles.css` (lote A): scrollbar de la fila de chips más discreta — matiz medido: la fila ya tenía en [0014] el tratamiento fino (thin, pulgar de 6 px en `--color-border-strong`); ese pulgar gris ES la barra que se veía. El fragmento la hace realmente más discreta (pulgar 4 px en `--color-border`, track transparente, hover en `--color-muted`), gana por cascada al ir al final. El scroll se mantiene (no se oculta la barra) y el fade de 48 px de [0015] no se toca.
+- `src/pages/ShoppingPage.tsx` + `src/styles.css` (lote A): estadísticas de Compras en rejilla compacta en móvil — matiz frente al encargo: en Compras no hay 3 tarjetas sino 4 (Total mes / Por persona / productos / semanas), así que una fila literal de 3 dejaría la 4.ª huérfana; se aplica la alternativa admitida («rejilla compacta»): `.stat-grid.stat-grid--shopping` en 2×2 dentro de `@media (max-width: 640px)`, con gap 8 px y valores algo menores solo en esa rejilla y solo en móvil. Solo afecta a Compras; Inicio, Calendario y el detalle de Recetas siguen con su colapso a 1 columna en móvil, y en escritorio no cambia nada.
+- `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0016] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- Las etiquetas son lo que el usuario lee en cada tarjeta: una clave interna como «sin_gluten» o una contradicción como «vegetariano vegano» junto a un título que ya dice «vegana» rompen la credibilidad del contenido, igual que antes lo hacían las faltas de ortografía.
+- La pastilla de categoría a todo lo ancho y la barra gris bajo los chips son defectos de layout puros: la primera por el estirado por defecto de los hijos de rejilla, la segunda porque el pulgar heredado de [0014] seguía siendo visible.
+- Las 4 estadísticas de Compras a una por fila desperdiciaban tres filas de alto en móvil; la rejilla 2×2 ahorra 2 filas sin tocar datos ni textos.
+
+### Problemas resueltos
+
+- Etiqueta «sin_gluten» con guion bajo visible en el texto de varias recetas.
+- Etiquetas contradictorias/duplicadas: «vegetariano vegano» a la vez y «Ensalada completa vegana vegetariano vegano».
+- Etiqueta de categoría de cada tarjeta estirada a todo el ancho en vez de pastilla corta.
+- Barra de desplazamiento horizontal gris bajo los chips de Recetas.
+- Tres (cuatro) estadísticas de Compras ocupando cada una una fila completa a todo ancho en móvil.
+- Etiquetas de dieta en minúscula frente a otras capitalizadas.
+
+### Decisiones tecnicas tomadas
+
+- La corrección de etiquetas es solo de presentación (`tagLabels`/`visibleTags` en el renderizado): las claves internas y los datos del catálogo no se tocan, así que los filtros de dieta siguen funcionando con las claves originales y no hay que migrar nada.
+- La deduplicación vive en el renderizado y no en los datos: borrar «vegetariano» del catálogo en recetas veganas rompería el filtro «Vegetariano» (que debe seguir encontrándolas) y la búsqueda por etiqueta.
+- La pastilla corta se corrige con `justify-self: start` en el hijo de rejilla, sin tocar el JSX ni la estructura de la tarjeta.
+- La scrollbar se afina (4 px, color de borde) en vez de ocultarse: ocultar la barra escondería la pista de que hay más chips, como ya se decidió en [0014].
+- Verificación local: el clon local quedó bloqueado por un control de riesgo de ejecución del runtime (como en [0007], [0012], [0013], [0014] y [0015]), así que no se pudo ejecutar `npm ci`, `npm test` ni `npm run build` en local; cada lote validó su TSX con esbuild sin errores y el coordinador comparó los diffs contra `main` (solo cambios intencionados: `styles.css` solo adición al final, cabecera y `:root` intactos, llaves 270/270; `RecipesPage.tsx` 49 líneas de diff, `ShoppingPage.tsx` solo el cambio de clase). La verificación del build queda en el despliegue de producción de Vercel (ejecuta `tsc -b && vite build`) y en la inspección visual del agente principal tras el despliegue.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador y verificación del despliegue de producción en Vercel en READY.
+- Inspección visual en navegador de las 4 rutas tras el [0016], en móvil (vista estrecha, que es el objetivo de esta entrada) y en escritorio ancho.
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
 ## [0015] 2026-12-08 14:12:00 +01:00 - fix: desbordamiento horizontal de Recetas en móvil (causa medida), fades visibles y ortografía del catálogo
 
 ### Contexto previo
