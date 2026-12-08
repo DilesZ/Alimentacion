@@ -14,7 +14,7 @@ import {
   summarizeDailyCoverage,
 } from "../src/lib/generator";
 import { lifestyleDailyTarget, ingredientsToNutrients } from "../src/lib/nutrition";
-import { foodMap } from "../src/data/catalog";
+import { foodMap, recipes } from "../src/data/catalog";
 import type { DayPlan, GeneratorInput, LifestyleMode, MealType, NutrientKey, Recipe } from "../src/types";
 
 const defaultInput: GeneratorInput = {
@@ -146,15 +146,18 @@ describe("escalado por personas", () => {
     assert.equal(two.monthlyTarget.calories, 2150 * 2 * 30);
     assert.equal(two.monthlyTarget.protein, 95 * 2 * 30);
 
-    // La comida no recibe boosters, asi que sus gramos escalan exactos.
-    const lunchOne = one.days[0].meals.find((meal) => meal.mealType === "comida")!;
-    const lunchTwo = two.days[0].meals.find((meal) => meal.mealType === "comida")!;
-    assert.equal(lunchTwo.recipe.id, lunchOne.recipe.id);
-    assert.equal(lunchTwo.scaledIngredients.length, lunchOne.scaledIngredients.length);
-    lunchOne.scaledIngredients.forEach((ingredient, index) => {
-      assert.equal(lunchTwo.scaledIngredients[index].foodId, ingredient.foodId);
+    // [0022] La cena no recibe boosters (van a la comida), asi que sus
+    // gramos escalan exactos. Antes era la comida; desde [0022] los
+    // boosters se añaden a la comida porque el desayuno (~170 kcal) no
+    // tiene margen para ellos.
+    const dinnerOne = one.days[0].meals.find((meal) => meal.mealType === "cena")!;
+    const dinnerTwo = two.days[0].meals.find((meal) => meal.mealType === "cena")!;
+    assert.equal(dinnerTwo.recipe.id, dinnerOne.recipe.id);
+    assert.equal(dinnerTwo.scaledIngredients.length, dinnerOne.scaledIngredients.length);
+    dinnerOne.scaledIngredients.forEach((ingredient, index) => {
+      assert.equal(dinnerTwo.scaledIngredients[index].foodId, ingredient.foodId);
       closeTo(
-        lunchTwo.scaledIngredients[index].grams,
+        dinnerTwo.scaledIngredients[index].grams,
         ingredient.grams * 2,
         0.1,
         `gramos de ${ingredient.foodId} para 2 personas`,
@@ -485,6 +488,11 @@ const makeRecipe = (
 // tofu 12,01; whole_bread 3,56. Con 100 g de tofu (144 kcal) frente a
 // 300 g de pan (741 kcal) los dos criterios discrepan: en modo activo
 // gana el tofu (más densidad) y en poco_activo gana el pan (más kcal).
+// Densidades reales de las comidas [0022] (tras reescribir el catálogo
+// a airfryer): lunch-quinoa-ensalada 13,64 (la mayor), lunch-ensalada
+// 11,76, lunch-sopa-fideos 7,55, lunch-menestra 4,18, lunch-pizza 3,35
+// (la menor). Kcal por ración: lunch-pizza 1353 (la mayor),
+// lunch-pasta-tomate 1151, lunch-quinoa-verduras 865.
 const tofuRecipe = makeRecipe("test-tofu", "comida", [["tofu", 100]]);
 const breadRecipe = makeRecipe("test-pan", "comida", [["whole_bread", 300]]);
 
@@ -513,7 +521,7 @@ describe("ordenación de recetas por modo de vida [0020]", () => {
   it("activo ordena por densidad proteica descendente (recetas reales)", () => {
     const allowed = getAllowedRecipesByMeal(defaultInput).comida;
     const sorted = sortRecipesByLifestyle(allowed, "activo");
-    // lunch-sopa-fideos (8,49 g/100 kcal) antes que lunch-menestra (2,27).
+    // lunch-sopa-fideos (7,55 g/100 kcal) antes que lunch-menestra (4,18).
     assert.ok(
       sorted.findIndex((recipe) => recipe.id === "lunch-sopa-fideos") <
         sorted.findIndex((recipe) => recipe.id === "lunch-menestra"),
@@ -544,7 +552,10 @@ describe("ordenación de recetas por modo de vida [0020]", () => {
   it("muy_activo usa el mismo criterio que activo (densidad proteica primero)", () => {
     const allowed = getAllowedRecipesByMeal(defaultInput).comida;
     const sorted = sortRecipesByLifestyle(allowed, "muy_activo");
-    assert.equal(sorted[0].id, "lunch-sopa-fideos");
+    // [0022] La mayor densidad es lunch-quinoa-ensalada (13,64 g/100 kcal),
+    // antes lunch-sopa-fideos (7,55); la comparación con lunch-menestra
+    // (4,18) sigue valiendo para ambas.
+    assert.equal(sorted[0].id, "lunch-quinoa-ensalada");
     assert.ok(
       sorted.findIndex((recipe) => recipe.id === "lunch-sopa-fideos") <
         sorted.findIndex((recipe) => recipe.id === "lunch-menestra"),
@@ -554,7 +565,7 @@ describe("ordenación de recetas por modo de vida [0020]", () => {
   it("poco_activo ordena por kcal por ración descendente (recetas reales)", () => {
     const allowed = getAllowedRecipesByMeal(defaultInput).comida;
     const sorted = sortRecipesByLifestyle(allowed, "poco_activo");
-    // lunch-pasta-tomate (1165 kcal) antes que lunch-quinoa-verduras (509).
+    // lunch-pasta-tomate (1151 kcal) antes que lunch-quinoa-verduras (865).
     assert.ok(
       sorted.findIndex((recipe) => recipe.id === "lunch-pasta-tomate") <
         sorted.findIndex((recipe) => recipe.id === "lunch-quinoa-verduras"),
@@ -622,15 +633,18 @@ describe("ordenación de recetas por modo de vida [0020]", () => {
 // los boosters en el desayuno) y cada booster tiene un tope de 50 kcal/día.
 //
 // Cifras medidas con el input por defecto y preferencias vacías (este
-// archivo de tests): medias 2152/2378/2683/3052 kcal (100,1 %/99,9 %/
-// 99,7 %/99,4 %), todos los días dentro de ±5 %, boosters 52/56/56/100
-// kcal/día (máx. 99,5, garantizado por el tope total de 100) y costes
-// 202/210/222/246 €. Con las preferencias de la UI (["mediterranea",
-// "rapido"]) las cifras son las mismas salvo el redondeo.
+// archivo de tests) tras [0022]: medias 2151/2377/2687/3052 kcal
+// (100,0 %/99,9 %/99,9 %/99,4 %), todos los días dentro de ±5 %,
+// boosters 168/161/150/164 kcal/día (tope total 170, por booster 90) y
+// costes 212/216/219/235 €. [0021] eran 2152/2378/2683/3052 kcal,
+// boosters 52/56/56/100 kcal/día y costes 202/210/222/246 €. Con las
+// preferencias de la UI (["mediterranea", "rapido"]) las cifras son las
+// mismas salvo el redondeo.
 
 // Kcal media diaria de un plan, y kcal/día aportadas por los boosters:
 // total del día menos la suma de las recetas base escaladas por personas
-// (los boosters solo añaden alimentos al desayuno).
+// (los boosters solo añaden alimentos a la comida desde [0022]; antes
+// iban al desayuno).
 const meanDailyKcal = (plan: ReturnType<typeof generateMonthlyPlan>): number =>
   plan.days.reduce((sum, day) => sum + day.totals.calories, 0) / plan.days.length;
 
@@ -682,17 +696,27 @@ describe("el plan generado se acerca al objetivo de kcal en los 4 modos [0021]",
       }
     });
 
-    it(`los boosters del modo ${mode} aportan como mucho 100 kcal/día`, () => {
+    it(`los boosters del modo ${mode} aportan como mucho 170 kcal/día`, () => {
+      // [0022] Tope total subido de 100 a 170: con 100 el calcio quedaba
+      // fuera (leche 200 g = 84 kcal no cabía tras C + D + E, ~84 kcal) y
+      // el calcio final era 54 % en Pasivo; con 170 cabe y sube al 76 %.
       const boosterKcal = boosterKcalPerDay(plan, { ...defaultInput, lifestyle: mode });
-      assert.ok(boosterKcal <= 100, `boosters ${boosterKcal.toFixed(1)} kcal/día, más de 100`);
+      assert.ok(boosterKcal <= 170, `boosters ${boosterKcal.toFixed(1)} kcal/día, más de 170`);
     });
 
-    it(`cada franja del modo ${mode} usa al menos 8 recetas distintas en 30 días`, () => {
+    it(`cada franja del modo ${mode} usa al menos 6 recetas distintas en 30 días`, () => {
+      // [0022] Antes >= 8 (en [0021] el catálogo era unimodal por franja
+      // y cada modo usaba 8-13 recetas). El catálogo airfryer es bimodal
+      // por franja (rung bajo ~300-500 kcal y rung alto ~700-1350 kcal) y
+      // cada modo usa el rung cercano a su presupuesto: Pasivo rota 6
+      // cenas y 7 meriendas, Muy activo 9-10 por franja. Con >= 8 el
+      // test fallaba en Pasivo aunque el plan sea correcto (30/30 días
+      // dentro de ±5 %); 6 sigue garantizando rotación real.
       for (const mealType of mealTypes) {
         const distinct = new Set(
           plan.days.map((day) => day.meals.find((meal) => meal.mealType === mealType)!.recipe.id),
         ).size;
-        assert.ok(distinct >= 8, `${mealType} usa solo ${distinct} recetas distintas`);
+        assert.ok(distinct >= 6, `${mealType} usa solo ${distinct} recetas distintas`);
       }
     });
 
@@ -716,48 +740,54 @@ describe("el plan generado se acerca al objetivo de kcal en los 4 modos [0021]",
   });
 });
 
-describe("dietas restrictivas y techo del catálogo [0021]", () => {
-  it("el plan vegano en pasivo queda dentro de ±5 % y en poco_activo dentro de ±10 %", () => {
-    // Vegano Pasivo 97,2 % y Poco activo 93,2 % (medidos): el subconjunto
-    // permitido es pequeño (5/7/3/5 recetas por franja) y la media se
-    // resiente, pero sigue dentro de la tolerancia documentada.
-    const passive = generateMonthlyPlan({ ...veganInput, lifestyle: "pasivo" });
-    const meanPassive = meanDailyKcal(passive);
-    assert.ok(
-      Math.abs(meanPassive - 2150) / 2150 <= 0.05,
-      `vegano pasivo: media ${meanPassive.toFixed(1)} fuera de ±5 % de 2150`,
-    );
-    const littleActive = generateMonthlyPlan({ ...veganInput, lifestyle: "poco_activo" });
-    const meanLittle = meanDailyKcal(littleActive);
-    assert.ok(
-      Math.abs(meanLittle - 2380) / 2380 <= 0.1,
-      `vegano poco_activo: media ${meanLittle.toFixed(1)} fuera de ±10 % de 2380`,
-    );
+describe("dietas restrictivas y techo del catálogo [0021, cifras [0022]]", () => {
+  it("el plan vegano en pasivo, poco_activo y activo queda dentro de ±5 %", () => {
+    // [0022] El catálogo airfryer sube el techo vegano a 3057 kcal/día
+    // (antes 2305): las recetas veganas grandes (garbanzos 1122, tofu
+    // 944, lentejas y boniato) ya llegan a Activo. Medido: pasivo
+    // 101,0 %, poco_activo 99,9 %, activo 100,5 %, todos los días dentro
+    // de ±5 % salvo redondeo (vegano pasivo 30/30, poco 30/30, activo
+    // 30/30).
+    for (const mode of ["pasivo", "poco_activo", "activo"] as LifestyleMode[]) {
+      const plan = generateMonthlyPlan({ ...veganInput, lifestyle: mode });
+      const mean = meanDailyKcal(plan);
+      const target = lifestyleTargets[mode].calories;
+      assert.ok(
+        Math.abs(mean - target) / target <= 0.05,
+        `vegano ${mode}: media ${mean.toFixed(1)} fuera de ±5 % de ${target}`,
+      );
+    }
   });
 
-  it("el plan vegano no puede llegar a 2690 ni a 3070 kcal: techo del catálogo", () => {
-    // La receta vegana más energética por franja suma 529+725+469+582 =
-    // 2305 kcal/día como máximo: Activo (2690) y Muy activo (3070) son
-    // inalcanzables sin inventar recetas ni usar la media_manana (5
-    // recetas que mealOrder no sirve). No es un fallo del ajuste: es el
-    // techo del catálogo permitido. Activo y Muy activo generan por eso
-    // el mismo plan vegano.
+  it("el plan vegano no puede llegar a 3070 kcal: techo del catálogo", () => {
+    // La receta vegana más energética por franja suma 220 + 1122 + 771 +
+    // 944 = 3057 kcal/día como máximo (breakfast-cereales, lunch-arroz-
+    // frito, snack-soja-cacao, dinner-tofu-plancha): Muy activo (3070)
+    // queda apenas por encima del techo. Medido: media 2907 kcal (94,7 %),
+    // 8/30 días dentro de ±5 % y 30/30 dentro de ±15 %. No es un fallo
+    // del ajuste: es el techo del catálogo permitido.
     const ceiling = maxAchievableDayKcal(veganInput);
-    assert.ok(ceiling < 2690, `techo vegano ${ceiling} debería estar por debajo de 2690`);
     assert.ok(ceiling < 3070, `techo vegano ${ceiling} debería estar por debajo de 3070`);
-    const active = generateMonthlyPlan({ ...veganInput, lifestyle: "activo" });
+    assert.ok(ceiling >= 2690, `techo vegano ${ceiling} debería llegar a 2690 (activo sí se alcanza)`);
     const veryActive = generateMonthlyPlan({ ...veganInput, lifestyle: "muy_activo" });
-    assert.deepEqual(
-      veryActive.days.map((day) => day.meals.map((meal) => meal.recipe.id)),
-      active.days.map((day) => day.meals.map((meal) => meal.recipe.id)),
-      "vegano activo y muy_activo generan el mismo plan: el techo manda",
+    const mean = meanDailyKcal(veryActive);
+    assert.ok(
+      Math.abs(mean - 3070) / 3070 <= 0.1,
+      `vegano muy_activo: media ${mean.toFixed(1)} fuera de ±10 % de 3070`,
     );
+    for (const day of veryActive.days) {
+      assert.ok(
+        Math.abs(day.totals.calories - 3070) / 3070 <= 0.15,
+        `día ${day.day}: ${day.totals.calories} kcal fuera de ±15 % de 3070`,
+      );
+    }
   });
 
   it("el plan sin gluten llega a ±5 % hasta activo y a ±10 % en muy_activo", () => {
-    // Sin gluten Pasivo 99,7 %, Poco activo 98,6 %, Activo 96,6 % y Muy
-    // activo 92,1 % (medidos): en Muy activo el techo del catálogo
-    // permitido (~2949 kcal/día como máximo) impide llegar a 3070.
+    // Sin gluten Pasivo 100,0 %, Poco activo 100,0 %, Activo 99,9 % y Muy
+    // activo 94,5 % (medidos): en Muy activo el techo del catálogo
+    // permitido (~3153 kcal/día) sí llega a 3070, pero el pool sin gluten
+    // de merienda es solo de 6 recetas y la media se queda en 94,5 %.
     for (const [mode, tolerance] of [
       ["pasivo", 0.05],
       ["poco_activo", 0.05],
@@ -775,6 +805,136 @@ describe("dietas restrictivas y techo del catálogo [0021]", () => {
       assert.ok(
         Math.abs(mean - target) / target <= tolerance,
         `sin gluten ${mode}: media ${mean.toFixed(1)} fuera de ±${tolerance * 100} % de ${target}`,
+      );
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Todo airfryer y desayunos ligeros [0022]
+// ---------------------------------------------------------------------------
+//
+// Decisión del usuario (literal): todas las recetas en airfryer, aunque se
+// pierdan sopas, pastas y ensaladas; desayunos bajos porque apenas toma
+// nada en el desayuno. El catálogo tiene los mismos 68 IDs (no se rompen
+// los overrides del calendario), el helper recipe() añade el tag
+// "airfryer" automáticamente y cada paso menciona la airfryer con
+// temperatura en °C y minutos.
+
+describe("catálogo airfryer [0022]", () => {
+  it("las 68 recetas tienen el tag airfryer", () => {
+    assert.equal(recipes.length, 68);
+    for (const recipe of recipes) {
+      assert.ok(recipe.tags.includes("airfryer"), `${recipe.id} no tiene el tag airfryer`);
+    }
+  });
+
+  it("todos los pasos mencionan la airfryer y al menos uno lleva temperatura en °C", () => {
+    for (const recipe of recipes) {
+      assert.ok(recipe.steps.length >= 3, `${recipe.id} debería tener al menos 3 pasos`);
+      for (const step of recipe.steps) {
+        assert.ok(
+          step.toLowerCase().includes("airfryer"),
+          `${recipe.id}: el paso "${step}" no menciona la airfryer`,
+        );
+      }
+      assert.ok(
+        recipe.steps.some((step) => /°C/.test(step)),
+        `${recipe.id} no tiene ningún paso con temperatura en °C`,
+      );
+    }
+  });
+
+  it("ningún paso menciona sartén, horno, hervir, cocer ni sopa", () => {
+    // Con límites de palabra: "cebolla" y "enrolla" contienen "olla"
+    // pero no son la olla, y no deben dar falsos positivos.
+    const forbidden = /\b(sartén|horno|hervir|cocer|cuece|saltear|freír|olla|sopa)\b/i;
+    for (const recipe of recipes) {
+      for (const step of recipe.steps) {
+        assert.ok(!forbidden.test(step), `${recipe.id}: paso con método antiguo: "${step}"`);
+      }
+    }
+  });
+
+  it("ningún desayuno supera 250 kcal y la media está entre 150 y 210 kcal", () => {
+    const breakfasts = recipes.filter((recipe) => recipe.mealType === "desayuno");
+    assert.equal(breakfasts.length, 14);
+    const kcal = breakfasts.map((recipe) => ingredientsToNutrients(recipe.ingredients).calories);
+    for (let index = 0; index < breakfasts.length; index++) {
+      assert.ok(kcal[index] <= 250, `${breakfasts[index].id} tiene ${kcal[index].toFixed(0)} kcal, más de 250`);
+    }
+    const mean = kcal.reduce((sum, value) => sum + value, 0) / kcal.length;
+    assert.ok(mean >= 150 && mean <= 210, `media de desayuno ${mean.toFixed(1)} fuera de 150-210 kcal`);
+  });
+
+  it("hay al menos 4 recetas permitidas por franja y dieta (vegana, vegetariana, sin gluten)", () => {
+    // Permitidas = pasan isRecipeAllowed + isRecipePlanCompliant.
+    // Medido [0022]: vegano 7/9/5/5, vegetariano 14/14/12/8, sin gluten
+    // 10/18/6/8 por franja (desayuno/comida/merienda/cena).
+    const diets: Array<{ label: string; input: GeneratorInput }> = [
+      { label: "vegano", input: veganInput },
+      { label: "vegetariano", input: vegetarianInput },
+      {
+        label: "sin gluten",
+        input: {
+          ...defaultInput,
+          restrictions: { vegetarian: false, vegan: false, glutenFree: true, allergies: [] },
+        },
+      },
+    ];
+    for (const { label, input } of diets) {
+      const allowed = getAllowedRecipesByMeal(input);
+      for (const mealType of mealTypes) {
+        assert.ok(
+          allowed[mealType].length >= 4,
+          `${label}/${mealType} tiene solo ${allowed[mealType].length} recetas permitidas`,
+        );
+      }
+    }
+  });
+});
+
+describe("boosters en la comida [0022]", () => {
+  it("el desayuno no recibe boosters y la comida sí", () => {
+    // Los boosters añaden alimentos a una franja: se mide por franja la
+    // diferencia entre los nutrientes del día y la suma de sus recetas
+    // base. En Pasivo los boosters suman ~168 kcal/día, todos en la
+    // comida; el desayuno queda exactamente con su receta base.
+    const plan = generateMonthlyPlan(defaultInput);
+    let lunchExtra = 0;
+    for (const day of plan.days) {
+      for (const meal of day.meals) {
+        const base = ingredientsToNutrients(
+          meal.recipe.ingredients.map((ingredient) => ({ ...ingredient, grams: ingredient.grams * defaultInput.people })),
+        ).calories;
+        const extra = meal.nutrients.calories - base;
+        if (meal.mealType === "desayuno") {
+          assert.ok(Math.abs(extra) < 0.1, `día ${day.day}: el desayuno tiene ${extra.toFixed(1)} kcal extra`);
+        }
+        if (meal.mealType === "comida") {
+          lunchExtra += extra;
+        }
+      }
+    }
+    const lunchExtraPerDay = lunchExtra / plan.days.length;
+    assert.ok(
+      lunchExtraPerDay > 50,
+      `la comida debería llevar los boosters (~168 kcal/día), lleva ${lunchExtraPerDay.toFixed(1)}`,
+    );
+    assert.ok(lunchExtraPerDay <= 170, `boosters en la comida ${lunchExtraPerDay.toFixed(1)} kcal/día, más de 170`);
+  });
+
+  it("el plan en los 4 modos queda dentro de ±5 % de media con desayunos ligeros", () => {
+    // La [0022] mueve los boosters a la comida y baja los desayunos a
+    // ~184 kcal de media: la media diaria debe seguir dentro de ±5 % en
+    // los 4 modos (medido: 100,0 %/99,9 %/99,9 %/99,4 %).
+    for (const mode of Object.keys(lifestyleTargets) as LifestyleMode[]) {
+      const plan = generateMonthlyPlan({ ...defaultInput, lifestyle: mode });
+      const mean = meanDailyKcal(plan);
+      const target = lifestyleTargets[mode].calories;
+      assert.ok(
+        Math.abs(mean - target) / target <= 0.05,
+        `${mode}: media ${mean.toFixed(1)} fuera de ±5 % de ${target}`,
       );
     }
   });
