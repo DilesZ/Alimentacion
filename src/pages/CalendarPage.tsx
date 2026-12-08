@@ -136,6 +136,11 @@ export default function CalendarPage() {
     : plan.dailyTarget.calories;
 
   const hasOverrides = Object.keys(overrides).length > 0;
+  // [0025] El botón "Restablecer" también se activa con días libres:
+  // antes solo miraba los overrides, así que con un día libre marcado
+  // (o tras quitarlo) no había vía en la UI para forzar la restauración
+  // exacta del plan base.
+  const hasManualChanges = hasOverrides || eatOuts.length > 0;
 
   // Aplica la receta elegida en la lista de "Cambiar receta" para ese
   // hueco. Solo se ofrecen recetas permitidas por las restricciones del
@@ -147,7 +152,16 @@ export default function CalendarPage() {
     setSwapTarget(null);
   };
 
-  const resetOverrides = () => setOverrides({});
+  // [0025] Restablecer lo deja todo como el plan base: quita los
+  // overrides Y los días libres. Quitar los días libres regenera el plan
+  // base exacto (mismas recetas y kcal día a día, ver generator.ts),
+  // incluidos los días 2-7 de la semana 1.
+  const resetOverrides = () => {
+    setOverrides({});
+    if (eatOuts.length > 0) {
+      applyEatOuts([]);
+    }
+  };
 
   // --- Comer fuera [0024] ---
   // Día libre de un hueco (si lo hay) y guardado/quitado del formulario.
@@ -230,13 +244,19 @@ export default function CalendarPage() {
           </button>
           {/* Botón real y visible: antes .btn--ghost (transparente, sin borde)
               parecía texto gris deshabilitado aunque estuviera activo. */}
-          <button className="btn" type="button" onClick={resetOverrides} disabled={!hasOverrides}>
+          <button className="btn" type="button" onClick={resetOverrides} disabled={!hasManualChanges}>
             Restablecer cambios manuales
           </button>
         </div>
-        {hasOverrides && (
+        {hasManualChanges && (
           <p className="notice" role="status" aria-live="polite">
-            Has cambiado recetas a mano: estos cambios se guardan en este navegador y ya están incluidos en la lista de la compra.
+            {hasOverrides
+              ? "Has cambiado recetas a mano: estos cambios se guardan en este navegador y ya están incluidos en la lista de la compra."
+              : ""}
+            {hasOverrides && eatOuts.length > 0 ? " " : ""}
+            {eatOuts.length > 0
+              ? "Tienes días de comer fuera marcados: al restablecer se quitan y el plan vuelve exactamente al plan base."
+              : ""}
           </p>
         )}
         {rebalanceSummary && (
@@ -291,6 +311,15 @@ export default function CalendarPage() {
             (plan.dailyTargetsPerPerson[day.day - 1] ?? plan.dailyTarget.calories / peopleCount) * peopleCount;
           const energyPct = percentage(day.totals.calories, dayTargetHousehold);
           const hasEatOut = eatOuts.some((eatOut) => eatOut.day === day.day);
+          // [0025] Trazabilidad del reequilibrio: cada día muestra SU
+          // propio objetivo reequilibrado (por persona) cuando difiere
+          // del objetivo del modo de vida. Antes solo había una media en
+          // el aviso del hero y las casillas no dejaban ver por qué un
+          // día bajaba (o no bajaba).
+          const modeTargetPerPerson = plan.dailyTarget.calories / peopleCount;
+          const dayTargetPerPerson = plan.dailyTargetsPerPerson[day.day - 1] ?? modeTargetPerPerson;
+          const showsRebalancedTarget =
+            eatOuts.length > 0 && Math.abs(dayTargetPerPerson - modeTargetPerPerson) >= 1;
           const isSelected = effectiveSelectedDay === day.day;
           // "Hoy" marca el primer día de la semana visible: los datos no
           // traen fechas reales, así que es el ancla de la semana.
@@ -315,6 +344,9 @@ export default function CalendarPage() {
               <span>Día {day.day}</span>
               <span className="day-strip__kcal">{formatNumber(day.totals.calories)} kcal</span>
               <span>{Math.round(energyPct)}% del objetivo</span>
+              {showsRebalancedTarget ? (
+                <span className="day-strip__target">Objetivo {formatNumber(Math.round(dayTargetPerPerson))} kcal</span>
+              ) : null}
               {hasEatOut ? <span>Comer fuera</span> : null}
             </div>
           );

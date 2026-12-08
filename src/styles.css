@@ -1415,6 +1415,19 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   white-space: nowrap;
 }
 
+/* [0025] Objetivo reequilibrado propio de cada día en la tira semanal
+   (solo se muestra cuando difiere del objetivo del modo de vida, con días
+   libres): letra pequeña y tenue, sin romper el ancho de la tarjeta. */
+.day-strip__target {
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.day-strip__day--selected .day-strip__target {
+  color: rgba(255, 255, 255, 0.85);
+}
+
 /* ==========================================================================
    [0015] LOTE A — Desbordamiento horizontal de Recetas en móvil + fades
    Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
