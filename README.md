@@ -75,6 +75,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 - Corrección visual [0011]: los 8 defectos vistos en navegador tras el [0010] — tarjetas sin zona de imagen gris (no se fingen fotos), textos con separadores reales (`3 min · 626 kcal · 0,85 €`), etiquetas únicas dentro del flujo, cabecera 100 % opaca, ancho máximo 1280 px, toolbar con alturas iguales, steppers de 40 px con deshabilitado visible y resumen del carrito arriba; `npm test` 15/15 y build en verde.
 - Corrección [0012]: causa raíz del sitio sin estilos — prosa fuera de comentario tras el bloque inicial de `src/styles.css` que descartaba la regla `:root` con todas las variables (el build no valida CSS); cabecera CSS corregida y resto del CSS revisado, solape del anillo de Inicio (“131%”) corregido y espacio antes del € en los 20 importes pegados de Inicio y Compras (“243 €”, “0 €”).
 - Pulido [0013]: botón “Hoy” completo en la tira de días (de `grid` a `flex`), barra de scroll fina y discreta, tarjeta “Cómo va tu día” en dos columnas, botones “Cambiar” y “Cambiar receta” con caja y contraste (`btn--secondary`), filtro por tipo solo con pastillas en Recetas, receta seleccionada visible, etiquetas “Vegetariano” con más contraste y filas de Compras con jerarquía y estado visible; móvil solo revisado por código.
+- Remate móvil [0014]: stepper de Compras encerrado en una sola caja tipo píldora, filas de Compras reestructuradas en móvil sin huecos muertos, disponibilidad y alternativas a ancho completo, separación entre grupos de categoría, degradado de pista de scroll en las tiras de días y en los chips de Recetas, y espacios irrompibles entre número y unidad (33 casos) para que no se peguen como “2808kcal”; móvil solo revisado por código.
 
 ## Arranque local
 
@@ -132,3 +133,4 @@ npm run build
 - Definir una estrategia de actualizacion semiautomatica del catalogo de supermercados.
 - Valorar exportacion a PDF del plan mensual y de la lista de compra. (Hecho: botones «Imprimir plan mensual» e «Imprimir lista de la compra» con CSS de impresión dedicado.)
 - Revisar si conviene separar el catalogo nutricional y el de precios en archivos independientes.
+
