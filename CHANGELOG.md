@@ -14,6 +14,71 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0021] 2026-12-08 18:49:00 +01:00 - fix: el plan generado se acerca al objetivo de kcal en los 4 modos (selección por presupuesto, tope de kcal en boosters, macros coherentes)
+
+### Contexto previo
+
+Tras [0020] la verificación visual mostró que el plan generado en Pasivo daba de media ~2800–2976 kcal/día frente al objetivo de 2150 (anillo 2808/2150, 131 %), mientras que en Activo el ajuste era mucho más cercano (2742/2690, 102 %). David aprobó ajustar el generador para que el plan quede cerca del objetivo en todos los modos. La investigación [0021] midió la causa raíz con el generador real: el generador no tenía ningún presupuesto de kcal — elegía las recetas por round-robin determinista (`selectRecipeForDay`) sobre el catálogo filtrado y luego los boosters añadían ~370 kcal/día extra sin contabilizar energía. La kcal diaria resultante (~2600 base + ~370 boosters ≈ 2800–2980) era prácticamente independiente del objetivo; solo cambiaba el denominador al cambiar de modo. Además los macros sumaban un 5,7 % menos que la kcal declarada (2028 en vez de 2150 en Pasivo) y `mealWeights` (25/35/10/30) solo se usaba para escribir una nota, nunca para elegir.
+
+### Cambios realizados
+
+- `src/lib/generator.ts`: `mealWeights` pasa a 25/30/20/25 (pesos realistas derivados del catálogo; con el peso viejo la merienda tenía 215 kcal de presupuesto en Pasivo y 0 de 12 meriendas permitidas están por debajo). `selectRecipeForDay` (round-robin) se elimina; `buildDayPlan` elige ahora las 4 recetas del día de forma conjunta: evalúa todas las combinaciones (una receta permitida por franja, ~20.000 por día) y elige la de menor puntuación — |total del día − objetivo| + 0,5 × Σ|kcal de la franja − presupuesto de la franja| + 100 × Σ usos previos de cada receta en su franja (con tope en 3 usos solo en franjas con menos de 8 recetas permitidas) + 70 × Σ coste por ración — con desempate por coste entre las casi-mejores (ventana 15 kcal). Todo determinista, sin azar. La elección conjunta es una desviación respecto a la propuesta de la investigación (glotona por franja contra el presupuesto acumulado): al implementarla, la última franja (cena) no podía compensar lo elegido antes — un día de Pasivo salía a 2576 kcal (+19,8 %) por una cena forzada de 941 kcal y la variedad de cena se quedaba en 7 (la banda ±20 % solo contiene 2 cenas en Pasivo).
+- `src/lib/generator.ts` (boosters): `applyBoosters` se divide en `planBoosters` (decide la lista de boosters y dosis sin tocar los días) y `applyBoosterPlan` (aplica una lista fija). `calculateBoosterGramsPerPerson` añade el tope de energía: la dosis no puede aportar más de 50 kcal/día por persona (el de zinc, 165 g de garbanzos, costaba 271 kcal/día); si la dosis supera el tope se prueba el siguiente candidato y si ninguno cabe el nutriente queda sin refuerzo. `planBoosters` añade además un tope total de 100 kcal/día por persona entre todos los boosters (con solo el tope por booster, leche 48,3 + cacao 45,6 + champiñones 7,7 sumaban 101,6 en Poco activo). El tope del 25 % del nutriente reforzado se mantiene; se añade el tope de kcal, no se sustituye.
+- `src/lib/generator.ts` (`generateMonthlyPlan`): generación en tres fases — días sin reserva y boosters planificados sobre sus totales; días regenerados descontando del presupuesto de desayuno la kcal real de esos boosters y segunda planificación sobre los nuevos totales (los desayunos más ligeros pueden dejar algún nutriente por debajo del 90 %; sin la segunda planificación el calcio de Pasivo quedaba sin refuerzo por usar totales obsoletos); días definitivos con la reserva de la segunda lista y esos boosters aplicados. Las kcal por ración se calculan una sola vez por generación (`kcalByRecipeId`).
+- `src/lib/nutrition.ts`: `defaultDailyTarget()` y `lifestyleEnergyMacros` suben los hidratos para que los macros sumen (4/4/9) la kcal del objetivo: Pasivo 95/280/72 = 2148 (−2 kcal), Poco activo 105/310/80 = 2380 exacto, Activo 119/351/90 = 2690 exacto, Muy activo 136/400/103 = 3071 (+1 kcal). Las kcal declaradas (2150/2380/2690/3070) no cambian.
+- `test/generator.test.ts`: 24 tests nuevos (54 en total, 30 existentes en verde sin adaptar salvo los gramos de hidratos esperados por modo): media diaria dentro de ±5 %, cada día dentro de ±15 %, boosters ≤ 100 kcal/día, variedad ≥ 8 recetas distintas por franja y compra dentro de 250 €, por modo; macros que suman el objetivo (±2 kcal); vegano Pasivo ±5 % y Poco activo ±10 %, techo vegano (máx. 2305 kcal/día, inalcanzable 2690/3070) con Activo y Muy activo generando el mismo plan; sin gluten ±5 % hasta Activo y ±10 % en Muy activo.
+
+### Medias medidas (input por defecto: 1 persona, 30 días, 250 €)
+
+| Modo | Objetivo | Media antes | Media después | Días ±15 % | Boosters/día | Coste compra |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pasivo | 2150 | 2976 (138 %) | 2152 (100,1 %) | 30/30 | 52 kcal | 201,66 € (dentro) |
+| Poco activo | 2380 | 2980 (125 %) | 2378 (99,9 %) | 30/30 | 56 kcal | 210,14 € (dentro) |
+| Activo | 2690 | 2786 (104 %) | 2683 (99,7 %) | 30/30 | 56 kcal | 222,48 € (dentro) |
+| Muy activo | 3070 | 2786 (91 %) | 3052 (99,4 %) | 30/30 | 100 kcal | 245,52 € (ajustado) |
+
+Todos los días quedan además dentro de ±5 % del objetivo en los 4 modos (rango Pasivo 2122–2190 kcal, frente a 2104–4146 antes). Variedad por franja: 8–13 recetas distintas (antes 10–13 con round-robin). Las preferencias culinarias no cambian las cifras: con `["mediterranea", "rapido"]` (UI) y con `[]` (tests) los resultados son idénticos.
+
+### Tabla de objetivos diarios por modo (por persona y día)
+
+| Modo | kcal | Proteína | Hidratos | Grasa | Fibra |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pasivo / Sedentario | 2150 | 95 g | 280 g | 72 g | 30 g |
+| Poco activo | 2380 | 105 g | 310 g | 80 g | 30 g |
+| Activo | 2690 | 119 g | 351 g | 90 g | 30 g |
+| Muy activo | 3070 | 136 g | 400 g | 103 g | 30 g |
+
+### Razones del cambio
+
+- El objetivo de kcal es lo que ve el usuario (anillo, hero, calendario): un plan que genera 2976 kcal con objetivo 2150 hace que el anillo marque 138 % todos los días y desacredita la app.
+- La selección por presupuesto no toca raciones (seguirían rompiendo precios/cantidades) ni el catálogo: el catálogo ya permite clavar el objetivo eligiendo bien (existen combinaciones exactas al kcal en los 4 modos).
+- El tope de kcal en boosters recorta el sumando más fácil y más distorsionador (+370 kcal/día, casi todo garbanzos para zinc) sin tocar el tope del 25 % por nutriente.
+
+### Problemas resueltos
+
+- El plan generado superaba el objetivo en Pasivo (+38 %) y quedaba por debajo en Muy activo (−9 %), con el mismo plan en Activo y Muy activo.
+- Los macros sumaban un 5,7 % menos que la kcal declarada en los 4 modos.
+
+### Decisiones tecnicas tomadas
+
+- Elección conjunta del día en vez de glotona por franja (desviación documentada arriba): la glotona cumplía la media pero dejaba días fuera de ±15 % por la cena y variedad 7 en cena.
+- Tope de 50 kcal por booster y 100 kcal en total entre todos: el total se garantiza por construcción, no por suerte (las dosis de los boosters saltan de forma discreta y sin el tope total el máximo por modo oscilaba entre 90 y 102 según la selección).
+- Segunda planificación de boosters (tres fases en total) para no decidir con totales obsoletos: el calcio de Pasivo pasaba del 86,5 % sin booster al 99,1 % con él.
+- Penalización por uso topada en 3 usos solo en franjas con menos de 8 recetas permitidas: ahí cada receta se usa 4+ veces en 30 días y sin tope la penalización pesaba más que la distancia al objetivo (vegano Pasivo pasaba del 89,6 % al 97,2 % con el tope). Con 8+ recetas no se topa, para que la rotación no se agote a mitad de mes.
+- Coste (70 kcal por euro de coste por ración) como término de la puntuación, no como filtro: sin él Muy activo se iba a ~254 €/mes por el redondeo a packs; con él queda en 245,52 €. El coste mensual real se calcula por packs (`toShoppingList`), así que el coste por ración es una aproximación.
+- No se toca `src/styles.css`, ni `PlannerProvider.tsx`, ni los filtros de dieta/alergias, ni `isRecipePlanCompliant`, ni el catálogo, ni las claves de localStorage, ni la lógica de overrides (`applyOverridesToDays` y su copia inline en `CalendarPage.tsx` siguen intactas; los overrides guardan ids por hueco, así que sobreviven al cambio de selección base). El sesgo por modo de [0020] se conserva como desempate final (orden de las listas). La generación tarda ~0,3 s por plan (tres fases × ~20.000 combinaciones por día); los tests pasan de ~1 s a ~25 s.
+
+### Consecuencias conocidas (compromiso elegido)
+
+- Coberturas finales de micronutrientes (modos por defecto): vitamina D 41–58 %, vitamina E 56–64 %, calcio 98–101 %, zinc 58–85 %, magnesio 85–98 %. Antes: D 52–55 %, E 75–78 %, calcio 98–108 %, zinc 100 %, magnesio 106–108 %. Zinc y vitamina E quedan sin booster en los 4 modos (sus candidatos eficaces cuestan 58–271 kcal/día a la dosis del 25 %); el magnesio solo se refuerza con cacao en Muy activo. Es el compromiso elegido conscientemente: mejor un micronutriente algo bajo que +271 kcal/día, con el precedente de la vitamina D/B12 vegana.
+- Vegano: Pasivo 97,2 % y Poco activo 93,2 % (dentro de ±5 % y ±10 %); Activo (82,4 %) y Muy activo (72,2 %) son inalcanzables por techo del catálogo: la receta vegana más energética por franja suma 529+725+469+582 = 2305 kcal/día como máximo, por debajo de 2690 y 3070. Activo y Muy activo generan el mismo plan vegano. Sin gluten: Pasivo 99,7 %, Poco activo 98,7 %, Activo 96,6 % y Muy activo 92,1 % (techo ~2949 kcal/día). Vegetariano: 98,7–100,3 % en los 4 modos.
+- En Muy activo sin gluten la variedad de desayuno y cena cae a 2 recetas distintas: para acercarse a 3070 con ese subconjunto hay que repetir las más energéticas casi cada día. Es consecuencia del techo, no del algoritmo.
+
+### Estado del proyecto
+
+- Ajuste [0021] preparado en local (`workspace/alimentacion-0021/stage/`); pendiente de subida a `main`, despliegue en Vercel e inspección visual en navegador. Validación local en copia de trabajo: `npm test` 54/54 en verde (30 existentes + 24 nuevos), `tsc -b` sin errores y `vite build` en verde. La distinción teletrabajo/oficina por día (almuerzos de tupper jueves/viernes) sigue fuera, como posible siguiente paso.
+- Corrección en el registro: la entrada [0020] de `docs/registro-continuidad.md` decía "pendientes de subida" aunque [0020] ya está subida y en vivo (HEAD `17cbc13a`); la línea queda corregida en esta entrada.
+
 ## [0020] 2026-12-08 18:10:00 +01:00 - feat: modos de vida (Pasivo / Poco activo / Activo / Muy activo) con objetivo diario y sesgo de recetas
 
 ### Contexto previo
