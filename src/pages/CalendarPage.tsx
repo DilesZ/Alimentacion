@@ -5,7 +5,7 @@ import { getAllowedRecipesByMeal } from "../lib/generator";
 import { usePersistentState } from "../lib/usePersistentState";
 import { foodMap, mealLabels } from "../data/catalog";
 import { addNutrients, emptyNutrients, formatNumber, ingredientsToNutrients, percentage, round } from "../lib/nutrition";
-import { MealType, Recipe } from "../types";
+import { LIFESTYLE_MODES, MealType, Recipe } from "../types";
 
 // Mismo escalado que el generador (src/lib/generator.ts): gramos por persona
 // y sustitución sin gluten, para que una receta cambiada a mano tenga los
@@ -149,7 +149,7 @@ export default function CalendarPage() {
         <p className="hero-kicker">Plan mensual</p>
         <h1>Calendario</h1>
         <p>
-          {plan.days.length} días · {weekCount} semanas
+          {plan.days.length} días · {weekCount} semanas · {LIFESTYLE_MODES[plan.input.lifestyle ?? "pasivo"].label}
         </p>
         <div className="hero-actions">
           <button className="btn btn--primary" type="button" onClick={() => window.print()}>

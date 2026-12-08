@@ -14,7 +14,7 @@ import {
   round
 } from "../lib/nutrition";
 import { usePersistentState } from "../lib/usePersistentState";
-import type { MealType, Recipe } from "../types";
+import { LIFESTYLE_MODES, type LifestyleMode, type MealType, type Recipe } from "../types";
 
 // Mismo escalado que el generador y que CalendarPage (src/pages/CalendarPage.tsx):
 // gramos por persona y sustitución sin gluten, para que una receta cambiada
@@ -147,6 +147,7 @@ export default function HomePage() {
     formState.restrictions.vegan !== plan.input.restrictions.vegan ||
     formState.restrictions.glutenFree !== plan.input.restrictions.glutenFree ||
     formState.preferences.join(",") !== plan.input.preferences.join(",") ||
+    formState.lifestyle !== plan.input.lifestyle ||
     parsedAllergies.join(",") !== plan.input.restrictions.allergies.join(",");
 
   // Si el plan inicial falló (PlannerProvider usa un plan vacío seguro),
@@ -177,7 +178,8 @@ export default function HomePage() {
         <h1>{selectedDay === TODAY ? "Tu día de hoy" : `Día ${selectedDay} de tu plan`}</h1>
         <p>
           {plan.input.days} días · {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"} ·{" "}
-          {formatNumber(monthlyPerPerson)}{"\u00A0"}€ por persona al mes
+          {formatNumber(monthlyPerPerson)}{"\u00A0"}€ por persona al mes ·{" "}
+          {LIFESTYLE_MODES[plan.input.lifestyle ?? "pasivo"].label}
         </p>
         <div className="toolbar">
           <button className="btn btn--primary" onClick={generatePlan}>
@@ -488,7 +490,7 @@ export default function HomePage() {
           aria-expanded={formOpen}
           aria-controls="config-form"
         >
-          {formOpen ? "Ocultar configuración" : "Cambiar personas, días, presupuesto o alergias"}
+          {formOpen ? "Ocultar configuración" : "Cambiar personas, días, presupuesto, alergias o modo de vida"}
         </button>
         {formOpen ? (
           <div id="config-form" className="form-grid">
@@ -538,6 +540,23 @@ export default function HomePage() {
                   }))
                 }
               />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="form-lifestyle">Modo de vida</label>
+              <select
+                id="form-lifestyle"
+                value={formState.lifestyle}
+                onChange={(event) =>
+                  setFormState((current) => ({ ...current, lifestyle: event.target.value as LifestyleMode }))
+                }
+              >
+                {(Object.keys(LIFESTYLE_MODES) as LifestyleMode[]).map((mode) => (
+                  <option key={mode} value={mode} title={LIFESTYLE_MODES[mode].description}>
+                    {LIFESTYLE_MODES[mode].label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">
