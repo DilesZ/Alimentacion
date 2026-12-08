@@ -14,6 +14,39 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0023] 2026-12-08 - fix: títulos duplicados, pastilla «Airfryer» en Inicio y Calendario, y «·» colgando en metadatos
+
+### Contexto previo
+
+La comprobación visual en escritorio (1920 px) tras la [0022] confirmó el cambio (hero «Todas se cocinan en airfryer», pastilla «Airfryer» en Recetas, desayuno de 162 kcal y día en 2158/2150 kcal, 100 %) pero dejó 3 defectos: título duplicado «Tostada en airfryer con huevo y queso» en dos recetas de merienda distintas (702 y 742 kcal), falta la pastilla «Airfryer» en las tarjetas de Inicio y Calendario, y un «·» colgando al final de la línea de metadatos al saltar de línea. Además, en la primera visita a Recetas el navegador leyó «90 recetas disponibles» y en las siguientes repetidamente 68 (la cifra correcta). Base: main HEAD `2bfc3370` ([0022]). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida.
+
+### Cambios realizados
+
+- `src/data/catalog.ts`: la auditoría de los 68 títulos encontró 4 duplicados exactos, no solo el de la tostada. Se renombra una receta de cada par, con los mismos IDs: `snack-yogur-fruta` → «Tostada en airfryer con huevo, queso y patata» (lleva patata, 130 g, y menos queso, 60 g, que `snack-galletas-leche`); `snack-fruta-chocolate` → «Manzana asada en airfryer con cacao y almendras» (lleva cacao, 10 g, y menos almendras, 20 g en vez de 30 g; el ID ya apuntaba a chocolate); `snack-barrita` → «Plátano asado en airfryer con cacao y chía» (lleva chía, 15 g, vegana y sin gluten como el resto; la avena no vale: tiene gluten y no es vegana, rompería las etiquetas); `snack-yogurt` → «Garbanzos crujientes en airfryer para picar» (ración pequeña de media mañana, 150 g, frente a los 360 g de `snack-barrita-leche`). Solo cambia una kcal relevante: la merienda `snack-fruta-chocolate` baja ~35 kcal (almendras −10 g, cacao +10 g); `snack-barrita` es media mañana, que no entra en el plan generado.
+- `src/pages/HomePage.tsx` y `src/pages/CalendarPage.tsx`: pastilla «Airfryer» en las tarjetas de comida. Causa: ambas construyen los badges a mano (Inicio desde booleanos derivados — vegetariano, sin gluten — y Calendario solo con el badge del tipo de comida) y nunca renderizan `recipe.tags`, donde vive «airfryer»; Recetas sí lo muestra porque renderiza los tags con `visibleTags`. Se añade una sola vez, si la receta lleva el tag (las 68 lo llevan); en Calendario los badges van en un `<p>` para que queden en línea, como en Inicio.
+- `src/styles.css` + las 3 páginas: el «·» colgando se corrige en su causa. En Recetas el separador era un span suelto dentro de un flex con wrap (`.recipe-card__meta`), así que podía partir la línea justo después de él; en Inicio y Calendario era texto corrido con « · » (el salto podía caer tras cualquier «·»). Ahora cada dato va en su propio `.meta-item` (`white-space: nowrap`) con el «·» por delante salvo el primero: la línea solo parte ENTRE datos, nunca tras un separador. Sin `overflow-x: hidden`. Afecta a la meta de las tarjetas de Recetas, Inicio y Calendario, al resumen del día de Calendario y a la lista de ingredientes de Inicio (mismo patrón con `join(" · ")`); no se tocan los heroes, las listas de «Cambiar receta» ni Compras.
+- `test/generator.test.ts`: 2 tests nuevos (63 en total): ningún título se repite (ni exacto ni sin tildes/mayúsculas) y las 4 recetas renombradas tienen el título que refleja sus ingredientes.
+- Docs: `README.md` (punto [0023]), `CHANGELOG.md` (esta entrada) y `docs/registro-continuidad.md` (esta entrada, con la investigación del conteo 90/68).
+
+### Medias medidas (input por defecto: 1 persona, 30 días, 250 €)
+
+| Modo | Objetivo | Media | Días ±5 % | Boosters/día | Coste compra |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pasivo | 2150 | 2153 (100,1 %) | 30/30 | 168 kcal | 204,18 € (dentro) |
+| Poco activo | 2380 | 2379 (100,0 %) | 30/30 | 166 kcal | 211,02 € (dentro) |
+| Activo | 2690 | 2687 (99,9 %) | 30/30 | 150 kcal | 219,02 € (dentro) |
+| Muy activo | 3070 | 3052 (99,4 %) | 30/30 | 164 kcal | 235,17 € (ajustado) |
+
+Vegano: Pasivo 100,4 % (29/30 días dentro de ±5 %, 30/30 dentro de ±15 %), Poco activo 100,2 %, Activo 100,5 %. Vegetariano: Pasivo 100,6 %, Activo 99,9 %. Sin gluten: Pasivo 100,4 %, Activo 99,9 %, Muy activo 94,5 %.
+
+### Compromisos y trade-offs
+
+- Vegano-Pasivo pasa de 30/30 a 29/30 días dentro de ±5 % (un día en 2290,8 kcal, +6,5 %; dentro de ±15 %): efecto lateral del cambio de `snack-fruta-chocolate` (−35 kcal) en la elección conjunta del generador. La media mejora (101,0 % → 100,4 %) y los tests siguen en verde (el test vegano solo exige la media dentro de ±5 %).
+- Calcio de Pasivo 75,6 % → 74,0 % (almendras 30 → 20 g en `snack-fruta-chocolate`); vitamina E de Pasivo 77,0 % → 73,8 %. El resto de coberturas apenas cambia (zinc 85,4 %, D 38,2 %).
+- Coste de Pasivo 212,13 → 204,18 € y de Poco activo 215,52 → 211,02 €: reoptimización del generador tras el cambio de merienda, no un cambio de precios.
+- Conteo «90 recetas» de la primera visita: sin causa en el código. Ambos contadores de Recetas (`recipes.length` en el hero y `filteredRecipes.length` en la lista) leen el mismo array del catálogo, que tiene 68 recetas y ningún otro origen: el service worker es network-first en navegaciones y los JS llevan hash nuevo por despliegue, así que solo puede servir bundles ya servidos antes, y en el historial del repo el catálogo ha tenido 50 o 68 recetas, nunca 90. No se inventa ningún arreglo; si vuelve a aparecer, hay que capturar el hash del bundle servido en ese momento.
+- Sin dependencias nuevas, sin costes. `npm test` 63/63 en verde, `npm run build` OK.
+
 ## [0022] 2026-12-08 - feat: todas las recetas en airfryer y desayunos ligeros (catálogo reescrito, boosters a la comida, topes de kcal subidos)
 
 ### Contexto previo
