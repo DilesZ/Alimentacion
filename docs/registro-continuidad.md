@@ -54,6 +54,58 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0012] 2026-12-08 13:16:00 +01:00 - fix: causa raíz del CSS sin aplicar y dos defectos menores de la re-inspección
+
+### Contexto previo
+
+La re-inspección visual del 2026-12-08 tras el [0011] concluyó que el sitio se veía sin estilos: fuente serif por defecto, sin colores ni cajas. La causa raíz estaba en `src/styles.css`: tras el bloque de comentario inicial (`/* ... */`) quedaba texto en prosa fuera de comentario (los principios de diseño y la lista de tokens), de modo que el parser CSS descartaba la regla `:root` completa con todas las variables (`--color-*`, `--font-sans`) y todos los `var()` fallaban. El build pasaba porque Vite/esbuild no valida el CSS, y el CSS desplegado sí se servía (HTTP 200, 18 KB) con las llaves balanceadas, así que nada delataba el fallo salvo la vista. Además, la re-inspección dejó dos defectos menores: el anillo de Inicio solapaba su porcentaje (“131%”) y varios importes se renderizaban pegados al símbolo € (“243€”, “0€”). El trabajo se organizó en 2 lotes paralelos sin solapamiento de archivos (CSS + anillo, y € + documentación), preparados en local y verificados antes de subir.
+
+### Cambios realizados
+
+- `src/styles.css`: la prosa tras el bloque inicial queda dentro de un único bloque de comentario (se quitó el `*/` de cierre prematuro de la cabecera) para que la regla `:root` con todas las variables vuelva a parsearse; revisión del resto del CSS en busca de más prosa fuera de comentario o reglas descartadas (sin más errores).
+- `src/styles.css`: corregido el solape del anillo de kcal solo con CSS (SVG y texto comparten la misma celda de la rejilla; eliminado el fondo cónico muerto con `--p`), sin tocar el JSX de `HomePage.tsx`.
+- `src/pages/ShoppingPage.tsx` (trabajador B): espacio antes del € en los 17 importes que iban pegados (líneas 84, 108, 112, 135, 161, 171, 172, 214, 253, 264, 276 ×2, 289, 298, 309, 318 y 324): total del mes, por persona, total seleccionado, costes por semana, precios por producto y presupuesto por persona pasan de `…}€` a `…} €` (p. ej. “243 €”, “0 €”), formato español. No se tocó nada más de la página.
+- `src/pages/HomePage.tsx` (trabajador B): espacio antes del € en los 3 importes pegados (líneas 180, 261 y 456: “por persona al mes”, tarjeta de total y resumen de la lista de compra). El anillo se corrigió solo en CSS, así que no hizo falta fusionar: esta versión con los € es la que se sube; no se tocó el anillo ni nada más.
+- `src/pages/RecipesPage.tsx` y `src/pages/CalendarPage.tsx`: revisados; ya llevaban espacio antes del € (“0,85 € por porción”, “250 € por persona y mes”), sin cambios.
+- Resto de `src/` revisado (`App.tsx`, `main.tsx`, `components/MainLayout.tsx`, `app/PlannerProvider.tsx`, `app/usePageMeta.ts`, `lib/generator.ts`, `lib/media.ts`, `lib/nutrition.ts`, `lib/usePersistentState.ts`, `data/catalog.ts`): el € solo aparece en comentarios, ya con espacio; `formatNumber` (`lib/nutrition.ts`) solo formatea el número, sin símbolo, así que no hacía falta un formateador compartido.
+- `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0012] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- Sin las variables de `:root`, ningún `var()` resolvía y todo el sistema de diseño del [0010]/[0011] quedaba anulado en el navegador aunque el build estuviera en verde: era la causa raíz, no un defecto más de la lista.
+- El formato español exige espacio antes del símbolo €; “243€” y “0€” se leen como texto pegado y rompen la coherencia con Recetas y Calendario, que ya lo llevaban bien.
+
+### Problemas resueltos
+
+- Sitio sin estilos pese a build en verde y CSS servido: prosa fuera de comentario en la cabecera de `src/styles.css` que descartaba `:root` y todas las variables de diseño.
+- Anillo de Inicio con porcentaje solapado (“131%”).
+- Importes pegados al € en Inicio y Compras (“243€”, “0€”): 20 ocurrencias corregidas (17 en Compras, 3 en Inicio).
+
+### Decisiones tecnicas tomadas
+
+- La corrección del CSS es mínima y quirúrgica: solo se elimina/comenta la prosa de la cabecera; no se reescribe el sistema de diseño ni se tocan las variables.
+- El espacio antes del € se corrige en cada punto de renderizado (no hay formateador compartido con símbolo: `formatNumber` devuelve solo el número), con un espacio normal, igual que ya hacen Recetas y Calendario.
+- Integración: el anillo se corrigió solo en CSS, así que `HomePage.tsx` solo lleva los € y no hizo falta fusión. El `styles.css` del trabajador A se perdió por un borrado accidental en el directorio compartido y el coordinador lo regeneró aplicando los mismos dos cambios verificados (cabecera y anillo) sobre el archivo de `main`, validado de nuevo con el parser CSS. `ShoppingPage.tsx` solo lo toca el trabajador B.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador y verificación del despliegue de producción en Vercel en READY.
+- Comprobación visual en navegador real de las 4 rutas (escritorio y móvil) por el agente principal: es el juez final de que los estilos ya se aplican y el sitio parece profesional.
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
+### Estado del proyecto
+
+- Cambios [0012] preparados en local en `workspace/alimentacion-0012/` (pendiente de subida a `main` por el coordinador); en vivo sigue el [0011] en https://alimentacion-saludable-paiporta.vercel.app.
+
 ## [0011] 2026-12-08 13:05:00 +01:00 - fix: corrección de los 8 defectos visuales del rediseño [0010]
 
 ### Contexto previo
