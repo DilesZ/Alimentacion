@@ -54,6 +54,78 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0025] 2026-12-08 - fix: quitar un día libre restaura el plan base exacto; el día libre ya no cambia las demás comidas de ese día
+
+### Contexto previo
+
+La comprobación visual en escritorio (1920 px) tras la [0024] confirmó el día libre, pero dejó un defecto en la prueba «cena Burger King 1100 kcal en el Día 1, luego quitarla»: tras quitar el día libre, el Día 1 y los totales mensuales volvían a los valores originales, pero las casillas de los Días 2–7 NO (antes 2147/2144/2150/2156/2149/2148 kcal; después, tras recarga, 2104/2135/2155/2159/2153/2146 kcal, resumen Semana 1 en 2144 kcal/día) y el botón «Restablecer cambios manuales» aparecía deshabilitado, sin vía en la UI para forzar la restauración exacta. Además, al marcar el día libre la Comida del propio Día 1 cambiaba de «Garbanzos en airfryer» 894 kcal a «Hamburguesa de lentejas en airfryer» 832 kcal sin que el aviso lo mencionara (2560 = 162+832+466+1100), y el reequilibrio a 2131 kcal/día no era trazable en las casillas de la Semana 1. David aprobó la corrección el 2026-12-08 a las 22:01 CET. Base: main HEAD `5e18e4c5` ([0024], 72 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 76/76 en verde, `npm run build` OK; medidas en `~/workspace/alimentacion-0025/medidas-0025.txt` (entrada `medidas-entry.ts`, misma que [0024] más el escenario de la prueba visual) y scripts de reproducción `repro-0025.ts` … `repro8-0025.ts` en `~/workspace/alimentacion-0025/`.
+
+### Cambios realizados
+
+- Archivo: `src/lib/generator.ts`
+- Lineas afectadas: `buildDayPlan` (selección sombra, comentarios [0025]) y `generateMonthlyPlan` (`buildDays` con parámetro `eatOutsForBuild`, `planBoosterPhases`, pasada final)
+- Tipo de cambio: edicion
+- Detalle tecnico: (1) **Selección sombra** en `buildDayPlan`: la elección conjunta se hace sobre las 4 franjas, incluida la fija, con una receta «sombra» para esa franja que luego se descarta y se sustituye por la comida externa (`buildEatOutMealEntry`). Los presupuestos por franja se calculan para las 4 franjas y el objetivo de puntuación vuelve a ser objetivo del día menos la reserva, como sin días libres; la receta sombra NO consume uso (el bucle de `selectedByMeal` salta las franjas fijas) y sus kcal NO entran en el total del día. `forEachCombination` vuelve a enumerar las 4 franjas (mismo número de combinaciones que sin días libres). (2) **Boosters anclados al base**: `buildDays(boosterReserveKcalPerPerson, eatOutsForBuild)` construye su propio `eatOutsByDayForBuild`; las fases 1 y 2 se hacen con `planBoosterPhases([])` y la pasada final es `buildDays(reserve, cleanEatOuts)`. Sin días libres el camino es byte-idéntico a [0021]–[0024] (las 5 líneas base de medidas no se mueven ni en una décima).
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `138-158` (`hasManualChanges`, `resetOverrides`), `247-262` (botón y aviso), `316-351` (objetivo por día en la tira)
+- Tipo de cambio: edicion
+- Detalle tecnico: `hasManualChanges = hasOverrides || eatOuts.length > 0`; `resetOverrides` ahora hace `setOverrides({})` y, si hay días libres, `applyEatOuts([])` (regenera el base exacto). El aviso bajo los botones explica que al restablecer se quitan los días libres. En la tira semanal, cada día muestra «Objetivo X kcal» (`day-strip__target`) cuando su objetivo reequilibrado por persona difiere ≥ 1 kcal del objetivo del modo de vida y hay días libres.
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: `~1414-1430` (regla nueva tras `.day-strip__kcal`)
+- Tipo de cambio: edicion
+- Detalle tecnico: `.day-strip__target` (letra 0,78 rem, 600, color tenue, `white-space: nowrap`) y su variante en tarjeta seleccionada (blanco 85 %).
+
+- Archivo: `test/generator.test.ts`
+- Lineas afectadas: bloque nuevo al final (`describe` «comer fuera [0025]», 4 tests)
+- Tipo de cambio: edicion
+- Detalle tecnico: (a) quitar el día libre restaura el base exacto día a día (recetas y kcal, mes completo, más totales mensuales y coste); (b) marcar el día libre solo cambia la comida sustituida (día 1 y día 10; exceso exacto del día 1: 1100 − 636,2 = 463,8 kcal; días 1–9 intactos con Burger King el día 10); (c) cada día restante tiene su objetivo reequilibrado y su total dentro de ±5 % de él (media restante 2125–2145); (d) quitar un día libre de en medio (5, 12, 20 → 5, 20) deja el plan con los demás, exacto, y los días 1–11 no cambian. Los 5 planes se generan una sola vez en el cuerpo del describe y se comparten (la suite completa tarda ~132 s).
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Lineas afectadas: `README.md` (punto [0024] actualizado con las cifras [0025], punto [0025] nuevo, tests 72 → 76), `CHANGELOG.md` (entrada [0025] con tabla de medidas y escenario visual), `docs/manual-usuario.md` (sección «Comer fuera»: solo cambia la comida sustituida, objetivo por día, restablecer, cifras actualizadas), `docs/tecnica.md` (sección «Día libre»: selección sombra, boosters anclados al base, ejemplo medido actualizado, tests [0025]), `docs/registro-continuidad.md` (esta entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: las cifras [0024] quedan corregidas donde cambiaron (día 10 con Burger King: 2503 → 2707 kcal; días restantes 2122 → 2111; proteína del día 66,6 g; último día 381 → 601 kcal de más; cinco cenas 2500 kcal: mes 111,1 % → 111,7 %; tres días libres: proteína mensual 99,4 % → 104,7 %, calcio 46,9 % → 71,5 %).
+
+### Razones del cambio
+
+- La causa raíz se investigó y se reprodujo en local ANTES de parchear, con scripts en `~/workspace/alimentacion-0025/repro-0025.ts` … `repro8-0025.ts` (esbuild + node, entrada de la app: 1 persona, 30 días, 250 €, sin restricciones, preferencias `["mediterranea","rapido"]`, Pasivo). Hallazgos: (1) el generador es determinista (sin `Math.random`, `Date` ni `crypto` en `src/` ni `test/`): tres generaciones seguidas del base son byte-idénticas, y quitar el día libre regenera el base exacto TAMBIÉN en el código [0024]; (2) el defecto 2 es real y peor de lo reportado: con Burger King el día 10, las comidas libres del día 10 cambiaban todas (desayuno 233 → 173, comida 912 → 1000) porque `buildDayPlan` optimizaba solo las franjas libres contra la suma de sus presupuestos; (3) al arreglar (2) con la selección sombra apareció un acoplamiento nuevo: marcar Burger King el día 10 cambiaba los días 1–9 (desayuno del día 1: Avena 162 → Batido 173) porque la reserva de boosters pasaba de 168,4 a 87,8 kcal/día al planificarla sobre el plan con días libres; eso obligó a anclar los boosters al base; (4) los valores «antes» 2147/2144/2150/2156/2149/2148 NO son reproducibles por ningún camino del código ([0023] base, [0024] base, días libres en días 1/2/5, 31 días, semanas 2–4): lo más probable es una lectura errónea en la primera visita de la comprobación visual, no un error de la app; los valores «después» (2104/2135/2155/2159/2153/2146) SÍ son el base exacto. Se documenta tal cual, sin inventar un arreglo para un error que no existe.
+- La selección sombra es la solución mínima que respeta el diseño de [0024]: el exceso del día libre es comer-fuera − receta sustituida y es lo que se reparte entre los días posteriores; antes parte se absorbía en silencio en el mismo día.
+- Anclar los boosters al base es coherente con su papel: refuerzan el plan base (micros/fibra), no la comida externa, que no aporta micros que reforzar.
+
+### Problemas resueltos
+
+- Al marcar un día libre, las demás comidas de ese día cambiaban sin avisar (día 1: Garbanzos 894 → Hamburguesa 832; día 10: desayuno y comida). Ahora solo cambia la comida sustituida.
+- Al quitar un día libre no había vía en la UI para forzar la restauración exacta («Restablecer» deshabilitado). Ahora se activa con días libres y/o overrides y quita ambos.
+- El reequilibrio no era trazable día a día: ahora cada casilla muestra su propio objetivo reequilibrado.
+- El acoplamiento latente de los boosters con los días libres (reserva 168,4 → 87,8) ya no puede mover los días anteriores al día libre.
+
+### Decisiones tecnicas tomadas
+
+- Selección sombra en vez de congelar las comidas libres del base: congelar habría exigido guardar el plan base o regenerarlo aparte en `buildDayPlan`; la sombra reutiliza la misma búsqueda conjunta y garantiza las mismas comidas libres siempre que objetivo y usos coincidan con el base, sin estado extra. Coste: con días libres se enumeran las mismas ~20.000 combinaciones que sin ellos (antes menos), despreciable frente al coste total de la generación.
+- Boosters planificados sobre el base, no sobre el plan con días libres: los días anteriores al primer día libre son exactamente el base. Contrapartida: los boosters no intentan compensar los micros que la comida externa no aporta; efecto medido: con días libres la cobertura de algunos micros MEJORA respecto a [0024] (calcio con 3 días libres 46,9 % → 71,5 %) porque la lista ya no se debilita al planificarla sobre totales con comidas externas.
+- Generar con días libres hace una pasada más (fases sobre el base + final con días libres: 4 en vez de 3, ~3,2 s en vez de ~2,4 s por generación en local). Sin días libres no hay cambio de rendimiento.
+- No se toca nada más: presets, suelo 1500, macros no estimados, pastilla «Airfryer», títulos y metadatos de [0022]/[0023] quedan como están.
+
+### Dependencias anadidas o eliminadas
+
+- ninguna.
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Comprobación visual en navegador (escritorio 1920 px y móvil ~886 px) de las 4 rutas tras la subida: quitar un día libre y ver los días 2–7 volver al base, objetivo por día en la tira, botón «Restablecer» activo con días libres, y que la comida del día libre no cambie. La hace el agente principal tras la aprobación de subida de David. La vista móvil (~886 px) sigue sin verificar en este chat (ventana fija en 1920 px).
+- El workflow de CI (`.github/workflows/ci.yml`) sigue pendiente porque la app de GitHub no tiene permiso workflows; el archivo está preparado en `workspace/alimentacion-0008/ci.yml` para añadirlo manualmente desde la web de GitHub.
+
+### Estado del proyecto
+
+- La [0025] está preparada en local (`~/workspace/alimentacion-0025/work/`, con `stage/` y `upload.py` pendientes de copiar/adaptar) y NO subida: a la espera de la aprobación de subida de David. `npm test` 76/76 en verde, `npm run build` OK. Medidas: sin días libres el plan no se mueve respecto a [0024] (medias 2151/2380/2690/3070 kcal, 100,0 % en los 4 modos, 30/30 días dentro de ±5 %; compra 206/210/220/236 €); escenario visual (Burger King día 1): base días 1–7 = 2158/2104/2135/2155/2159/2153/2146, con el día libre = 2622/2104/2135/2091/2117/2135/2131 (solo cambia la cena), al quitarlo = base exacto receta a receta en el mes completo; con cena Burger King el día 10 en Pasivo el mes queda en 64501/64500 kcal (100,0 %), día 10 en 2707 kcal (125,9 %) y los días 11–30 bajan a 2111 kcal/día de media; con tres días libres el mes queda en 100,0 % y la proteína mensual en 104,7 %; día libre el último día: mes 100,9 % (te pasas 601 kcal); cinco cenas de 2500 kcal: suelo de 1500 y mes en 111,7 %.
+
+---
+
 ## [0024] 2026-12-08 - feat: día libre «Comer fuera» con reequilibrio en lo que queda de mes
 
 ### Contexto previo
