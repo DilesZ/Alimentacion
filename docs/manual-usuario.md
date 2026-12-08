@@ -37,6 +37,7 @@ La fibra (30 g al día) y los micronutrientes tienen el mismo objetivo en todos 
 - Resumen economico del mes (coste total estimado).
 - Cobertura nutricional media del plan.
 - Detalle del dia seleccionado, con sus 4 comidas (desayuno, comida, merienda y cena) y sus recetas.
+- Todas las recetas se cocinan en airfryer: cada paso indica la temperatura en °C y los minutos. El desayuno es ligero (unas 150-200 kcal), pensado para quien apenas toma nada por la mañana.
 - Cobertura por nutriente con barras simples y porcentajes frente al objetivo (no son graficos de recharts ni hay una tabla de validacion como tal).
 - Disponibilidad del ingrediente en Mercadona y Consum de Paiporta.
 - Lista de la compra agrupada por secciones (en la pagina de compras).

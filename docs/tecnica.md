@@ -25,16 +25,17 @@ La solucion se implementa como SPA en React con Vite y TypeScript.
 
 1. Se parte de un objetivo diario de referencia por persona.
 2. El sistema filtra recetas incompatibles con vegetarianismo, veganismo, gluten y alergias.
-3. Se genera una rotacion mensual de cuatro comidas al dia: desayuno, comida, merienda y cena. La media manana existe como tipo de receta en el catalogo, pero no entra en el plan generado.
+3. Se genera una rotacion mensual de cuatro comidas al dia: desayuno, comida, merienda y cena. La media manana existe como tipo de receta en el catalogo, pero no entra en el plan generado. [0022] Todas las recetas se cocinan en airfryer (cada paso indica temperatura en °C y minutos, en una sola capa y removiendo a mitad) y el desayuno es ligero (~150-200 kcal de media, 184 kcal; antes ~500 kcal): los pesos por franja del presupuesto diario son 7/34/24/35 (desayuno/comida/merienda/cena), derivados de las medias reales del catálogo (184/866/618/887 kcal).
 4. Cada receta se escala automaticamente por numero de personas.
 5. Se recalculan macronutrientes y micronutrientes del dia.
-6. Si algún nutriente queda por debajo del 90% de su objetivo mensual, se añade un booster al desayuno de cada día. La dosis ya no es un gramaje fijo: se calcula desde el déficit real y los nutrientes por 100 g del catálogo (`nutrientBoosterCandidates` y `calculateBoosterGramsPerPerson` en `src/lib/generator.ts`):
+6. Si algún nutriente queda por debajo del 90% de su objetivo mensual, se añade un booster a la comida de cada día ([0022] antes iba al desayuno; con desayunos de ~184 kcal la reserva no cabía en el desayuno, así que se mueve a la comida, la franja mayor, y se descuenta su kcal del presupuesto de comida). La dosis ya no es un gramaje fijo: se calcula desde el déficit real y los nutrientes por 100 g del catálogo (`nutrientBoosterCandidates` y `calculateBoosterGramsPerPerson` en `src/lib/generator.ts`):
    - déficit diario por persona = (objetivo mensual − total actual) / (días × personas);
    - gramos para cubrir el déficit = déficit diario por persona / (nutriente por 100 g / 100);
    - tope conservador: el booster no aporta en un día más del 25% del objetivo diario por persona de ese nutriente (tope definido desde el propio repo; no hay límites superiores de fuentes externas en el catálogo);
    - dosis = mínimo entre ambos, redondeada hacia abajo a múltiplos de 5 g, y omitida si queda por debajo de 10 g por persona y día (cantidad impracticable);
-   - la dosis se escala por personas y, si el desayuno ya lleva ese alimento, se fusiona en la misma línea (sin duplicar el mismo alimento en un día);
+   - la dosis se escala por personas y, si la comida ya lleva ese alimento, se fusiona en la misma línea (sin duplicar el mismo alimento en un día);
    - cada alimento solo se usa una vez como booster en todo el mes y solo si respeta la dieta y las alergias; cada nutriente tiene una lista de alimentos candidatos en orden de preferencia, todos con ese nutriente en el catálogo (por ejemplo, la vitamina K ya no usa lechuga, que tiene 0 mcg/100 g, sino espinacas o brócoli; la vitamina D vegana usa champiñones UV; la B12 vegana, bebida de soja).
+   - topes de energía [0021, subidos en [0022]]: un booster no aporta más de 90 kcal/día por persona (antes 50) y todos juntos no más de 170 kcal/día (antes 100); con 50 el calcio quedaba fuera (leche 200 g = 84 kcal no cabía tras vitamina C + D + E, ~84 kcal/día) y el calcio final era 54 % en Pasivo; con 90/170 cabe y sube al 76 %.
 7. Se agregan todos los dias para obtener el informe mensual y la lista de la compra.
 
 ## Alimentos excluidos del plan (`disallowedFoodIds`)

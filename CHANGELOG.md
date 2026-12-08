@@ -14,6 +14,37 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0022] 2026-12-08 - feat: todas las recetas en airfryer y desayunos ligeros (catálogo reescrito, boosters a la comida, topes de kcal subidos)
+
+### Contexto previo
+
+David pidió que todas las recetas de Alimentación sean para airfryer y bajar los desayunos, porque apenas toma nada en el desayuno. Eligió la opción literal (todas en airfryer aunque se pierdan sopas, pastas y ensaladas) frente a la propuesta de Zeta (desayuno ligero ~150-170 kcal y airfryer solo donde tenga sentido). Base: main HEAD `1e92c0a9` ([0021]). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida.
+
+### Cambios realizados
+
+- `src/data/catalog.ts`: las 68 recetas reescritas a airfryer con los mismos IDs (no se rompen los overrides del calendario): título, ingredientes, pasos (4 por receta: precalentar a 180-200 °C, preparar en una sola capa, cocinar con temperatura y minutos removiendo a mitad, servir) y resumen. El helper `recipe()` añade el tag `"airfryer"` automáticamente. Fuera sopas, pastas, arroces cocidos, ensaladas crudas y yogures/batidos sin cocinar; los sustitutos usan alimentos ya en el catálogo (pollo, tofu, huevo, patata, boniato, brócoli, zanahoria, garbanzos, pan). Los 14 desayunos pasan de ~500 kcal a 153-233 kcal (media 184 kcal, ninguno por encima de 250). Media mañana y merienda también en airfryer (garbanzos crujientes, fruta asada, tostada). Raciones de comida/cena/merienda subidas con kcal baratas (patata, boniato, garbanzos, lentejas, pan, harina) y recorte de proteína cara si el coste por ración supera 3,40 €: medias por franja 184/866/618/887 kcal (suma 2555), techos por franja 233/1353/833/1313 kcal/día. Recetas permitidas por franja y dieta: vegano 7/9/5/5, vegetariano 14/14/12/8, sin gluten 10/18/6/8.
+- `src/lib/generator.ts`: `mealWeights` 25/30/20/25 → 7/34/24/35 (medias reales del catálogo nuevo); los boosters se mueven del desayuno a la comida (reserva de kcal y destino de `applyBoosterPlan`, comentarios incluidos); tope de energía por booster 50 → 90 kcal/día y tope total 100 → 170 kcal/día (con 50 el calcio quedaba fuera: leche 200 g = 84 kcal no cabía tras vitamina C + D + E, ~84 kcal/día); penalización por repetir recetas 100 → 50 kcal (con 100, Muy activo se quedaba en 93,7 %); peso del coste 70 → 100 (con 70, Muy activo se iba a 250,72 €); eliminada la sustitución sin gluten de la pasta (`whole_pasta` → `gluten_free_pasta`) en `scaleRecipeIngredients`, `CalendarPage` y `HomePage`: ninguna receta usa pasta y `gluten_free_pasta` no existe en el catálogo; `wasteTips` sin arroz/lentejas.
+- `src/pages/RecipesPage.tsx`: etiqueta visible «Airfryer» en cada tarjeta y en el detalle (mapa `tagLabels`), hero «Todas se cocinan en airfryer» y meta description con airfryer. Sin filtro/chip «Airfryer»: filtraría siempre las 68 recetas; la búsqueda sí encuentra «airfryer».
+- `test/generator.test.ts`: 7 tests nuevos (61 en total): tag airfryer en las 68, todos los pasos mencionan la airfryer con temperatura, ningún paso con sartén/horno/hervir/cocer/sopa, ningún desayuno por encima de 250 kcal (media 150-210), al menos 4 recetas permitidas por franja y dieta, boosters en la comida (desayuno sin extras, comida con ~168 kcal/día) y plan en los 4 modos dentro de ±5 % de media. Adaptados: escalado por personas (cena en vez de comida, que ahora lleva boosters), ordenación por modo (densidad mayor `lunch-quinoa-ensalada` 13,64), tope de boosters 170, variedad ≥ 6 (antes 8: el catálogo bimodal por franja hace que Pasivo rote 6 cenas y 7 meriendas), vegano llega a Activo (techo 3057, Muy activo 94,7 %) y sin gluten Poco activo 100,0 %.
+- Docs: `README.md` (punto [0022]), `docs/tecnica.md` (pasos 3 y 6: airfryer, desayunos ligeros, boosters en la comida, topes 90/170), `docs/manual-usuario.md` (airfryer y desayuno ligero) y `docs/registro-continuidad.md` (esta entrada).
+
+### Medias medidas (input por defecto: 1 persona, 30 días, 250 €)
+
+| Modo | Objetivo | Media | Días ±5 % | Boosters/día | Coste compra |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pasivo | 2150 | 2151 (100,0 %) | 30/30 | 168 kcal | 212,13 € (dentro) |
+| Poco activo | 2380 | 2377 (99,9 %) | 30/30 | 161 kcal | 215,52 € (dentro) |
+| Activo | 2690 | 2687 (99,9 %) | 30/30 | 150 kcal | 219,02 € (dentro) |
+| Muy activo | 3070 | 3052 (99,4 %) | 30/30 | 164 kcal | 235,17 € (ajustado) |
+
+Vegano: Pasivo 101,0 %, Poco activo 99,9 %, Activo 100,5 % (30/30 días dentro de ±5 %), Muy activo 94,7 % (techo 3057 kcal/día). Vegetariano: Pasivo 100,4 %, Activo 99,8 %. Sin gluten: Pasivo 100,0 %, Poco activo 100,0 %, Activo 99,9 %, Muy activo 94,5 % (techo 3153 kcal/día, pool de merienda de 6 recetas).
+
+### Compromisos y trade-offs
+
+- Calcio: Pasivo 99 % → 76 % (Activo 90 %, Muy activo 97 %); vegetariano-Pasivo 42 %. Causa: desaparecen la leche y el yogur de los desayunos, que eran el motor del calcio; la leche en recetas de huevo y el booster de calcio (leche 200 g/día) solo lo compensan en parte. Vitamina D 37-52 % (Pasivo 37 %, antes 41 %), vitamina E 70-77 % (antes 56-64 %, mejora por el booster de almendras), zinc 85-121 % (antes 58-85 %, mejora por los garbanzos/lentejas). B12 vegana 25 % (estructural: sin levadura nutricional, el booster de bebida de soja solo aporta el 25 % del objetivo por el tope); B12 vegetariana-Pasivo 77 %.
+- Variedad por franja en Pasivo: 6 cenas y 7 meriendas distintas (antes 8-13); Muy activo 9-11. El test de variedad baja de ≥ 8 a ≥ 6 con el motivo documentado.
+- Sin dependencias nuevas, sin costes. `npm test` 61/61 en verde, `npm run build` OK.
+
 ## [0021] 2026-12-08 18:49:00 +01:00 - fix: el plan generado se acerca al objetivo de kcal en los 4 modos (selección por presupuesto, tope de kcal en boosters, macros coherentes)
 
 ### Contexto previo
