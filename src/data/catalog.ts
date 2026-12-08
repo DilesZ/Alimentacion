@@ -920,9 +920,11 @@ export const recipes: Recipe[] = [
     ]
   ),
   // SNACKS / MEDIA MAÑANA - en airfryer
+  // [0023] snack-yogurt: título duplicado con snack-barrita-leche (360 g,
+  // merienda); esta es la ración pequeña de media mañana (150 g, para picar).
   recipe(
     "snack-yogurt",
-    "Garbanzos crujientes en airfryer",
+    "Garbanzos crujientes en airfryer para picar",
     "media_manana",
     12,
     ["vegano", "sin_gluten"],
@@ -962,16 +964,20 @@ export const recipes: Recipe[] = [
       "Saca de la airfryer y sirve caliente."
     ]
   ),
+  // [0023] snack-barrita: título e ingredientes idénticos a
+  // breakfast-soja-cacao; esta lleva chía (15 g, vegana y sin gluten como
+  // el resto), así que el título refleja sus ingredientes reales. La avena
+  // no vale: tiene gluten y no es vegana, rompería las etiquetas.
   recipe(
     "snack-barrita",
-    "Plátano asado en airfryer con cacao",
+    "Plátano asado en airfryer con cacao y chía",
     "media_manana",
     10,
     ["vegano", "sin_gluten"],
-    [["banana", 150], ["cocoa_powder", 10]],
+    [["banana", 150], ["cocoa_powder", 10], ["chia", 15]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Pela el plátano, córtalo por la mitad y espolvorea el cacao por encima en la airfryer, en una sola capa y con un poco de aceite.",
+      "Pela el plátano, córtalo por la mitad, añade la chía y espolvorea el cacao por encima en la airfryer, en una sola capa y con un poco de aceite.",
       "Cocina 8 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
       "Saca de la airfryer y sirve caliente."
     ]
@@ -1342,16 +1348,20 @@ export const recipes: Recipe[] = [
       "Saca de la airfryer y sirve caliente."
     ]
   ),
+  // [0023] snack-fruta-chocolate: título duplicado con breakfast-fruta
+  // (misma manzana con almendras); esta lleva cacao (el ID ya apuntaba a
+  // chocolate) y menos almendras (20 g), así que el título refleja sus
+  // ingredientes reales.
   recipe(
     "snack-fruta-chocolate",
-    "Manzana asada en airfryer con almendras",
+    "Manzana asada en airfryer con cacao y almendras",
     "merienda",
     12,
     ["vegano", "sin_gluten"],
-    [["apple", 200], ["almonds", 30]],
+    [["apple", 200], ["almonds", 20], ["cocoa_powder", 10]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la manzana en gajos y ponla con las almendras en la airfryer, en una sola capa y con un poco de aceite.",
+      "Corta la manzana en gajos, ponla con las almendras y espolvorea el cacao por encima en la airfryer, en una sola capa y con un poco de aceite.",
       "Cocina 10 minutos en la airfryer a 180 °C; a mitad, remueve o da la vuelta para que se dore por igual.",
       "Saca de la airfryer y sirve caliente."
     ]
@@ -1370,9 +1380,12 @@ export const recipes: Recipe[] = [
       "Saca de la airfryer y sirve caliente."
     ]
   ),
+  // [0023] snack-yogur-fruta: título duplicado con snack-galletas-leche;
+  // esta lleva patata (130 g) y menos queso (60 g), así que el título la
+  // distingue.
   recipe(
     "snack-yogur-fruta",
-    "Tostada en airfryer con huevo y queso",
+    "Tostada en airfryer con huevo, queso y patata",
     "merienda",
     12,
     ["vegetariano"],
