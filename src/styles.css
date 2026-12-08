@@ -772,7 +772,14 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
      chips de días de Inicio (30 botones). Ahora cada columna mide su
      contenido, con un mínimo táctil de 76px en las celdas del Calendario. */
   .day-strip { grid-auto-columns: max-content; }
-  .day-strip__day { min-width: 76px; }
+  /* [0015 LOTE A] 76 px -> 112 px: con 76 px el contenido de la tarjeta
+     (p. ej. «3.416 kcal» con nowrap, 72 px, más padding 16 px y borde 2 px)
+     ya no cabe holgado y la tarjeta desbordaba su propia caja
+     (scrollWidth 80 > clientWidth 74 medido en Chromium); con 112 px la
+     caja de contenido es de 94 px y caben enteros el valor kcal y la
+     tercera línea («159% del objetivo», que envuelve en dos líneas sin
+     recortar palabras). Sin acortar ningún texto ni tocar la fuente. */
+  .day-strip__day { min-width: 112px; }
   .day-strip .chip { min-width: 44px; justify-content: center; }
 }
 
@@ -1326,8 +1333,11 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
    zona del degradado; el foco sigue visible por los otros tres lados y
    por el estado seleccionado. */
 .day-strip {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
-  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  /* [0015 LOTE A] Fade de 28 px a 48 px: con 28 px era casi imperceptible
+     (en el Calendario se reportó «demasiado tenue»). El degradado sigue
+     siendo mask-image (no tapa contenido clicable). */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent 100%);
 }
 
 /* --- 6) Fila de filtros de Recetas: tira con scroll + fade ---------------
@@ -1367,8 +1377,11 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   scroll-padding-inline: 4px;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
-  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  /* [0015 LOTE A] Fade de 28 px a 48 px, igual que .day-strip: el fade
+     anterior no se veía (además la fila quedaba fuera de pantalla por el
+     desbordamiento del documento, corregido en el fragmento [0015] final). */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent 100%);
 }
 .toolbar > .chip-row--filters::-webkit-scrollbar { height: 6px; }
 .toolbar > .chip-row--filters::-webkit-scrollbar-track { background: transparent; }
@@ -1394,3 +1407,80 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
 .day-strip__kcal {
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   [0015] LOTE A — Desbordamiento horizontal de Recetas en móvil + fades
+   Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
+   NO toca la cabecera de styles.css ni :root (corregidos en [0012]) y no
+   cambia datos, textos, precios, lógica, localStorage, impresión ni
+   accesibilidad (foco visible, teclado y aria intactos).
+   El fade de .day-strip y de .toolbar > .chip-row--filters se ensancha
+   de 28 px a 48 px editando sus reglas del fragmento [0014] (más arriba),
+   no aquí. La tarjeta de día pasa de 76 px a 112 px editando su regla
+   del @media <=640 px base, tampoco aquí.
+
+   CAUSA EXACTA (medida en Chromium headless con el DOM real y los datos
+   reales del catálogo, anchos 320/360/390/640/886 px):
+   - En Recetas a <=390 px el documento medía 620 px de ancho (viewport
+     320/360/390) y la .page interior medía 604 px, con main.page en
+     scrollWidth 604 frente a clientWidth 288/328/358. Todo lo demás
+     (buscador, select, tarjetas, bottom-nav) era víctima: se estiraba a
+     604 px porque su contenedor ya medía 604 px.
+   - El culpable es .toolbar > .chip-row--filters (la fila de chips
+     Todos / Desayuno / Media mañana / Comida / Merienda / Cena):
+     .toolbar es flex con flex-wrap: wrap y la fila es un hijo flex con
+     flex-wrap: nowrap + overflow-x: auto + flex: 1 1 100%. Al no poder
+     envolver, su min-content es la suma de los 6 chips en una línea
+     (~604 px: último chip «Cena» con borde derecho en x=618). Ese
+     min-content es la aportación de min-content del hijo al .toolbar, y
+     el .toolbar es hijo directo de .page (display: grid, columna
+     implícita `auto`): la pista no puede bajar de 604 px y ensancha
+     todo el documento. Ni el min-width: 0 de la fila ni cambiar su
+     flex-basis a 0 lo corrigen (comprobado): la aportación de min-content
+     no baja del min-content del contenido; lo que la anula es el
+     min-width: 0 en el HIJO DE REJILLA (.toolbar como hijo de .page).
+   - Efecto secundario del mismo defecto: la fila de chips medía 604 px
+     (scrollWidth = clientWidth = 604, sin scroll interno), así que su
+     fade de 28 px quedaba en x=576..604, fuera de pantalla, y el chip
+     «Comida» se veía cortado en seco por el borde del viewport. La
+     bottom-nav (position: fixed; left: 0; right: 0) solo se veía cortada
+     como síntoma del documento ensanchado.
+   - Descartados por medición: .search-input (min-width computado 0 px,
+     no 200 px: `.field input { min-width: 0 }` gana a `.search-input`),
+     el input de porciones (78 px), .recipes-grid/.stat-grid (colapsan a
+     1 columna en <=640 px por la regla existente) y las tarjetas
+     (min-width: 0 ya). Inicio, Calendario y Compras NO desbordaban el
+     documento a ningún ancho; solo el Calendario tenía la tarjeta de día
+     desbordando su propia caja (scrollWidth 80 > clientWidth 74).
+   ========================================================================== */
+
+/* --- 1) Guardas min-width: 0 en los hijos de rejilla ----------------------
+   Es la corrección de la causa: la pista `auto` de .page ya puede
+   estrecharse por debajo del min-content de sus hijos. Dentro del
+   .toolbar ya estrechado (288 px a 320 px), la fila de chips es un
+   scroll-container (overflow-x: auto, tamaño mínimo automático 0) y se
+   queda a 288 px con scroll interno y fade visible; los .field ya
+   tenían min-width: 0 y el buscador/select van a ancho completo.
+   Verificado en Chromium: documento = viewport en 320/360/390/640/886
+   en las 4 vistas; en escritorio (886 px) nada cambia (fila de filtros
+   a 822 px sin scroll, buscador 500 px, rejilla en 2 columnas). */
+.page > * { min-width: 0; }
+.section-card > * { min-width: 0; }
+.recipe-card__body > * { min-width: 0; }
+.toolbar > * { min-width: 0; }
+
+/* --- 2) Buscador: min-width acotado en móvil ------------------------------
+   Hoy el min-width: 200px de .search-input ya es inerte (computa 0 px
+   porque `.field input { min-width: 0 }` tiene mayor especificidad),
+   pero se deja explícito en <=640 px para que ningún cambio futuro en
+   .field lo reactive y el buscador pueda estrecharse con su .field. */
+@media (max-width: 640px) {
+  .search-input { min-width: 0; }
+}
+
+/* --- 3) Input de porciones: ancho máximo ----------------------------------
+   El input #recipe-servings (type=number, sin regla de ancho: mide 78 px
+   en Chromium pero su ancho por defecto varía por navegador) no puede
+   forzar nunca el ancho de la tarjeta de Ingredientes. 120 px sobran
+   para valores 1-8. Sin tocar el marcado ni la lógica. */
+#recipe-servings { max-width: 120px; }
