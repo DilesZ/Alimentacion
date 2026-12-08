@@ -190,68 +190,77 @@ export default function HomePage() {
       </section>
 
       {/* ANILLO DEL DÍA — kcal consumidas frente al objetivo, por persona */}
-      <section className="section-card" aria-labelledby="today-ring-title">
+      {/* [0013 lote A] .today-card: anillo a la izquierda y macros a la derecha
+          en dos columnas (antes todo apilado en vertical y quedaba un gran
+          vacío blanco a la derecha del anillo). En móvil (<=640px) las dos
+          columnas se apilan y el anillo queda centrado. */}
+      <section className="section-card today-card" aria-labelledby="today-ring-title">
         <h2 id="today-ring-title">Cómo va tu día</h2>
-        <div className="ring">
-          <svg
-            viewBox="0 0 200 200"
-            role="img"
-            aria-label={`${formatNumber(dayPerPerson.calories)} de ${formatNumber(dayTarget.calories)} kilocalorías por persona, ${kcalPercentage} por ciento del objetivo del día`}
-          >
-            <circle cx="100" cy="100" r="84" fill="none" stroke="#e5e7eb" strokeWidth="14" />
-            <circle
-              cx="100"
-              cy="100"
-              r="84"
-              fill="none"
-              stroke="#0f766e"
-              strokeWidth="14"
-              strokeLinecap="round"
-              strokeDasharray={`${ringFill * ringCircumference} ${ringCircumference}`}
-              transform="rotate(-90 100 100)"
-            />
-          </svg>
-          <p className="ring__value">
-            <strong>{kcalPercentage}%</strong>
-            <span>
-              {formatNumber(dayPerPerson.calories)} / {formatNumber(dayTarget.calories)} kcal
-            </span>
-          </p>
-        </div>
-        <p>Objetivo del día por persona: {formatNumber(dayTarget.calories)} kcal.</p>
-
-        {/* MACROS — proteína primero, luego hidratos y grasas */}
-        <div aria-label="Macros del día por persona">
-          {(
-            [
-              { key: "protein", label: "Proteína", actual: dayPerPerson.protein, target: dayTarget.protein, unit: "g" },
-              { key: "carbs", label: "Hidratos de carbono", actual: dayPerPerson.carbs, target: dayTarget.carbs, unit: "g" },
-              { key: "fat", label: "Grasas", actual: dayPerPerson.fat, target: dayTarget.fat, unit: "g" }
-            ] as const
-          ).map((macro) => {
-            const macroPercentage = Math.round(percentage(macro.actual, macro.target));
-            return (
-              <div key={macro.key}>
-                <p>
-                  <span>{macro.label}</span>{" "}
-                  <span>
-                    {formatNumber(macro.actual)} / {formatNumber(macro.target)} {macro.unit} · {macroPercentage}%
-                  </span>
-                </p>
-                <div
-                  className="macro-bar"
-                  role="img"
-                  aria-label={`${macro.label}: ${formatNumber(macro.actual)} de ${formatNumber(macro.target)} gramos, ${macroPercentage} por ciento`}
-                >
-                  <div className="macro-bar__track">
-                    <div className="macro-bar__fill" style={{ width: `${Math.min(macroPercentage, 100)}%` }} />
+        <div className="today-card__main">
+          <div className="today-card__ring">
+            <div className="ring">
+              <svg
+                viewBox="0 0 200 200"
+                role="img"
+                aria-label={`${formatNumber(dayPerPerson.calories)} de ${formatNumber(dayTarget.calories)} kilocalorías por persona, ${kcalPercentage} por ciento del objetivo del día`}
+              >
+                <circle cx="100" cy="100" r="84" fill="none" stroke="#e5e7eb" strokeWidth="14" />
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="84"
+                  fill="none"
+                  stroke="#0f766e"
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  strokeDasharray={`${ringFill * ringCircumference} ${ringCircumference}`}
+                  transform="rotate(-90 100 100)"
+                />
+              </svg>
+              <p className="ring__value">
+                <strong>{kcalPercentage}%</strong>
+                <span>
+                  {formatNumber(dayPerPerson.calories)} / {formatNumber(dayTarget.calories)} kcal
+                </span>
+              </p>
+            </div>
+            <p className="today-card__target">Objetivo del día por persona: {formatNumber(dayTarget.calories)} kcal.</p>
+          </div>
+          <div className="today-card__macros">
+            {/* MACROS — proteína primero, luego hidratos y grasas */}
+            <div aria-label="Macros del día por persona">
+              {(
+                [
+                  { key: "protein", label: "Proteína", actual: dayPerPerson.protein, target: dayTarget.protein, unit: "g" },
+                  { key: "carbs", label: "Hidratos de carbono", actual: dayPerPerson.carbs, target: dayTarget.carbs, unit: "g" },
+                  { key: "fat", label: "Grasas", actual: dayPerPerson.fat, target: dayTarget.fat, unit: "g" }
+                ] as const
+              ).map((macro) => {
+                const macroPercentage = Math.round(percentage(macro.actual, macro.target));
+                return (
+                  <div key={macro.key}>
+                    <p>
+                      <span>{macro.label}</span>{" "}
+                      <span>
+                        {formatNumber(macro.actual)} / {formatNumber(macro.target)} {macro.unit} · {macroPercentage}%
+                      </span>
+                    </p>
+                    <div
+                      className="macro-bar"
+                      role="img"
+                      aria-label={`${macro.label}: ${formatNumber(macro.actual)} de ${formatNumber(macro.target)} gramos, ${macroPercentage} por ciento`}
+                    >
+                      <div className="macro-bar__track">
+                        <div className="macro-bar__fill" style={{ width: `${Math.min(macroPercentage, 100)}%` }} />
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+            <p>Fibra del día: {formatNumber(dayPerPerson.fiber)} g por persona.</p>
+          </div>
         </div>
-        <p>Fibra del día: {formatNumber(dayPerPerson.fiber)} g por persona.</p>
       </section>
 
       {/* RESUMEN — coste, presupuesto, energía y cobertura, sin tablas */}
@@ -349,8 +358,11 @@ export default function HomePage() {
                   {meal.scaledIngredients.length > 4 ? ` · +${meal.scaledIngredients.length - 4} más` : ""}
                 </p>
                 <div className="toolbar">
+                  {/* [0013 lote A] «Cambiar» usa btn--secondary (definida en
+                      css-fragmento-a.css): caja con borde y contraste
+                      suficiente; btn--ghost quedaba en gris muy claro. */}
                   <button
-                    className="btn btn--ghost"
+                    className="btn btn--secondary"
                     type="button"
                     onClick={() => setSwapTarget(swapOpen ? null : meal.mealType)}
                     aria-expanded={swapOpen}

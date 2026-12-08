@@ -197,23 +197,28 @@ export default function ShoppingPage() {
                   const qty = cart[item.foodId] ?? 0;
 
                   return (
-                    <div key={item.foodId} className="cart-row">
+                    // [0013 lote C] `cart-row--selected` (qty > 0) marca de
+                    // forma visible que el producto ya está en el carrito;
+                    // `cart-row__title` / `cart-row__detail` dan jerarquía
+                    // nombre/detalle sin cambiar ningún dato ni texto.
+                    <div key={item.foodId} className={`cart-row${qty > 0 ? " cart-row--selected" : ""}`}>
                       <div className="cart-row__name">
-                        <a href={productUrl} target="_blank" rel="noopener noreferrer">
+                        <a className="cart-row__title" href={productUrl} target="_blank" rel="noopener noreferrer">
                           {item.productName}
                         </a>
-                        <small>
+                        <small className="cart-row__detail">
                           {formatNumber(item.gramsNeeded)} g · {item.packsNeeded}{" "}
                           {item.packsNeeded === 1 ? "envase" : "envases"}
                         </small>
-                        <small>Disponibilidad: {item.availability === "alta" ? "Alta" : "Media"}</small>
+                        <small className="cart-row__detail">Disponibilidad: {item.availability === "alta" ? "Alta" : "Media"}</small>
                         {item.alternatives.length > 0 ? (
-                          <small>Alternativas: {item.alternatives.join(", ")}</small>
+                          <small className="cart-row__detail">Alternativas: {item.alternatives.join(", ")}</small>
                         ) : null}
                       </div>
                       <span className="cart-row__price">{formatNumber(item.estimatedCost)} €</span>
                       <div className="cart-row__qty" role="group" aria-label={`Cantidad de ${item.productName} en el carrito`}>
                         <button
+                          className="cart-row__qty-btn"
                           type="button"
                           onClick={() => updateCart(item, -1)}
                           disabled={qty === 0}
@@ -221,8 +226,9 @@ export default function ShoppingPage() {
                         >
                           −
                         </button>
-                        <span aria-label={`${qty} ${qty === 1 ? "envase" : "envases"} seleccionados`}>{qty}</span>
+                        <span className="cart-row__qty-value" aria-label={`${qty} ${qty === 1 ? "envase" : "envases"} seleccionados`}>{qty}</span>
                         <button
+                          className="cart-row__qty-btn"
                           type="button"
                           onClick={() => updateCart(item, 1)}
                           aria-label={`Añadir un envase de ${item.productName}`}
