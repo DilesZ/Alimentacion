@@ -14,6 +14,56 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0015] 2026-12-08 14:12:00 +01:00 - fix: desbordamiento horizontal de Recetas en móvil (causa medida), fades visibles y ortografía del catálogo
+
+### Contexto previo
+
+Tras el [0014] la comprobación visual en navegador se hizo en móvil y escritorio. En escritorio todo bien (barra fina, anillo equilibrado, stepper en una sola píldora, degradado en la tira de días). En móvil Compras quedó bien y el espaciado número+unidad también. Pero quedaron dos frentes: en Recetas la página se desborda en horizontal (buscador, selector de Dieta, tarjetas e incluso la navegación inferior cortados por la derecha) y el chip «Comida» se corta en seco sin degradado; en Calendario el degradado es demasiado tenue y las tarjetas de día recortan el texto («2808 kca»). También se vieron faltas de ortografía en Recetas («Media manana» sin ñ, «economica» sin tilde). David aprobó corregirlo ahora. El trabajo se organizó en 2 lotes paralelos sin solapamiento de archivos (CSS de layout; catálogo), preparados en local e integrados por el coordinador antes de subir.
+
+### Cambios realizados
+
+- `src/styles.css` (lote A): causa exacta medida en Chromium headless con el DOM real y los datos reales (68 recetas), anchos 320/360/390/640/886 px: en Recetas a ≤390 px el documento medía 620 px (viewport 320/360/390) y la `.page` interior 604 px. Culpable: `.toolbar > .chip-row--filters` — fila con `flex-wrap: nowrap` + `overflow-x: auto` + `flex: 1 1 100%` dentro de `.toolbar` (flex con wrap); al no poder envolver, su min-content es la suma de los 6 chips en una línea (~604 px) y, como `.toolbar` es hijo directo de `.page` (`display: grid`, columna implícita `auto`), la pista no puede bajar de 604 px y ensancha todo el documento. Ni el `min-width: 0` de la fila ni cambiar su `flex-basis` a 0 lo corrigen (comprobado); lo que lo corrige es `min-width: 0` en el hijo de rejilla (`.toolbar` como hijo de `.page`). Nuevo fragmento [0015] al final: `.page > *`, `.section-card > *`, `.recipe-card__body > *` y `.toolbar > *` con `min-width: 0`; `@media (max-width: 640px) { .search-input { min-width: 0 } }`; `#recipe-servings { max-width: 120px }`. Sin `overflow-x: hidden` en `body`/`html` (prohibido como parche y no usado). Efecto secundario del mismo defecto: la fila medía 604 px sin scroll interno, así que su fade quedaba fuera de pantalla y «Comida» se cortaba en seco; la bottom-nav cortada era solo síntoma. Descartados por medición: `.search-input` (min-width computado 0 px), input de porciones (78 px), `.recipes-grid`/`.stat-grid` (ya colapsan a 1 columna en ≤640 px), tarjetas (`min-width: 0` ya). Inicio, Calendario y Compras no desbordaban el documento a ningún ancho.
+- Fades 28 px → 48 px (lote A): editadas las dos reglas `mask-image` del fragmento [0014] (`.day-strip` y `.toolbar > .chip-row--filters`, con prefijo `-webkit-` y estándar); 0 restos de 28 px. Sigue siendo mask-image, sin tapar contenido clicable.
+- Tarjetas de día del Calendario (lote A): `.day-strip__day { min-width: 112px }` en el `@media ≤640px` base (antes 76 px): la caja de contenido es de 94 px y caben enteros «3.416 kcal» (72 px, nowrap) y la tercera línea («159% del objetivo», que envuelve en dos líneas sin recortar palabras). Sin acortar ningún texto ni tocar la fuente.
+- `src/data/catalog.ts` (lote B): auditoría completa de ortografía y 67 líneas corregidas, solo textos visibles: «Media mañana», tag «económica», summary «enfoque económico», «plátano» en 16 sitios (7 títulos y 9 pasos), nombres de alimentos («Plátano», «Semillas de chía», «Brócoli», «Salmón fresco», «Hummus clásico», «Champiñones expuestos a UV», «Jamón cocido»), «brócoli» en 4 títulos, pasos («Añade» 9×, «Fríe», «sartén» 3×, «fría»/«frío», «Córtala», «déjala», «Derrite», «Sándwich», «chía»), «Ilustración», «la versión», secciones de supermercado («Panadería», «Dietéticos», «Charcutería», «Pescadería», «Carnicería») y «Come todo junto con aceite» (antes «Come insieme…», italiano). Sin tocar claves/ids (`media_manana`, `chia`, `lunch-pasta-brocoli`, ids de recetas), `category`, `difficulty`, `cuisine`, `allergens`, URLs de Mercadona, precios, nutrientes, ingredientes ni lógica. La URL `brocoli-pieza` no se tocó.
+- `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0015] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- En móvil el desbordamiento horizontal es el defecto más grave posible: la página no cabe, el contenido se corta y la navegación inferior también. El fade que debía avisar del scroll quedaba fuera de pantalla por el mismo defecto, así que había que corregir la causa, no esconder el síntoma.
+- Las faltas de ortografía («manana», «economica», «platano») se ven en badges, títulos y pasos de las 68 recetas: en una app que presume de contenido cuidado, son visibles en cada vista.
+
+### Problemas resueltos
+
+- Desbordamiento horizontal de Recetas en móvil: documento de 620 px en viewport de 320/360/390 px; buscador, selector de Dieta, tarjetas y navegación inferior cortados por la derecha.
+- Chip «Comida» cortado en seco sin degradado en Recetas (el fade quedaba fuera de pantalla por el desbordamiento).
+- Degradado del Calendario demasiado tenue, casi imperceptible.
+- Tarjetas de día del Calendario que recortaban el texto («2808 kca», «3360 kcal» hasta el borde) por tarjeta estrecha.
+- Faltas de ortografía en el catálogo (67 líneas).
+
+### Decisiones tecnicas tomadas
+
+- La corrección es `min-width: 0` en los hijos de rejilla (`.page > *`, etc.), no `overflow-x: hidden` en `body`/`html`: el parche escondería el síntoma y dejaría el documento ensanchado por dentro. Medido antes/después en Chromium: documento = viewport en 320/360/390/640/886 px en las 4 vistas.
+- Fades con `mask-image` (como en [0014]), solo más anchos (48 px) y con inicio más opaco: no añaden hit area ni tapan contenido clicable.
+- La tarjeta de día crece a 112 px en móvil en vez de acortar su texto: el valor kcal cabe entero con nowrap y la tercera línea envuelve sin recortar palabras.
+- Ortografía solo en textos visibles: las claves (`media_manana`, `category`, `difficulty`, `cuisine`, `allergens`) y las URLs no se tocan aunque lleven la palabra sin tilde, porque no se muestran o son identificadores.
+- Verificación local: el clon local quedó bloqueado por un control de riesgo de ejecución del runtime (como en [0007], [0012], [0013] y [0014]), así que no se pudo ejecutar `npm ci`, `npm test` ni `npm run build` en local; el lote A midió el desbordamiento y la corrección en Chromium headless con el DOM real (documento = viewport en los 5 anchos, 4 vistas) y validó el CSS con esbuild sin errores; el lote B validó `catalog.ts` con `node --check` tras quitar tipos; el coordinador comparó los diffs contra `main` (solo cambios intencionados), validó el CSS (cabecera intacta, `:root` presente, llaves 258/258) y el catálogo (llaves/paréntesis/corchetes balanceados). La verificación del build queda en el despliegue de producción de Vercel (ejecuta `tsc -b && vite build`) y en la inspección visual del agente principal tras el despliegue.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador y verificación del despliegue de producción en Vercel en READY.
+- Inspección visual en navegador de las 4 rutas tras el [0015], en móvil (vista estrecha, que es el objetivo de esta entrada) y en escritorio ancho.
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
 ## [0014] 2026-12-08 13:55:00 +01:00 - feat: remate móvil (stepper de Compras en una caja, pistas de scroll y textos sin pegar)
 
 ### Contexto previo
