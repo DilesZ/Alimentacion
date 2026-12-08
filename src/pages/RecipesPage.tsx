@@ -93,9 +93,10 @@ export default function RecipesPage() {
         <p>{recipes.length} recetas disponibles</p>
       </section>
 
-      {/* BÚSQUEDA Y FILTROS: una sola barra, el resto bajo demanda. */}
+      {/* BÚSQUEDA Y FILTROS: buscador + 2 selects en la misma fila (.toolbar
+          + .field, clases existentes); los chips van en su propia fila. */}
       <section className="toolbar" aria-label="Buscar y filtrar recetas">
-        <div className="form-card">
+        <div className="field">
           <label htmlFor="recipes-search">Buscar</label>
           <input
             className="search-input"
@@ -107,7 +108,7 @@ export default function RecipesPage() {
           />
         </div>
 
-        <div className="form-card">
+        <div className="field">
           <label htmlFor="recipes-meal-type">Tipo de comida</label>
           <select
             id="recipes-meal-type"
@@ -122,7 +123,7 @@ export default function RecipesPage() {
           </select>
         </div>
 
-        <div className="form-card">
+        <div className="field">
           <label htmlFor="recipes-diet">Dieta</label>
           <select id="recipes-diet" value={dietFilter} onChange={(event) => setDietFilter(event.target.value)}>
             <option value="todas">Todas</option>
@@ -132,7 +133,7 @@ export default function RecipesPage() {
           </select>
         </div>
 
-        <div role="group" aria-label="Filtrar por tipo de comida">
+        <div className="chip-row" role="group" aria-label="Filtrar por tipo de comida">
           {allMealTypes.map((option) => {
             const active = mealTypeFilter === option;
             return (
@@ -174,22 +175,26 @@ export default function RecipesPage() {
                     onClick={() => setSelectedRecipeId(recipe.id)}
                     aria-pressed={active}
                   >
-                    <span className="recipe-card__media" aria-hidden="true">
-                      {mealLabels[recipe.mealType]}
-                    </span>
+                    {/* Tarjeta sin media: sin rectángulo gris vacío. La categoría
+                        aparece UNA sola vez, como badge dentro del flujo. */}
                     <span className="recipe-card__body">
                       <span className="badge">{mealLabels[recipe.mealType]}</span>
                       <span>{recipe.title}</span>
-                      <span>
+                      <span className="chip-row">
                         {recipe.tags.map((tag) => (
                           <span key={tag} className={dietBadgeClass(tag)}>
                             {tag}
                           </span>
                         ))}
                       </span>
-                      <span>
+                      {/* Pie con separadores reales: cada dato en su span y
+                          " · " entre ellos (JSX elimina el salto de línea
+                          entre elementos, por eso antes se veía "3 min626 kcal"). */}
+                      <span className="recipe-card__meta">
                         <span>{recipe.preparationMinutes} min</span>
+                        <span aria-hidden="true">·</span>
                         <span>{formatNumber(nutrition.calories)} kcal</span>
+                        <span aria-hidden="true">·</span>
                         <span>{formatNumber(recipe.budget.costPerServing)} € por porción</span>
                       </span>
                     </span>
@@ -202,11 +207,8 @@ export default function RecipesPage() {
           {/* DETALLE: progressive disclosure. Solo aparece la receta elegida,
               con lo necesario para cocinarla: nada más. */}
           <section className="section-card" aria-live="polite" aria-label={`Detalle de ${selectedRecipe.title}`}>
-            <div className="recipe-card__media" aria-hidden="true">
-              {mealLabels[selectedRecipe.mealType]}
-            </div>
-
-            <div>
+            {/* Sin cabecera gris vacía: el detalle empieza en los badges. */}
+            <div className="chip-row">
               <span className="badge">{mealLabels[selectedRecipe.mealType]}</span>
               <span className="badge">{selectedRecipe.preparationMinutes} min</span>
               <span className="badge">{formatNumber(selectedRecipe.budget.costPerServing)} € por porción</span>
@@ -214,7 +216,7 @@ export default function RecipesPage() {
 
             <h2>{selectedRecipe.title}</h2>
 
-            <div>
+            <div className="chip-row">
               {selectedRecipe.tags.map((tag) => (
                 <span key={tag} className={dietBadgeClass(tag)}>
                   {tag}
@@ -224,8 +226,10 @@ export default function RecipesPage() {
 
             <p>{selectedRecipe.summary}</p>
 
+            {/* Macros: las 4 cajas con el mismo estilo. Antes solo la de kcal
+                llevaba .stat-card--accent, sin criterio frente a las demás. */}
             <div className="stat-grid">
-              <div className="stat-card stat-card--accent">
+              <div className="stat-card">
                 <span>{formatNumber(recipeNutrition.calories)}</span>
                 <span>kcal</span>
               </div>
@@ -260,8 +264,9 @@ export default function RecipesPage() {
                 <ul>
                   {selectedRecipe.ingredients.map((ingredient) => (
                     <li key={`${selectedRecipe.id}-${ingredient.foodId}`}>
-                      <span>{foodMap[ingredient.foodId].name}</span>
-                      <span>{Math.round(ingredient.grams * servings)} g</span>
+                      {/* Nombre y cantidad en un solo texto con " · " real:
+                          dos spans adyacentes en JSX se pegaban ("Leche400 g"). */}
+                      {foodMap[ingredient.foodId].name} · {Math.round(ingredient.grams * servings)} g
                     </li>
                   ))}
                 </ul>

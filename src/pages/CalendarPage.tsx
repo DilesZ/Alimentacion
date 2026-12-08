@@ -155,7 +155,9 @@ export default function CalendarPage() {
           <button className="btn btn--primary" type="button" onClick={() => window.print()}>
             Imprimir plan mensual
           </button>
-          <button className="btn btn--ghost" type="button" onClick={resetOverrides} disabled={!hasOverrides}>
+          {/* Botón real y visible: antes .btn--ghost (transparente, sin borde)
+              parecía texto gris deshabilitado aunque estuviera activo. */}
+          <button className="btn" type="button" onClick={resetOverrides} disabled={!hasOverrides}>
             Restablecer cambios manuales
           </button>
         </div>
@@ -219,7 +221,10 @@ export default function CalendarPage() {
         })}
       </section>
 
-      {/* NAVEGACIÓN DE SEMANA: secundaria, debajo de la tira. */}
+      {/* NAVEGACIÓN DE SEMANA: secundaria, debajo de la tira. Cada etiqueta
+          va DENTRO del mismo botón que su flecha, juntas (antes el texto
+          quedaba desplazado respecto a los círculos de semana). Sin clases
+          nuevas: el lote A puede apuntar a nav[aria-label="Cambiar de semana"]. */}
       <nav aria-label="Cambiar de semana">
         <button
           className="btn btn--ghost"
@@ -228,7 +233,7 @@ export default function CalendarPage() {
           disabled={weekIndex === 0}
           aria-label="Semana anterior"
         >
-          Semana anterior
+          <span aria-hidden="true">‹</span> Semana anterior
         </button>
         <div role="group" aria-label="Elegir semana">
           {Array.from({ length: weekCount }, (_, i) => (
@@ -251,7 +256,7 @@ export default function CalendarPage() {
           disabled={weekIndex === weekCount - 1}
           aria-label="Semana siguiente"
         >
-          Semana siguiente
+          Semana siguiente <span aria-hidden="true">›</span>
         </button>
       </nav>
 
@@ -282,11 +287,12 @@ export default function CalendarPage() {
             {selectedDayData.meals.map((meal) => {
               const allowedRecipes = allowedByMeal[meal.mealType] ?? [];
               const isSwapOpen = swapTarget?.day === selectedDayData.day && swapTarget?.mealType === meal.mealType;
+              // Tarjeta sin media: sin rectángulo gris vacío. La etiqueta de
+              // la comida aparece UNA sola vez, como badge dentro del flujo
+              // (antes estaba duplicada: en la media y en el badge, igual
+              // para Desayuno, Comida, Merienda y Cena).
               return (
                 <article key={meal.mealType} className="meal-card">
-                  <div className="meal-card__media" aria-hidden="true">
-                    {mealLabels[meal.mealType]}
-                  </div>
                   <div className="meal-card__body">
                     <span className="badge">{mealLabels[meal.mealType]}</span>
                     <h3>{meal.recipe.title}</h3>

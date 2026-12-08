@@ -1,8 +1,12 @@
 /* ==========================================================================
-   Alimentación — Sistema de diseño [0010] · LOTE A
-   Reescrito DESDE CERO. Sustituye por completo al [0009] (crema / verde /
-   ámbar / terracota + serif decorativa): aquí no queda nada de esa paleta
-   ni de esa tipografía.
+   Alimentación — Sistema de diseño [0010] · LOTE A · corrección [0011]
+   Cambios [0011] (solo CSS y layout, sin tocar datos, lógica ni clases
+   usadas por las páginas — ver informe del lote A):
+   1. Cabecera 100 % opaca. 2. Ancho escritorio 1280 px y rejillas
+   auto-fill/auto-fit. 3. Zonas de imagen vacías neutralizadas (sin
+   rectángulo gris). 4. Toolbar de Recetas con controles iguales.
+   5. Stepper de Compras con caja táctil visible. 6. Revisión móvil ≤640 px.
+   ========================================================================== */
 
    Principios (Lifesum · Yazio · MacroFactor · Lose It! · Noom · Cal AI):
    progressive disclosure, un solo dato protagonista por vista, números
@@ -49,7 +53,8 @@
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
   --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
   --space-page: clamp(16px, 4vw, 32px);
-  --max-width: 1080px;
+  --max-width: 1280px; /* [0011] antes 1080px: el contenido no debe quedar
+    estrecho y centrado en escritorio ancho (~1000px en 1920px). */
 
   font-family: var(--font-sans);
   line-height: 1.55;
@@ -135,7 +140,12 @@ ul, ol { overflow-wrap: break-word; }
   gap: 16px;
   padding: 14px 0;
   margin-bottom: 8px;
-  background: rgba(255, 255, 255, 0.96);
+  /* [0011] Cabecera 100 % opaca SIEMPRE: fondo blanco sólido, sin
+     transparencia, sin backdrop-filter ni blur, sin gradientes. El
+     rgba(255,255,255,0.96) anterior dejaba transparentar el texto al
+     hacer scroll. */
+  background: #ffffff;
+  backdrop-filter: none;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -298,7 +308,9 @@ ul, ol { overflow-wrap: break-word; }
 .badge.ajustado { background: var(--color-warn-soft); border-color: #f5d9a8; color: var(--color-warn); }
 .badge.excedido { background: var(--color-bad-soft); border-color: #f3c2bd; color: var(--color-bad); }
 .stat-card__hint { font-size: 0.88rem; color: var(--color-muted); }
-.stat-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stat-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+/* [0011] auto-fit (no repeat fijo): con 3 tarjetas (Calendario) no queda
+   una 4.ª columna vacía; con 4 tarjetas llena el ancho. */
 
 /* ==========================================================================
    Tarjetas de comida / receta — una imagen, un título, 2–3 datos, nada más
@@ -313,12 +325,41 @@ ul, ol { overflow-wrap: break-word; }
   display: flex;
   flex-direction: column;
   min-width: 0;
+  text-align: left; /* [0011] .recipe-card es un <button>: sin esto algunos
+    navegadores centran su texto. */
 }
+/* [0011] Zonas de imagen SIN rectángulo gris vacío: la regla anterior
+   reservaba un 16/9 con fondo gris aunque no hubiera foto (Calendario y
+   Recetas solo ponen una etiqueta de texto; Inicio sí pone <img> real
+   cuando existe galería). Ahora la zona no reserva altura ni fondo: solo
+   existe cuando contiene una foto real. Si los lotes B/C eliminan esos
+   divs del marcado, no queda ningún hueco ni altura reservada. */
 .meal-card__media, .recipe-card__media {
+  width: 100%;
+  background: transparent; /* nunca un fondo gris grande como sustituto de foto */
+}
+.meal-card__media:not(:has(> img)),
+.recipe-card__media:not(:has(> img)) {
+  display: none; /* etiqueta de texto duplicada (el badge del cuerpo ya la
+    muestra) u zona vacía: no se renderiza nada. En navegadores sin :has
+    queda como una línea de texto sin fondo ni altura reservada. */
+}
+.meal-card__media img, .recipe-card__media img {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  background: var(--color-bg-soft);
+  display: block;
+}
+/* [0011] Defecto "textos pegados" en las tarjetas de Recetas: los <span>
+   internos (min · kcal · € y las etiquetas) iban seguidos sin separación.
+   El título además pasa a tener peso propio. */
+.recipe-card__body > span:nth-child(2) { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.recipe-card__body > span:nth-child(3),
+.recipe-card__body > span:nth-child(4) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
 }
 .meal-card__body, .recipe-card__body {
   display: grid;
@@ -336,7 +377,9 @@ ul, ol { overflow-wrap: break-word; }
   color: var(--color-muted);
 }
 .meal-card__actions, .recipe-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.meal-grid, .recipes-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.meal-grid, .recipes-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+/* [0011] auto-fill con mínimo 280px: a 1280px de ancho caben 4 columnas y
+   no queda un tercio vacío en Recetas; a ~900px bajan a 2 sin regla aparte. */
 
 /* ==========================================================================
    Tira de días (calendario) — Yazio: una fila, un día protagonista
@@ -444,14 +487,59 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
 .section-card > h2, .section-card > h3 { margin: 0; }
 .section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+/* [0011] Toolbar: una sola fila coherente. Las .form-card que envuelven
+   buscador y selects en Recetas dejan de ser tarjetas (antes: padding 20,
+   borde y sombra, cada control con altura distinta) y pasan a ser columnas
+   planas con su etiqueta encima; buscador y selects comparten altura (48px),
+   padding, borde, radio y tipografía. El grupo de chips pasa a su propia
+   fila completa. */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.toolbar > .form-card,
+.toolbar > .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.toolbar > .form-card:first-child,
+.toolbar > .field:first-child { flex: 2 1 280px; } /* el buscador, más ancho */
+.toolbar > .form-card > label { font-size: 0.88rem; font-weight: 600; color: var(--color-ink-soft); }
+.toolbar > .form-card .search-input,
+.toolbar > .form-card select,
+.toolbar > .field .search-input,
+.toolbar > .field select {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.toolbar > [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  flex: 1 1 100%;
+}
 .search-input {
   flex: 1;
   min-width: 200px;
-  min-height: 44px;
-  padding: 11px 16px;
+  min-height: 48px;
+  padding: 11px 14px;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink);
   font-size: 1rem;
@@ -468,7 +556,7 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   display: grid;
   gap: 16px;
 }
-.form-grid { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.form-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .form-group label, .field label { font-size: 0.88rem; font-weight: 600; color: var(--color-ink-soft); }
 .form-group input, .form-group select,
@@ -529,14 +617,70 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
 .cart-row:last-child { border-bottom: 0; }
 .cart-row__name { flex: 1; min-width: 0; font-weight: 600; }
 .cart-row__name small { display: block; font-weight: 400; color: var(--color-muted); font-size: 0.88rem; }
+/* [0011] Se conserva .cart-row__qty (no la usa el marcado actual de
+   Compras, que usa .toolbar[role="group"], pero la clase existe y otros
+   lotes podrían usarla): misma caja táctil de 40px y deshabilitado visible. */
 .cart-row__qty { display: inline-flex; align-items: center; gap: 8px; }
 .cart-row__qty button {
-  width: 36px; height: 36px;
+  width: 40px; height: 40px;
+  min-width: 40px; min-height: 40px;
+  padding: 0;
   border: 1px solid var(--color-border-strong);
   border-radius: 50%;
   background: var(--color-surface);
   font-weight: 700;
   line-height: 1;
+}
+.cart-row__qty button:disabled {
+  opacity: 1;
+  background: var(--color-bg-soft);
+  border-color: var(--color-border);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+/* [0011] Stepper +/− de Compras: los botones eran .btn--ghost (fondo y
+   borde transparentes, casi invisibles). Ahora son una caja táctil clara
+   de 40×40px (mínimo exigido: 32×32), borde visible, fondo sólido, y el
+   estado deshabilitado se ve (fondo suave, texto atenuado) en vez de
+   desvanecerse con opacity. El número queda centrado con ancho propio. */
+.cart-row > div:first-child { flex: 1; min-width: 0; } /* Compras: el primer
+  <div> de .cart-row no tiene clase .cart-row__name; sin flex:1 el nombre
+  no ocupaba su espacio. */
+.cart-row > div:first-child p { margin: 0 0 4px; }
+.cart-row > div:first-child p:last-child { margin-bottom: 0; }
+.cart-row .toolbar[role="group"] { flex-wrap: nowrap; gap: 8px; align-items: center; }
+.cart-row .toolbar[role="group"] .btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.cart-row .toolbar[role="group"] .btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-deep);
+  background: var(--color-accent-soft);
+}
+.cart-row .toolbar[role="group"] .btn:disabled {
+  opacity: 1; /* no usar el 0.55 genérico: deshabilitado debe seguir viéndose */
+  background: var(--color-bg-soft);
+  border-color: var(--color-border);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+.cart-row .toolbar[role="group"] > span {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .cart-row__price { font-weight: 700; white-space: nowrap; }
 .cart-row--done .cart-row__name { color: var(--color-muted); text-decoration: line-through; }
@@ -552,20 +696,29 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
 
 /* Listas simples y rejillas genéricas para las páginas nuevas */
 .plain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .stack { display: grid; gap: 16px; align-content: start; }
+
+/* [0011] Navegación de semana del Calendario (<nav aria-label="Cambiar
+   de semana">, sin clase propia): antes sus botones y chips iban en línea
+   sin contenedor flex y podían desbordar en móvil; ahora envuelven. */
+.page > nav[aria-label="Cambiar de semana"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.page > nav[aria-label="Cambiar de semana"] [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
 
 /* ==========================================================================
    Responsive: mobile-first, navegación inferior ≤ 640 px (Lose It! / Yazio)
    ========================================================================== */
-
-@media (max-width: 900px) {
-  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .meal-grid, .recipes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 @media (max-width: 640px) {
   .top-nav { padding: 12px 0; margin-bottom: 0; }
@@ -580,7 +733,10 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
     left: 0; right: 0; bottom: 0;
     z-index: 30;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(255, 255, 255, 0.98);
+    /* [0011] Sólida como la cabecera: el rgba(255,255,255,0.98) anterior
+       dejaba transparentar el contenido al hacer scroll. */
+    background: #ffffff;
+    backdrop-filter: none;
     border-top: 1px solid var(--color-border);
   }
   .bottom-nav__link {
@@ -603,8 +759,22 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .section-card, .form-card { padding: 16px; }
   .ring { --ring-size: 160px; }
-  .cart-row { flex-wrap: wrap; }
-  .day-strip { grid-auto-columns: 64px; }
+  .cart-row { flex-wrap: wrap; gap: 8px 12px; }
+  /* [0011] Toolbar en móvil: controles a ancho completo, nunca diminutos;
+     buscador y selects mantienen 48px de alto. */
+  .toolbar > .form-card, .toolbar > .form-card:first-child,
+  .toolbar > .field, .toolbar > .field:first-child { flex: 1 1 100%; }
+  .toolbar > .form-card .search-input,
+  .toolbar > .form-card select,
+  .toolbar > .field .search-input,
+  .toolbar > .field select { width: 100%; }
+  /* [0011] Tira de días: antes grid-auto-columns: 64px fijos, demasiado
+     estrechos para "Día 12 · 1.234 kcal · 87% del objetivo" y para los
+     chips de días de Inicio (30 botones). Ahora cada columna mide su
+     contenido, con un mínimo táctil de 76px en las celdas del Calendario. */
+  .day-strip { grid-auto-columns: max-content; }
+  .day-strip__day { min-width: 76px; }
+  .day-strip .chip { min-width: 44px; justify-content: center; }
 }
 
 /* ==========================================================================
