@@ -54,6 +54,61 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0018] 2026-12-08 17:28:05 +01:00 - fix: badge de Compras con texto corto «En presupuesto» / «Sobre presupuesto»
+
+### Contexto previo
+
+Tras el [0017] la comprobación visual móvil confirmó los 3 puntos (pastilla de categoría corta en el detalle del día del Calendario, estadísticas del Calendario en 2+1 y tarjeta «Por persona» a la misma altura con «Dentro del presupuesto» en una línea; sin desbordamiento ni cortes en las 4 rutas). Quedó un matiz medido: «Por encima del presupuesto» (26 caracteres, 156 px) no cabe en una línea a 360 px y se sale ~9 px del borde de la tarjeta; en [0017] se decidió no acortar el texto porque era un cambio visible fuera de aquel encargo, y quedó documentado como opción si David lo quería (junto con ensanchar la tarjeta). David aprobó ahora acortar el texto del badge de Compras. El cambio es solo de texto en `src/pages/ShoppingPage.tsx`, sin tocar CSS.
+
+### Cambios realizados
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Lineas afectadas: `117` (única línea)
+- Tipo de cambio: edicion
+- Detalle tecnico: el badge de la tarjeta «Por persona» pasa de «Dentro del presupuesto» / «Por encima del presupuesto» a «En presupuesto» / «Sobre presupuesto». Diff verificado contra `main`: una sola línea. Ningún otro texto, dato, lógica, clase ni archivo de código cambia; `src/styles.css` no se toca. «En presupuesto» (15 caracteres) y «Sobre presupuesto» (17 caracteres): estimado a partir de las medidas de [0017] (22 caracteres ≈ 133–134 px a 0,65rem Inter Bold), ambos caben con holgura en el interior de tarjeta de 134 px a 360 px, así que el badge queda en una línea dentro de la tarjeta en los dos estados.
+- Archivo: `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`
+- Lineas afectadas: `entrada [0018] nueva` y `punto nuevo en README`
+- Tipo de cambio: edicion
+- Detalle tecnico: se registra esta entrada [0018] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- Con el `nowrap` de [0017] el badge ya no se parte en dos líneas, pero el texto largo «Por encima del presupuesto» se salía ~9 px de la tarjeta a 360 px; el texto corto lo resuelve en su causa sin tocar el CSS ni el tamaño de letra.
+- Los textos cortos dicen lo mismo que los anteriores: no cambia el significado ni la lógica (`budgetOk` sigue comparando el coste por persona con el presupuesto del plan).
+
+### Problemas resueltos
+
+- Badge «Por encima del presupuesto» de Compras saliéndose ~9 px del borde de la tarjeta «Por persona» a 360 px (matiz que [0017] dejó documentado).
+
+### Decisiones tecnicas tomadas
+
+- Solo se cambia el texto del badge de Compras (`ShoppingPage.tsx:117`). El mapa `budgetStatusLabel` de `src/app/PlannerProvider.tsx` («Dentro del presupuesto» / «Por encima del presupuesto», que alimenta el badge de Inicio en `HomePage.tsx:272`) y su documentación en `docs/manual-usuario.md` (líneas 34 y 38) se dejan intactos a propósito: son otro badge, en otra página, fuera de este encargo; si David quiere unificar los textos, es una decisión aparte (cambiaría también el badge de Inicio).
+- Las menciones históricas de los textos largos en las entradas [0016] y [0017] de `CHANGELOG.md`, `README.md` y `docs/registro-continuidad.md` no se reescriben: son registro de lo que se hizo entonces.
+- El test `test/generator.test.ts` no menciona estos textos (solo «presupuesto» en nombres de casos) y no se toca.
+- Verificación local: el clon local quedó bloqueado por un control de riesgo de ejecución del runtime (como en [0007], [0012], [0013], [0014], [0015], [0016] y [0017]), así que no se pudo ejecutar `npm ci`, `npm test` ni `npm run build` en local; el TSX modificado se validó con esbuild sin errores (también el original, como control) y el diff contra `main` muestra una única línea cambiada (la 117). La verificación del build queda en el despliegue de producción de Vercel (ejecuta `tsc -b && vite build`, con las páginas en chunks lazy separados) y en la inspección visual del agente principal tras el despliegue.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subida a `main` por el coordinador y verificación del despliegue de producción en Vercel en READY, comprobando también los chunks lazy (`ShoppingPage-*.js`), no solo el bundle principal (lección del [0016]).
+- Inspección visual en navegador de las 4 rutas tras el [0018], en móvil (vista estrecha, que es el objetivo de esta entrada: ambos estados del badge de presupuesto) y en escritorio ancho.
+- Decidir si se unifica el texto corto también en el badge de Inicio (`budgetStatusLabel` en `PlannerProvider.tsx` y `docs/manual-usuario.md`).
+- Vitamina D (~55 %) y B12 vegana (~66 %) siguen bajas por el tope conservador del 25 % (comportamiento diseñado, [0008]).
+- El workflow de CI sigue sin subirse porque la app de GitHub no tiene permiso `workflows` (archivo preparado en `workspace/alimentacion-0008/ci.yml`).
+
+### Estado del proyecto
+
+- Corrección [0018] preparada en local; pendiente de subida a `main`, despliegue en Vercel e inspección visual en navegador.
+
+---
+
 ## [0017] 2026-12-08 16:35:00 +01:00 - fix: restos de Calendario en móvil: pastilla de categoría corta, estadísticas compactas 2+1 y badge de Compras en una línea
 
 ### Contexto previo
