@@ -10,12 +10,13 @@ import {
   buildShoppingFromDays,
   generateMonthlyPlan,
   getAllowedRecipesByMeal,
+  sanitizeEatOuts,
   sortRecipesByLifestyle,
   summarizeDailyCoverage,
 } from "../src/lib/generator";
 import { lifestyleDailyTarget, ingredientsToNutrients } from "../src/lib/nutrition";
 import { foodMap, recipes } from "../src/data/catalog";
-import type { DayPlan, GeneratorInput, LifestyleMode, MealType, NutrientKey, Recipe } from "../src/types";
+import type { DayPlan, EatOutDay, GeneratorInput, LifestyleMode, MealType, NutrientKey, Recipe } from "../src/types";
 
 const defaultInput: GeneratorInput = {
   people: 1,
@@ -975,5 +976,175 @@ describe("boosters en la comida [0022]", () => {
         `${mode}: media ${mean.toFixed(1)} fuera de ±5 % de ${target}`,
       );
     }
+  });
+});
+
+describe("comer fuera con reequilibrio mensual [0024]", () => {
+  // Plan compartido por los tests de un solo día libre: Burger King en la
+  // cena del día 10, Pasivo. Se genera una sola vez al recoger los tests
+  // (cada generación tarda ~2,4 s).
+  const bkDay10: EatOutDay = { day: 10, mealType: "cena", preset: "burger_king", calories: 999 };
+  const bkPlan = generateMonthlyPlan(defaultInput, [bkDay10]);
+
+  it("el preset manda sobre las kcal guardadas y la comida externa solo aporta kcal", () => {
+    // Las kcal guardadas (999) se ignoran: el preset Burger King son 1100.
+    assert.deepEqual(bkPlan.eatOuts, [{ day: 10, mealType: "cena", preset: "burger_king", calories: 1100 }]);
+    const dinner = bkPlan.days[9].meals.find((meal) => meal.mealType === "cena")!;
+    assert.ok(dinner.recipe.id.startsWith("eat-out-"), `id de receta externa: ${dinner.recipe.id}`);
+    assert.equal(dinner.recipe.title, "Burger King (comer fuera)");
+    assert.equal(dinner.nutrients.calories, 1100);
+    assert.equal(dinner.nutrients.protein, 0);
+    assert.equal(dinner.nutrients.carbs, 0);
+    assert.deepEqual(dinner.scaledIngredients, []);
+    // El día libre se pasa del objetivo (la cena planeada rondaba 750).
+    assert.ok(bkPlan.days[9].totals.calories > 2150, `día 10: ${bkPlan.days[9].totals.calories} kcal`);
+  });
+
+  it("el mes total queda dentro de ±2 % y los días restantes bajan de objetivo", () => {
+    const monthlyTarget = 2150 * 30;
+    const total = bkPlan.monthlyTotals.calories;
+    assert.ok(
+      Math.abs(total - monthlyTarget) / monthlyTarget <= 0.02,
+      `total mensual ${total.toFixed(1)} fuera de ±2 % de ${monthlyTarget}`,
+    );
+    // El objetivo del día 10 (antes del día libre) sigue siendo ~2150.
+    assert.ok(
+      Math.abs(bkPlan.dailyTargetsPerPerson[9] - 2150) <= 30,
+      `objetivo del día 10: ${bkPlan.dailyTargetsPerPerson[9]}`,
+    );
+    // Los días 11-30 bajan: el exceso (~350 kcal) se reparte entre 20 días.
+    const after = bkPlan.dailyTargetsPerPerson.slice(10);
+    const meanAfter = after.reduce((sum, value) => sum + value, 0) / after.length;
+    assert.ok(meanAfter < 2145, `media de objetivos tras el día libre: ${meanAfter.toFixed(1)}`);
+    assert.ok(meanAfter > 2050, `media de objetivos tras el día libre: ${meanAfter.toFixed(1)}`);
+    // Y ningún día restante sube por encima del objetivo original.
+    assert.ok(Math.max(...after) <= 2150 + 30, `objetivo restante máximo: ${Math.max(...after)}`);
+  });
+
+  it("varios días libres se compensan en orden cronológico", () => {
+    const plan = generateMonthlyPlan(defaultInput, [
+      { day: 5, mealType: "comida", preset: "chino", calories: 900 },
+      { day: 12, mealType: "cena", preset: "telepizza", calories: 1000 },
+      { day: 20, mealType: "cena", preset: "burger_king", calories: 1100 },
+    ]);
+    assert.equal(plan.eatOuts.length, 3);
+    const monthlyTarget = 2150 * 30;
+    assert.ok(
+      Math.abs(plan.monthlyTotals.calories - monthlyTarget) / monthlyTarget <= 0.02,
+      `total mensual ${plan.monthlyTotals.calories.toFixed(1)} fuera de ±2 % de ${monthlyTarget}`,
+    );
+    const before = plan.dailyTargetsPerPerson.slice(0, 5);
+    const after = plan.dailyTargetsPerPerson.slice(20);
+    const meanBefore = before.reduce((sum, value) => sum + value, 0) / before.length;
+    const meanAfter = after.reduce((sum, value) => sum + value, 0) / after.length;
+    assert.ok(meanAfter < meanBefore - 10, `antes ${meanBefore.toFixed(1)}, después ${meanAfter.toFixed(1)}`);
+  });
+
+  it("día libre el último día: sin reequilibrio, el mes se pasa", () => {
+    const plan = generateMonthlyPlan(defaultInput, [
+      { day: 30, mealType: "cena", preset: "burger_king", calories: 1100 },
+    ]);
+    assert.ok(
+      plan.monthlyTotals.calories > plan.monthlyTarget.calories,
+      `el mes debería pasarse: ${plan.monthlyTotals.calories.toFixed(1)} vs ${plan.monthlyTarget.calories}`,
+    );
+    // Los días 1-29 no se tocaron: sus objetivos siguen ~2150.
+    for (let index = 0; index < 29; index++) {
+      assert.ok(
+        Math.abs(plan.dailyTargetsPerPerson[index] - 2150) <= 60,
+        `objetivo del día ${index + 1}: ${plan.dailyTargetsPerPerson[index]}`,
+      );
+    }
+    assert.ok(plan.days[29].totals.calories > 2150, `día 30: ${plan.days[29].totals.calories} kcal`);
+  });
+
+  it("el suelo de 1500 kcal impide compensar un exceso enorme", () => {
+    // Cinco cenas personalizadas de 2500 kcal (días 25-29): exceso de
+    // ~1750 kcal por día, imposible de compensar en un solo día restante.
+    const huge: EatOutDay[] = [25, 26, 27, 28, 29].map((day) => ({
+      day,
+      mealType: "cena" as const,
+      preset: "personalizado" as const,
+      calories: 2500,
+    }));
+    const plan = generateMonthlyPlan(defaultInput, huge);
+    assert.ok(
+      Math.min(...plan.dailyTargetsPerPerson) >= 1500,
+      `objetivo mínimo: ${Math.min(...plan.dailyTargetsPerPerson)}`,
+    );
+    assert.equal(plan.dailyTargetsPerPerson[29], 1500);
+    assert.ok(
+      plan.monthlyTotals.calories > plan.monthlyTarget.calories,
+      `el mes debería pasarse pese al suelo: ${plan.monthlyTotals.calories.toFixed(1)}`,
+    );
+  });
+
+  it("sanitizeEatOuts: fuera de rango, duplicados y kcal recortadas", () => {
+    // Día 0 y 31 fuera de rango, desayuno no puede ser día libre, preset
+    // desconocido se descarta, y en el mismo hueco gana el último.
+    const cleaned = sanitizeEatOuts(
+      [
+        { day: 0, mealType: "cena", preset: "chino", calories: 900 },
+        { day: 31, mealType: "cena", preset: "chino", calories: 900 },
+        { day: 5, mealType: "desayuno", preset: "chino", calories: 900 },
+        { day: 5, mealType: "cena", preset: "falso" as EatOutDay["preset"], calories: 900 },
+        { day: 5, mealType: "cena", preset: "personalizado", calories: 100 },
+        { day: 5, mealType: "cena", preset: "personalizado", calories: 9999 },
+      ],
+      30,
+    );
+    assert.deepEqual(cleaned, [{ day: 5, mealType: "cena", preset: "personalizado", calories: 2500 }]);
+    // Preset conocido: sus kcal canónicas, no las guardadas.
+    assert.deepEqual(sanitizeEatOuts([{ day: 3, mealType: "comida", preset: "chino", calories: 1 }], 30), [
+      { day: 3, mealType: "comida", preset: "chino", calories: 900 },
+    ]);
+    assert.deepEqual(sanitizeEatOuts([], 30), []);
+  });
+
+  it("los boosters no entran en la comida externa y van a la cena ese día", () => {
+    // Día libre en la COMIDA (chino, día 10): los boosters de ese día no
+    // pueden ir a la comida, así que van a la cena (ver
+    // boosterTargetMealForDay).
+    const plan = generateMonthlyPlan(defaultInput, [
+      { day: 10, mealType: "comida", preset: "chino", calories: 900 },
+    ]);
+    const lunch = plan.days[9].meals.find((meal) => meal.mealType === "comida")!;
+    assert.ok(lunch.recipe.id.startsWith("eat-out-"));
+    assert.deepEqual(lunch.scaledIngredients, []);
+    assert.equal(lunch.nutrients.calories, 900);
+    const dinner = plan.days[9].meals.find((meal) => meal.mealType === "cena")!;
+    const dinnerBase = ingredientsToNutrients(dinner.recipe.ingredients).calories;
+    assert.ok(
+      dinner.nutrients.calories - dinnerBase > 50,
+      `la cena del día 10 debería llevar los boosters: extra ${(dinner.nutrients.calories - dinnerBase).toFixed(1)} kcal`,
+    );
+  });
+
+  it("un override en la comida externa se ignora y en otro hueco funciona", () => {
+    const allowed = getAllowedRecipesByMeal(defaultInput);
+    const dinnerReplacement = allowed.cena[0];
+    const breakfast = bkPlan.days[9].meals.find((meal) => meal.mealType === "desayuno")!;
+    const breakfastReplacement = allowed.desayuno.find((recipe) => recipe.id !== breakfast.recipe.id)!;
+    const overridden = applyOverridesToDays(
+      bkPlan.days,
+      { "10:cena": dinnerReplacement.id, "10:desayuno": breakfastReplacement.id },
+      defaultInput,
+    );
+    const dinner = overridden[9].meals.find((meal) => meal.mealType === "cena")!;
+    assert.ok(dinner.recipe.id.startsWith("eat-out-"), `la cena externa no debe cambiar: ${dinner.recipe.id}`);
+    const newBreakfast = overridden[9].meals.find((meal) => meal.mealType === "desayuno")!;
+    assert.equal(newBreakfast.recipe.id, breakfastReplacement.id);
+  });
+
+  it("sin días libres los objetivos diarios son el del modo", () => {
+    const plan = generateMonthlyPlan(defaultInput);
+    assert.deepEqual(plan.eatOuts, []);
+    assert.equal(plan.dailyTargetsPerPerson.length, 30);
+    for (const target of plan.dailyTargetsPerPerson) {
+      assert.ok(target >= 2000 && target <= 2300, `objetivo diario ${target} fuera de 2000-2300`);
+    }
+    const meanTarget =
+      plan.dailyTargetsPerPerson.reduce((sum, value) => sum + value, 0) / plan.dailyTargetsPerPerson.length;
+    assert.ok(Math.abs(meanTarget - 2150) <= 30, `media de objetivos ${meanTarget.toFixed(1)}`);
   });
 });
