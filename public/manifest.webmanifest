@@ -4,8 +4,8 @@
   "id": "/",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBF7EF",
-  "theme_color": "#2F7D4F",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
   "lang": "es",
   "description": "Planificador de recetas, compras y calendario con soporte offline basico.",
   "icons": [

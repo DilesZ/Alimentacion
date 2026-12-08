@@ -1,102 +1,84 @@
-import { useMemo, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
+
+/**
+ * MainLayout [0010] · LOTE A
+ *
+ * Reescrito desde cero. Sin hamburguesa, sin breadcrumbs, sin hoja cursi:
+ * - Escritorio: cabecera superior limpia con marca tipográfica y 4 enlaces.
+ * - Móvil (≤ 640 px): la misma navegación como barra inferior fija, con
+ *   iconos y etiquetas siempre visibles (patrón Lose It! / Yazio).
+ * - Skip link a <main id="main-content">, estado activo con aria-current,
+ *   rutas y <Outlet /> sin cambios. No toca generador, datos ni localStorage.
+ */
 
 const navItems = [
   { to: "/", label: "Inicio", icon: "⌂" },
   { to: "/recetas", label: "Recetas", icon: "✿" },
   { to: "/calendario", label: "Calendario", icon: "▦" },
-  { to: "/compras", label: "Compras", icon: "▤" }
-];
-
-const breadcrumbMap: Record<string, string> = {
-  "": "Inicio",
-  recetas: "Recetas",
-  calendario: "Calendario",
-  compras: "Compras"
-};
+  { to: "/compras", label: "Compras", icon: "▤" },
+] as const;
 
 export function MainLayout() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
-
-  const crumbs = useMemo(() => {
-    const segments = location.pathname.split("/").filter(Boolean);
-
-    if (segments.length === 0) {
-      return [{ label: "Inicio", to: "/" }];
-    }
-
-    return [{ label: "Inicio", to: "/" }].concat(
-      segments.map((segment, index) => ({
-        label: breadcrumbMap[segment] ?? segment,
-        to: `/${segments.slice(0, index + 1).join("/")}`
-      }))
-    );
-  }, [location.pathname]);
-
   return (
-    <div className="site-shell">
+    <div className="app-shell">
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>
-      <header className="site-header">
-        <Link className="brand" to="/">
-          <span className="brand-mark" aria-hidden="true">
-            🍃
+
+      <header className="top-nav">
+        <Link className="top-nav__brand" to="/" aria-label="Planificador Saludable — ir a Inicio">
+          <span className="top-nav__brand-mark" aria-hidden="true">
+            P
           </span>
           <span>
-            <strong>Planificador Saludable</strong>
+            Planificador Saludable
             <small>Paiporta · nutrición y compra</small>
           </span>
         </Link>
 
-        <button
-          className="hamburger-button"
-          type="button"
-          aria-label={mobileMenuOpen ? "Cerrar menu principal" : "Abrir menu principal"}
-          aria-expanded={mobileMenuOpen}
-          aria-controls="main-nav"
-          onClick={() => setMobileMenuOpen((value) => !value)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-
-        <nav id="main-nav" aria-label="Navegación principal" className={mobileMenuOpen ? "main-nav nav-open" : "main-nav"}>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              className={({ isActive }) => (isActive ? "nav-link nav-link-active" : "nav-link")}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <span className="nav-icon" aria-hidden="true">
-                {item.icon}
-              </span>
-              {item.label}
-            </NavLink>
-          ))}
+        <nav aria-label="Navegación principal">
+          <ul className="top-nav__links">
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.to === "/"}
+                  className={({ isActive }) =>
+                    isActive ? "top-nav__link top-nav__link--active" : "top-nav__link"
+                  }
+                >
+                  <span className="top-nav__link-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
         </nav>
       </header>
 
-      <div className="page-shell">
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
-          {crumbs.map((crumb, index) => (
-            <span key={crumb.to} className="breadcrumb-item">
-              {index < crumbs.length - 1 ? <Link to={crumb.to}>{crumb.label}</Link> : <strong>{crumb.label}</strong>}
-              {index < crumbs.length - 1 ? (
-                <span aria-hidden="true">/</span>
-              ) : null}
-            </span>
-          ))}
-        </nav>
+      <main id="main-content" tabIndex={-1} className="page">
+        <Outlet />
+      </main>
 
-        <main key={location.pathname} id="main-content" className="page-transition" tabIndex={-1}>
-          <Outlet />
-        </main>
-      </div>
+      <nav className="bottom-nav" aria-label="Navegación principal móvil">
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === "/"}
+            className={({ isActive }) =>
+              isActive ? "bottom-nav__link bottom-nav__link--active" : "bottom-nav__link"
+            }
+          >
+            <span className="bottom-nav__link-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }
