@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePageMeta } from "../app/usePageMeta";
 import { usePlanner } from "../app/PlannerProvider";
-import { eatOutPresetLabel, getAllowedRecipesByMeal, isEatOutRecipe } from "../lib/generator";
+import { eatOutPresetLabel, getAllowedRecipesByMeal, isEatOutRecipe, sameGeneratorInput } from "../lib/generator";
+import { dateISOForDay, formatLongDate, formatShortDate, formatWeekRange, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
 import { usePersistentState } from "../lib/usePersistentState";
 import { foodMap, mealLabels } from "../data/catalog";
 import { addNutrients, emptyNutrients, formatNumber, ingredientsToNutrients, percentage, round } from "../lib/nutrition";
@@ -20,11 +21,15 @@ const scaleSwappedIngredients = (recipe: Recipe, people: number, glutenFree: boo
   });
 
 export default function CalendarPage() {
-  const { plan, eatOuts, applyEatOuts } = usePlanner();
-  // Cambios manuales: "dia:tipoComida" -> id de la receta elegida a mano.
-  // Se guardan en localStorage y sobreviven entre sesiones.
-  const [overrides, setOverrides] = usePersistentState<Record<string, string>>("alimentacion:calendar-overrides-v1", {});
+  // Fechas reales [0026-C-a]: startDate es el día 1; todayDay es el día
+  // de hoy dentro del ciclo (null si el plan terminó). Los overrides
+  // viven en el proveedor (misma clave de localStorage que antes).
+  const { plan, eatOuts, applyEatOuts, startDate, todayDay, planEndDate, planEnded, overrides, setOverrides, reanchorToToday } =
+    usePlanner();
   const [weekIndex, setWeekIndex] = usePersistentState<number>("alimentacion:calendar-week-v1", 0);
+  // Resultado de «Empezar el plan hoy», para avisar de lo que se conservó
+  // y lo que se perdió al mover el anclaje (ver reanchorToToday).
+  const [reanchorNotice, setReanchorNotice] = useState("");
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   // Hueco con la lista de recetas elegibles abierta ("Día:tipoComida").
   const [swapTarget, setSwapTarget] = useState<{ day: number; mealType: MealType } | null>(null);
@@ -40,21 +45,35 @@ export default function CalendarPage() {
     keywords: "calendario de comidas, meal planner, planificacion semanal, menu semanal"
   });
 
-  // Al regenerar el plan DESDE EL FORMULARIO (nuevo plan.input) los
-  // cambios manuales dejan de tener sentido y se limpian. En el primer
-  // montaje no se limpia nada, para no borrar los cambios guardados en
-  // localStorage. [0024] La clave es plan.input, no plan.days: al marcar
-  // un día libre el plan se regenera con el MISMO input (ver applyEatOuts
-  // en PlannerProvider), así que los cambios manuales se conservan; solo
-  // "Generar nuevo plan" crea un input nuevo y los limpia.
+  // [0026-C-a] Los cambios manuales ya no se limpian aquí: los gestiona
+  // el proveedor al regenerar (solo si el formulario cambió de verdad;
+  // ver generatePlan en PlannerProvider). Aquí solo se vuelve a la semana
+  // 1 cuando el plan regenerado es DISTINTO por contenido (mismo criterio
+  // que el proveedor, no la identidad del objeto: regenerar sin cambios
+  // crea un input nuevo y no debe mover la semana).
   const prevPlanInputRef = useRef(plan.input);
   useEffect(() => {
-    if (prevPlanInputRef.current !== plan.input) {
+    if (!sameGeneratorInput(prevPlanInputRef.current, plan.input)) {
       prevPlanInputRef.current = plan.input;
       setWeekIndex(0);
-      setOverrides({});
+    } else {
+      prevPlanInputRef.current = plan.input;
     }
-  }, [plan.input, setOverrides, setWeekIndex]);
+  }, [plan.input, setWeekIndex]);
+
+  // [0026-C-a] Al abrir el Calendario se aterriza en la semana de hoy:
+  // el plan avanza con el calendario y «Hoy» no es el día 1 salvo que hoy
+  // sea el día 1. La semana guardada de la visita anterior puede ser de
+  // otro ciclo o de antes de hoy. Solo al montar: moverse entre semanas
+  // después es decisión del usuario y no se corrige.
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
+    if (todayDay !== null) {
+      setWeekIndex(Math.floor((todayDay - 1) / 7));
+    }
+  }, [setWeekIndex, todayDay]);
 
   const calendarDays = useMemo(() => {
     if (Object.keys(overrides).length === 0) {
@@ -114,9 +133,16 @@ export default function CalendarPage() {
     setEatOutTarget(null);
   }, [weekIndex]);
 
-  // Siempre hay un día seleccionado: el elegido, o el primero de la
-  // semana visible si aún no se ha elegido ninguno.
-  const effectiveSelectedDay = selectedDay ?? visibleWeek[0]?.day ?? null;
+  // Siempre hay un día seleccionado: el elegido; si aún no se ha elegido
+  // ninguno, hoy si hoy cae en la semana visible, o el primero de la
+  // semana visible. [0026-C-a] Antes era siempre el primero de la semana:
+  // al aterrizar en la semana de hoy se seleccionaba el lunes aunque hoy
+  // fuera jueves.
+  const effectiveSelectedDay =
+    selectedDay ??
+    (todayDay !== null && visibleWeek.some((day) => day.day === todayDay)
+      ? todayDay
+      : (visibleWeek[0]?.day ?? null));
   const selectedDayData = effectiveSelectedDay ? calendarDays.find((d) => d.day === effectiveSelectedDay) : null;
 
   const weekCalories = visibleWeek.reduce((sum, day) => sum + day.totals.calories, 0);
@@ -161,6 +187,35 @@ export default function CalendarPage() {
     if (eatOuts.length > 0) {
       applyEatOuts([]);
     }
+  };
+
+  // [0026-C-a] «Empezar el plan hoy»: mueve el anclaje a hoy. Solo con
+  // aceptación explícita del usuario (diálogo con lo que se conserva y lo
+  // que se pierde, por fecha) y nunca en silencio. Después se avisa del
+  // resultado y se aterriza en la semana de hoy.
+  const handleReanchor = () => {
+    // La vista previa se calcula sin aplicar: los días libres y cambios
+    // con fecha anterior a hoy se pierden, los de hoy en adelante se
+    // conservan en su fecha (ver previewReanchor en src/lib/dates.ts).
+    const preview = previewReanchor(eatOuts, overrides, startDate, todayISODate());
+    const accepted = window.confirm(
+      reanchorConfirmMessage(
+        preview.keptEatOuts,
+        preview.droppedEatOuts,
+        preview.keptOverrides,
+        preview.droppedOverrides
+      )
+    );
+    if (!accepted) return;
+    const summary = reanchorToToday();
+    setReanchorNotice(
+      summary.moved
+        ? `El plan empieza hoy (${formatLongDate(summary.newStartDate)}). Días de comer fuera: ${summary.keptEatOuts} conservados en su fecha, ${summary.droppedEatOuts} perdidos. Recetas cambiadas a mano: ${summary.keptOverrides} conservadas, ${summary.droppedOverrides} perdidas.`
+        : "El plan ya empezaba hoy: no se ha movido nada."
+    );
+    // Tras el re-anclaje hoy es el día 1 del nuevo ciclo: semana 1.
+    setWeekIndex(0);
+    setSelectedDay(null);
   };
 
   // --- Comer fuera [0024] ---
@@ -238,6 +293,24 @@ export default function CalendarPage() {
         <p>
           {plan.days.length} días · {weekCount} semanas · {LIFESTYLE_MODES[plan.input.lifestyle ?? "pasivo"].label}
         </p>
+        {/* [0026-C-a] Fechas reales: el día 1 es startDate y el ciclo va
+            hasta planEndDate. «Hoy» es el día real de hoy, no el primero
+            de la semana visible. */}
+        <p>
+          Del {formatLongDate(startDate)} al {formatLongDate(planEndDate)}
+          {todayDay !== null ? ` · Hoy es el día ${todayDay} (${formatShortDate(dateISOForDay(startDate, todayDay))})` : ""}
+        </p>
+        {planEnded ? (
+          <p className="notice notice--warn" role="status" aria-live="polite">
+            Tu plan de {plan.days.length} días terminó el {formatLongDate(planEndDate)}. Las fechas de arriba son del
+            ciclo terminado: empieza un plan nuevo hoy para volver a tener fechas reales.
+          </p>
+        ) : null}
+        {reanchorNotice ? (
+          <p className="notice" role="status" aria-live="polite">
+            {reanchorNotice}
+          </p>
+        ) : null}
         <div className="hero-actions">
           <button className="btn btn--primary" type="button" onClick={() => window.print()}>
             Imprimir plan mensual
@@ -247,6 +320,13 @@ export default function CalendarPage() {
           <button className="btn" type="button" onClick={resetOverrides} disabled={!hasManualChanges}>
             Restablecer cambios manuales
           </button>
+          {/* [0026-C-a] Solo mueve el anclaje si el usuario lo acepta en
+              el diálogo (ver handleReanchor): nunca en silencio. */}
+          {startDate !== todayISODate() ? (
+            <button className="btn btn--secondary" type="button" onClick={handleReanchor}>
+              {planEnded ? "Empezar un plan nuevo hoy" : "Empezar el plan hoy"}
+            </button>
+          ) : null}
         </div>
         {hasManualChanges && (
           <p className="notice" role="status" aria-live="polite">
@@ -265,7 +345,7 @@ export default function CalendarPage() {
             {eatOuts
               .map(
                 (eatOut) =>
-                  `día ${eatOut.day} ${mealLabels[eatOut.mealType].toLowerCase()} · ${eatOutPresetLabel(eatOut)} · ${eatOut.calories} kcal`
+                  `día ${eatOut.day} (${formatShortDate(dateISOForDay(startDate, eatOut.day))}) ${mealLabels[eatOut.mealType].toLowerCase()} · ${eatOutPresetLabel(eatOut)} · ${eatOut.calories} kcal`
               )
               .join("; ")}
             .{" "}
@@ -296,6 +376,9 @@ export default function CalendarPage() {
           <span>Semana {weekIndex + 1}</span>
           <span>
             Días {visibleWeek[0]?.day} - {visibleWeek[visibleWeek.length - 1]?.day}
+            {visibleWeek.length > 0
+              ? ` · ${formatWeekRange(startDate, visibleWeek[0].day, visibleWeek[visibleWeek.length - 1].day)}`
+              : ""}
           </span>
         </div>
         </div>
@@ -321,9 +404,11 @@ export default function CalendarPage() {
           const showsRebalancedTarget =
             eatOuts.length > 0 && Math.abs(dayTargetPerPerson - modeTargetPerPerson) >= 1;
           const isSelected = effectiveSelectedDay === day.day;
-          // "Hoy" marca el primer día de la semana visible: los datos no
-          // traen fechas reales, así que es el ancla de la semana.
-          const isToday = day.day === visibleWeek[0]?.day;
+          // [0026-C-a] "Hoy" es el día real de hoy dentro del ciclo, no
+          // el primero de la semana visible (antes era así porque no
+          // había fechas reales: en la semana 2 «Hoy» era el día 8).
+          const isToday = todayDay !== null && day.day === todayDay;
+          const dayDateISO = dateISOForDay(startDate, day.day);
 
           return (
             <div
@@ -332,7 +417,7 @@ export default function CalendarPage() {
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              aria-label={`Día ${day.day}: ver detalle, ${formatNumber(day.totals.calories)} kilocalorías, ${Math.round(energyPct)} por ciento del objetivo`}
+              aria-label={`Día ${day.day}, ${formatLongDate(dayDateISO)}: ver detalle, ${formatNumber(day.totals.calories)} kilocalorías, ${Math.round(energyPct)} por ciento del objetivo`}
               onClick={() => setSelectedDay(day.day)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -342,6 +427,9 @@ export default function CalendarPage() {
               }}
             >
               <span>Día {day.day}</span>
+              {/* [0026-C-a] Fecha real del día: «mar 8 dic». */}
+              <span className="day-strip__date">{formatShortDate(dayDateISO)}</span>
+              {isToday ? <span>Hoy</span> : null}
               <span className="day-strip__kcal">{formatNumber(day.totals.calories)} kcal</span>
               <span>{Math.round(energyPct)}% del objetivo</span>
               {showsRebalancedTarget ? (
@@ -395,7 +483,12 @@ export default function CalendarPage() {
       {/* DETALLE DEL DÍA: tarjetas de comida claras, título completo. */}
       {selectedDayData && (
         <section className="section-card" aria-live="polite" aria-label={`Detalle del día ${selectedDayData.day}`}>
-          <h2>Día {selectedDayData.day}</h2>
+          <h2>
+            Día {selectedDayData.day}
+            {todayDay !== null && selectedDayData.day === todayDay ? " · Hoy" : ""}
+          </h2>
+          {/* [0026-C-a] Fecha real del día seleccionado. */}
+          <p>{formatLongDate(dateISOForDay(startDate, selectedDayData.day))}</p>
           {/* [0023] Igual que la meta de las tarjetas: "·" por delante de
               cada dato en .meta-item (nowrap), para que el salto solo caiga
               entre datos y nunca tras un separador. */}
@@ -636,7 +729,7 @@ export default function CalendarPage() {
         {calendarDays.map((day) => (
           <div key={day.day}>
             <h2>
-              Día {day.day} — {formatNumber(day.totals.calories)}{"\u00A0"}kcal
+              Día {day.day} — {formatLongDate(dateISOForDay(startDate, day.day))} — {formatNumber(day.totals.calories)}{"\u00A0"}kcal
             </h2>
             <ul>
               {day.meals.map((meal) => (

@@ -1,9 +1,10 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { budgetStatusLabel, usePlanner } from "../app/PlannerProvider";
 import { usePageMeta } from "../app/usePageMeta";
 import { foodMap, mealLabels } from "../data/catalog";
 import { applyOverridesToDays, getAllowedRecipesByMeal, isEatOutRecipe } from "../lib/generator";
+import { dateISOForDay, formatLongDate, formatShortDate, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
 import { getPageIllustration } from "../lib/media";
 import {
   formatNumber,
@@ -13,7 +14,6 @@ import {
   percentage,
   round
 } from "../lib/nutrition";
-import { usePersistentState } from "../lib/usePersistentState";
 import { LIFESTYLE_MODES, type LifestyleMode, type MealType, type Recipe } from "../types";
 
 // Mismo escalado que el generador y que CalendarPage (src/pages/CalendarPage.tsx):
@@ -28,25 +28,34 @@ const scaleSwappedIngredients = (recipe: Recipe, people: number, glutenFree: boo
     return { ...ingredient, foodId, grams: round(ingredient.grams * people) };
   });
 
-// El plan no tiene fechas de calendario: el día 1 es "hoy" (primer día del
-// ciclo del plan) y la tira de días permite moverse a cualquier otro día.
-const TODAY = 1;
-
+// Fechas reales [0026-C-a]: el día 1 del plan es startDate y «Hoy» es el
+// día real de hoy dentro del ciclo (todayDay), no el día 1. Si el plan
+// terminó (todayDay null), se empieza por el último día y se avisa.
 export default function HomePage() {
-  const { allergyInput, error, formState, generatePlan, plan, setAllergyInput, setFormState } = usePlanner();
-  const [selectedDay, setSelectedDay] = useState(TODAY);
+  const {
+    allergyInput,
+    error,
+    formState,
+    generatePlan,
+    plan,
+    setAllergyInput,
+    setFormState,
+    startDate,
+    todayDay,
+    planEndDate,
+    planEnded,
+    eatOuts,
+    overrides,
+    setOverrides,
+    reanchorToToday
+  } = usePlanner();
+  const [selectedDay, setSelectedDay] = useState(() => todayDay ?? plan.input.days);
   const [swapTarget, setSwapTarget] = useState<MealType | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [coverageOpen, setCoverageOpen] = useState(false);
   const [swapMessage, setSwapMessage] = useState("");
-
-  // Cambios manuales de receta: la MISMA clave de localStorage que
-  // CalendarPage ("alimentacion:calendar-overrides-v1", "dia:tipoComida" ->
-  // id de receta). La compra (ShoppingPage) ya los recoge sola.
-  const [overrides, setOverrides] = usePersistentState<Record<string, string>>(
-    "alimentacion:calendar-overrides-v1",
-    {}
-  );
+  // Resultado de «Empezar un plan nuevo hoy» (ver handleReanchor).
+  const [reanchorNotice, setReanchorNotice] = useState("");
 
   usePageMeta({
     title: "Inicio | Planificador Nutricional Saludable",
@@ -55,18 +64,25 @@ export default function HomePage() {
     preloadImage: getPageIllustration("inicio")
   });
 
-  // Igual que CalendarPage: al regenerar el plan DESDE EL FORMULARIO
-  // (nuevo plan.input) los cambios manuales dejan de tener sentido y se
-  // limpian. En el primer montaje no se limpia nada, para no borrar los
-  // cambios guardados. [0024] Al marcar un día libre el plan se regenera
-  // con el MISMO input, así que los cambios manuales se conservan.
-  const prevPlanInputRef = useRef(plan.input);
-  useEffect(() => {
-    if (prevPlanInputRef.current !== plan.input) {
-      prevPlanInputRef.current = plan.input;
-      setOverrides({});
-    }
-  }, [plan.input, setOverrides]);
+  // [0026-C-a] «Empezar un plan nuevo hoy»: solo cuando el ciclo terminó.
+  // Mueve el anclaje a hoy con aceptación explícita (diálogo con lo que se
+  // conserva y lo que se pierde, por fecha); nunca en silencio. Como el
+  // ciclo viejo ya pasó, todo lo guardado queda fuera del nuevo y se
+  // pierde: el diálogo lo dice antes de aceptar.
+  const handleReanchor = () => {
+    const preview = previewReanchor(eatOuts, overrides, startDate, todayISODate());
+    const accepted = window.confirm(
+      reanchorConfirmMessage(preview.keptEatOuts, preview.droppedEatOuts, preview.keptOverrides, preview.droppedOverrides)
+    );
+    if (!accepted) return;
+    const summary = reanchorToToday();
+    setReanchorNotice(
+      summary.moved
+        ? `El plan empieza hoy (${formatLongDate(summary.newStartDate)}). Días de comer fuera: ${summary.keptEatOuts} conservados en su fecha, ${summary.droppedEatOuts} perdidos. Recetas cambiadas a mano: ${summary.keptOverrides} conservadas, ${summary.droppedOverrides} perdidas.`
+        : "El plan ya empezaba hoy: no se ha movido nada."
+    );
+    setSelectedDay(1);
+  };
 
   // Días efectivos: el plan con los cambios manuales ya aplicados, con la
   // misma función que usa ShoppingPage (applyOverridesToDays). Sin cambios
@@ -180,13 +196,29 @@ export default function HomePage() {
     <div className="page">
       {/* HERO — hoy, no el mes: qué día es, para cuántas personas y cuánto cuesta */}
       <section className="page-hero">
-        <p className="hero-kicker">{selectedDay === TODAY ? "Hoy" : `Día ${selectedDay}`} · Tu plan mensual</p>
-        <h1>{selectedDay === TODAY ? "Tu día de hoy" : `Día ${selectedDay} de tu plan`}</h1>
+        {/* [0026-C-a] Fecha real del día seleccionado: «Hoy · martes, 8 de
+            diciembre de 2026». Antes el día 1 era «Hoy» siempre, aunque
+            hoy fuera el día 10 del ciclo. */}
+        <p className="hero-kicker">
+          {selectedDay === todayDay ? "Hoy" : `Día ${selectedDay}`} · {formatLongDate(dateISOForDay(startDate, selectedDay))} · Tu plan mensual
+        </p>
+        <h1>{selectedDay === todayDay ? "Tu día de hoy" : `Día ${selectedDay} de tu plan`}</h1>
         <p>
           {plan.input.days} días · {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"} ·{" "}
           {formatNumber(monthlyPerPerson)}{"\u00A0"}€ por persona al mes ·{" "}
           {LIFESTYLE_MODES[plan.input.lifestyle ?? "pasivo"].label}
         </p>
+        {planEnded ? (
+          <p className="notice notice--warn" role="status" aria-live="polite">
+            Tu plan de {plan.input.days} días terminó el {formatLongDate(planEndDate)}. Estás viendo el último día del
+            ciclo terminado: empieza un plan nuevo hoy para volver a tener fechas reales.
+          </p>
+        ) : null}
+        {reanchorNotice ? (
+          <p className="notice" role="status" aria-live="polite">
+            {reanchorNotice}
+          </p>
+        ) : null}
         <div className="toolbar">
           <button className="btn btn--primary" onClick={generatePlan}>
             Generar nuevo plan
@@ -194,6 +226,11 @@ export default function HomePage() {
           <Link className="btn btn--ghost" to="/compras">
             Ver la compra
           </Link>
+          {planEnded ? (
+            <button className="btn btn--secondary" type="button" onClick={handleReanchor}>
+              Empezar un plan nuevo hoy
+            </button>
+          ) : null}
         </div>
       </section>
 
@@ -312,9 +349,15 @@ export default function HomePage() {
               setSwapMessage("");
             }}
             aria-pressed={day.day === selectedDay}
-            aria-label={day.day === TODAY ? `Ver hoy, día ${day.day}` : `Ver día ${day.day}`}
+            aria-label={
+              day.day === todayDay
+                ? `Ver hoy, día ${day.day}, ${formatLongDate(dateISOForDay(startDate, day.day))}`
+                : `Ver día ${day.day}, ${formatLongDate(dateISOForDay(startDate, day.day))}`
+            }
           >
-            {day.day === TODAY ? "Hoy" : day.day}
+            {/* [0026-C-a] Fecha real en cada pastilla: «Hoy» solo en el día
+                de hoy; el resto muestra «mar 8 dic», no el número solo. */}
+            {day.day === todayDay ? "Hoy" : formatShortDate(dateISOForDay(startDate, day.day))}
           </button>
         ))}
       </nav>
@@ -322,7 +365,9 @@ export default function HomePage() {
       {/* PLAN DEL DÍA — una tarjeta por comida, con su botón Cambiar */}
       <section aria-labelledby="day-plan-title" aria-live="polite">
         <h2 id="day-plan-title">
-          {selectedDay === TODAY ? "Tu plan de hoy" : `Plan del día ${selectedDay}`}
+          {selectedDay === todayDay
+            ? "Tu plan de hoy"
+            : `Plan del día ${selectedDay} · ${formatShortDate(dateISOForDay(startDate, selectedDay))}`}
         </h2>
         {hasOverrides ? (
           <p className="notice" role="status">

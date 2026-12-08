@@ -3,19 +3,22 @@ import { usePageMeta } from "../app/usePageMeta";
 import { usePlanner } from "../app/PlannerProvider";
 import { usePersistentState } from "../lib/usePersistentState";
 import { applyOverridesToDays, buildShoppingFromDays } from "../lib/generator";
+import { formatWeekRange } from "../lib/dates";
 import { getPageIllustration } from "../lib/media";
 import { formatNumber } from "../lib/nutrition";
 
 type CartState = Record<string, number>;
 
 export default function ShoppingPage() {
-  const { plan } = usePlanner();
+  // [0026-C-a] Los cambios manuales viven en el proveedor (misma clave de
+  // localStorage que antes) y startDate es el día 1 del plan: las semanas
+  // de la compra muestran su rango de fechas reales.
+  const { plan, startDate, overrides } = usePlanner();
   // El carrito y la semana elegida se guardan en localStorage y sobreviven entre sesiones.
   const [cart, setCart] = usePersistentState<CartState>("alimentacion:cart-v1", {});
   const [selectedWeek, setSelectedWeek] = usePersistentState<number>("alimentacion:shopping-week-v1", 1);
-  // Cambios manuales del calendario (misma clave que CalendarPage):
-  // la compra se deriva de los días efectivos, no del plan original.
-  const [overrides] = usePersistentState<Record<string, string>>("alimentacion:calendar-overrides-v1", {});
+  // La compra se deriva de los días efectivos (con los cambios manuales),
+  // no del plan original.
   const hasOverrides = Object.keys(overrides).length > 0;
 
   usePageMeta({
@@ -165,9 +168,9 @@ export default function ShoppingPage() {
               className={`chip ${selectedWeek === week.week ? "chip--active" : ""}`}
               onClick={() => setSelectedWeek(week.week)}
               aria-pressed={selectedWeek === week.week}
-              aria-label={`Ver semana ${week.week}, ${formatNumber(week.estimatedCost)} euros`}
+              aria-label={`Ver semana ${week.week}, ${formatWeekRange(startDate, week.startDay, week.endDay)}, ${formatNumber(week.estimatedCost)} euros`}
             >
-              Semana {week.week} · {formatNumber(week.estimatedCost)} €
+              Semana {week.week} · {formatWeekRange(startDate, week.startDay, week.endDay)} · {formatNumber(week.estimatedCost)} €
             </button>
           ))}
         </div>
@@ -175,7 +178,9 @@ export default function ShoppingPage() {
 
       {currentWeek ? (
         <section className="week-list" aria-labelledby="week-list-title" aria-live="polite">
-          <h2 id="week-list-title">Lista de compra — Semana {selectedWeek}</h2>
+          <h2 id="week-list-title">
+            Lista de compra — Semana {selectedWeek} · {formatWeekRange(startDate, currentWeek.startDay, currentWeek.endDay)}
+          </h2>
           <p className="notice">
             Esta es la lista semanal de la semana {selectedWeek} ({formatNumber(currentWeek.estimatedCost)} €). El
             total mensual ({formatNumber(effectiveShopping.totalEstimatedCost)} €) es la compra de todo el mes
