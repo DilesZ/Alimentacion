@@ -54,6 +54,106 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0026-C-a] 2026-12-08 - feat: fechas reales en el Calendario (nivel C, pieza C-a de la propuesta [0026])
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, hallazgo C1, severidad alta) encontró que el «Calendario» no tenía fechas: el día 1 era «Hoy» solo en la semana 1 y al pasar a la semana 2 «Hoy» era el día 8; no había mes, ni día de la semana, ni forma de saber qué día real era cada casilla. Un usuario que abre un calendario espera fechas. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); esta es la primera pieza, C-a. Base: main HEAD `ee4a30ce` ([0025], 76 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 95/95 en verde (76 del generador + 19 nuevos de fechas), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-a/medidas-0026-c-a.txt` (entrada `medidas-ca.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-a/work/test/dates.test.ts`.
+
+### Cambios realizados
+
+- Archivo: `src/lib/dates.ts`
+- Lineas afectadas: archivo nuevo completo (~300 líneas, con comentarios [0026-C-a])
+- Tipo de cambio: creacion
+- Detalle tecnico: funciones puras de fechas en hora local: `todayISODate` (componentes locales, nunca UTC), `addDaysISO`, `dateISOForDay` (día N = anclaje + N-1), `dayNumberForDate` (null antes del anclaje), `todayDayNumber` (null fuera del ciclo), `planEndISODate`, `resolveAnchor` (guardado válido y no futuro, o hoy), `formatShortDate` («mar 8 dic», Intl es-ES sin la coma que da `DateTimeFormat`), `formatLongDate` («martes, 8 de diciembre de 2026»), `formatWeekRange` («8–14 dic», «31 dic–6 ene» al cruzar de mes), `remapEatOutsByDate` y `remapOverridesByDate` (reasignación POR FECHA al mover el anclaje), `previewReanchor` y `reanchorConfirmMessage` (texto del diálogo). Sin `Date` implícito salvo el parámetro por defecto de `todayISODate`, para probarlas sin navegador ni reloj. Las fechas ISO se interpretan con `new Date(y, m-1, d)`: `new Date("2026-12-08")` se interpretaría en UTC y desplazaría el día en zonas UTC+X.
+
+- Archivo: `src/lib/generator.ts`
+- Lineas afectadas: export nuevo `sameGeneratorInput` (tras `sanitizeEatOuts`)
+- Tipo de cambio: edicion
+- Detalle tecnico: compara dos `GeneratorInput` por CONTENIDO (personas, días, presupuesto, modo, preferencias y restricciones con alergias), no por identidad de objeto. La lógica de menús no se toca: es solo un export nuevo que usa el proveedor.
+
+- Archivo: `src/app/PlannerProvider.tsx`
+- Lineas afectadas: anclaje (constante `PLAN_START_STORAGE_KEY`, lectura inicial con `resolveAnchor` y escritura de vuelta si el guardado no era válido), `startDate` / `todayDay` / `planEndDate` / `planEnded` en el contexto, overrides centralizados (constante `OVERRIDES_STORAGE_KEY`, misma clave que antes), `generatePlan` con comparación por contenido y `reanchorToToday`
+- Tipo de cambio: edicion
+- Detalle tecnico: `startDate` es `usePersistentState` con inicial resuelto en módulo (como `storedEatOuts`); `todayDay` se calcula en cada render con la fecha local, así que «Hoy» avanza solo al pasar de día. `generatePlan`: si el contenido del formulario es igual al del plan, regenera sin limpiar overrides ni mover el anclaje; si cambió, limpia los overrides (como antes) y el anclaje sigue intacto; los días libres se pasan siempre a `generateMonthlyPlan`. `reanchorToToday`: si hoy ya es el anclaje no mueve nada (`moved: false`); si no, reasigna días libres y overrides por fecha, regenera solo si los días libres cambiaron y devuelve el resumen (conservados/perdidos de cada cosa). La confirmación y el aviso del resultado son de la página que llama.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: imports y contexto (fechas, overrides del proveedor), efecto de semana (comparación por contenido, aterrizaje en la semana de hoy al montar), `handleReanchor`, hero (rango del ciclo, «Hoy es el día N», aviso de plan terminado, botón de re-anclaje), aviso de reequilibrio (fecha por día libre), resumen de semana (rango), tira (fecha por día, «Hoy» real, aria-label con fecha larga), detalle (fecha larga, «Hoy»), impresión (fechas)
+- Tipo de cambio: edicion
+- Detalle tecnico: el efecto que antes limpiaba los overrides al cambiar `plan.input` ahora solo vuelve a la semana 1 cuando el contenido cambió (`sameGeneratorInput`); los overrides los limpia el proveedor. El efecto de montaje pone `weekIndex` en la semana de hoy (solo al montar: moverse entre semanas después es decisión del usuario). `effectiveSelectedDay` es hoy si hoy cae en la semana visible, antes era siempre el primer día de la semana. `handleReanchor` usa `previewReanchor` + `window.confirm(reanchorConfirmMessage(...))` y tras aplicar pone la semana 1 (hoy es el día 1 del ciclo nuevo) y avisa del resultado en `reanchorNotice`.
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: imports (fechas, sin `usePersistentState`/`useEffect`/`useRef` para los overrides), estado inicial de `selectedDay` (hoy o último día), `handleReanchor`, hero (fecha larga, aviso de plan terminado, botón), tira (fecha por pastilla), título del plan del día (fecha corta)
+- Tipo de cambio: edicion
+- Detalle tecnico: se elimina la constante `TODAY = 1` y el efecto que limpiaba overrides; los overrides vienen del contexto. `selectedDay` se inicializa con `todayDay ?? plan.input.days` (último día si el plan terminó). El botón «Empezar un plan nuevo hoy» solo aparece cuando el plan terminó.
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Lineas afectadas: contexto (`startDate`, `overrides` del proveedor), chips de semana y título de la lista (rango de fechas)
+- Tipo de cambio: edicion
+- Detalle tecnico: se elimina el `usePersistentState` propio de overrides (misma clave, ahora en el proveedor); la compra se deriva igual de los días efectivos.
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: regla nueva `.day-strip__date` tras `.day-strip__target`
+- Tipo de cambio: edicion
+- Detalle tecnico: misma letra pequeña (0,78 rem, 600, tenue, `nowrap`, capitalizada) que el objetivo reequilibrado, con variante blanca al 85 % en la tarjeta seleccionada. No cambia el ancho de la tarjeta (la línea más ancha sigue siendo «% del objetivo»).
+
+- Archivo: `scripts/run-tests.mjs`
+- Lineas afectadas: bucle sobre todos los `test/*.test.ts` (antes solo `generator.test.ts`)
+- Tipo de cambio: edicion
+- Detalle tecnico: `readdirSync` + filtro `.test.ts`, un bundle por archivo en el mismo directorio temporal, salida distinta de cero si algún bundle falla (antes el `process.exit` era el del runner del único bundle).
+
+- Archivo: `test/dates.test.ts`
+- Lineas afectadas: archivo nuevo completo (19 tests, 5 describes)
+- Tipo de cambio: creacion
+- Detalle tecnico: fechas ISO en hora local (incluido 29 feb bisiesto y cruces de mes/año), anclaje y avance de «Hoy» (día 1 = anclaje, día 30 = fin, día 31 = null), formatos en español, reasignación por fecha de días libres y overrides (con claves mal formadas que se descartan sin romper), vista previa + mensaje de confirmación, escenario completo (Burger King día 10 → día 5 al re-anclar, mes en el objetivo en ambos ciclos) y `sameGeneratorInput` (el generador no depende de fechas: dos generaciones con el mismo input son idénticas, día 1 en 2158 kcal redondeado). Un test falló primero por mi culpa (2157,85 sin redondear frente a 2158) y se corrigió redondeando en el test, no en el código.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Lineas afectadas: `README.md` (validación 76 → 95 tests, punto [0026-C-a] nuevo), `CHANGELOG.md` (entrada [0026-C-a] con diseño, medidas y trade-offs), `docs/manual-usuario.md` (sección «Fechas reales del plan», detalle del día con fecha), `docs/tecnica.md` (sección «Fechas reales del plan», arquitectura), `docs/registro-continuidad.md` (esta entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: las cifras [0025] no cambian: sin días libres el plan es idéntico.
+
+### Razones del cambio
+
+- El Calendario sin fechas no era un calendario: el usuario no podía saber qué día real era cada casilla ni en qué día estaba hoy. El anclaje es el modelo mínimo que lo resuelve sin tocar el generador: el plan sigue siendo un ciclo de N días, solo que ahora empieza en una fecha real.
+- Reasignar por fecha (y no por número de día) al mover el anclaje es lo único coherente una vez que hay fechas: un día libre es «la cena del 17 de diciembre», no «la cena del día 10». Reasignar por número de día habría movido el Burger King a otra fecha en silencio.
+- Centralizar los overrides en el proveedor era necesario para reasignarlos en el re-anclaje (vivían en dos páginas por separado) y de paso arregla H4 para el caso sin cambios: el proveedor ya era quien regeneraba, así que es donde pertenece la decisión de cuándo limpiar.
+- `window.confirm` para el re-anclaje: acción explícita y poco frecuente; un panel propio sería más pulido pero es trabajo del nivel A/B, no de esta pieza.
+
+### Problemas resueltos
+
+- En la semana 2, «Hoy» era el día 8. Ahora «Hoy» es el día real de hoy en cualquier semana.
+- Al abrir el Calendario se aterrizaba en la semana 1 (o en la guardada de la visita anterior). Ahora se aterriza en la semana de hoy.
+- Regenerar con el formulario sin cambios borraba los cambios manuales de receta en silencio. Ahora solo se limpian si el formulario cambió de verdad.
+- No había forma de saber qué día real era cada casilla ni el rango del ciclo. Ahora cada día lleva su fecha y el hero dice el rango completo.
+
+### Decisiones tecnicas tomadas
+
+- Anclaje en el proveedor, no en `MonthlyPlan`: el generador es puro y determinista y no necesita saber de fechas; las páginas derivan las fechas del anclaje + número de día. Contrapartida: el anclaje no viaja con el plan si se exportara (no hay export todavía; es trabajo de B8).
+- El anclaje de los planes antiguos es hoy: no hay ningún dato que registre cuándo se creó el plan, así que no se puede adivinar. Se documenta tal cual en el manual y en el CHANGELOG.
+- El mes puede moverse unas kcal al re-anclar (+5 kcal medidas, 64501 → 64506, 100,0 % en ambos): el reequilibrio es secuencial y depende de la posición del día libre. Es correcto por diseño, no un error.
+- Regenerar con cambios sigue limpiando los cambios manuales (como antes): añadir confirmación al regenerar es A4 del nivel A, no de esta pieza.
+- No se toca nada más: generador, recetas, precios, modos de vida, lógica de días libres, presets y suelo 1500 quedan como están.
+
+### Dependencias anadidas o eliminadas
+
+- ninguna.
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Comprobación visual en navegador (escritorio 1920 px y móvil ~886 px) de las 4 rutas tras la subida: fechas en la tira («mar 8 dic»), «Hoy» en el día real de hoy, semana de hoy al abrir el Calendario, rango del ciclo en el hero, fecha larga en Inicio, rangos en Compras, y el diálogo de «Empezar el plan hoy» con su aviso. La hace el agente principal tras la aprobación de subida de David. La vista móvil (~886 px) sigue sin verificar en este chat (ventana fija en 1920 px).
+- El workflow de CI (`.github/workflows/ci.yml`) sigue pendiente porque la app de GitHub no tiene permiso workflows; el archivo está preparado en `workspace/alimentacion-0008/ci.yml` para añadirlo manualmente desde la web de GitHub.
+- Siguientes piezas del nivel C, una a una: C-b (fotos de platos), C-c (galería/vídeo), C-d (filas compactas en Inicio), C-e (cuentas/sincronización, no recomendada: rompe cero costes).
+
+### Estado del proyecto
+
+- La [0026-C-a] está preparada en local (`~/workspace/alimentacion-0026-c-a/work/`, con `stage/` y `upload.py`) y NO subida: a la espera de la aprobación de subida de David. `npm test` 95/95 en verde (76 del generador + 19 de fechas), `npm run build` OK. Medidas: sin días libres el plan no se mueve respecto a [0025] (Pasivo 2150,7 kcal, 206,03 €; resto de modos idénticos); anclaje 8 dic 2026, fin 6 ene 2027, semanas 8–14 dic y 15–21 dic; escenario visual [0025] (Burger King día 1) intacto: base 2158/2104/2135/2155/2159/2153/2146, con día libre 2622/2104/2135/2091/2117/2135/2131, al quitarlo base exacto; re-anclaje Burger King día 10 (17 dic) del 8 al 13 dic: pasa al día 5 (misma fecha), mes 64501 → 64506 kcal (100,0 % en ambos).
+
+---
+
 ## [0025] 2026-12-08 - fix: quitar un día libre restaura el plan base exacto; el día libre ya no cambia las demás comidas de ese día
 
 ### Contexto previo
