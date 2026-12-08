@@ -36,7 +36,7 @@ Regla de continuidad para futuros cambios:
 - Arquitectura actual: aplicacion dividida en paginas independientes con routing cliente.
 - Rutas principales: `/`, `/recetas`, `/calendario` y `/compras`.
 - Estado funcional: genera planes de 30 o 31 dias con 4 comidas por dia y los distribuye en vistas especializadas.
-- Valor por defecto al cargar: 1 persona, 30 días, 250€ por persona y mes (se puede cambiar entre 1 y 8 personas en el formulario).
+- Valor por defecto al cargar: 1 persona, 30 días, 250€ por persona y mes, modo de vida Pasivo (se puede cambiar entre 1 y 8 personas en el formulario, y el modo de vida entre Pasivo, Poco activo, Activo y Muy activo).
 - Cobertura actual: calorias, macronutrientes y micronutrientes principales.
 - Fuente de datos: catalogo local en `src/data/catalog.ts`.
 - Integraciones externas: validacion cliente de disponibilidad de video YouTube cuando existe ID configurado.
@@ -44,7 +44,7 @@ Regla de continuidad para futuros cambios:
 - UX actual: menu responsive con hamburguesa, breadcrumbs, transiciones suaves, hover states y layouts adaptativos por breakpoint.
 - Diseño actual [0009]: sistema de diseño propio con paleta crema/verde/ámbar, tipografías Fraunces (titulares) e Inter (cuerpo), tarjetas con sombra suave y bordes redondeados, cabecera con marca de hoja, heroes con kicker y tarjetas de resumen en las 4 vistas.
 - Rendimiento actual: lazy loading de paginas, imagenes SVG generadas localmente, metadatos dinamicos por ruta, `service worker` basico y build validado.
-- Validacion actual: build verificado con `npm run build`; tests con `npm test` (15 tests del generador) y CI en GitHub Actions en cada push a `main`.
+- Validacion actual: build verificado con `npm run build`; tests con `npm test` (30 tests del generador, 15 de ellos de los modos de vida [0020]) y CI en GitHub Actions en cada push a `main`.
 
 ## Despliegue en Vercel (gratuito)
 
@@ -80,6 +80,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 - Corrección [0016]: etiquetas de Recetas legibles y sin duplicar (mapa de etiqueta visible: «sin_gluten» → «Sin gluten», capitalización unificada; si la receta es vegana ya no se muestra también «vegetariano» y si el título ya dice «vegana» no se repite la etiqueta, solo en el renderizado, sin tocar claves ni filtros), pastilla de categoría de ancho ajustado al texto, scrollbar de los chips más discreta (pulgar 4 px) y estadísticas de Compras en rejilla compacta 2×2 en móvil (son 4 tarjetas, no 3).
 - Corrección [0017]: restos de Calendario en móvil — pastilla de categoría corta también en las tarjetas de detalle del día (misma causa que en Recetas: hijo de rejilla que estira), estadísticas del Calendario en rejilla compacta 2+1 en móvil (3 columnas descartado por medida: «Semana 1» no cabe) y badge «Por persona» de Compras en una sola línea (0,65rem, sin recortar el texto; «Por encima del presupuesto» queda ajustado a 360 px y con guarda ≤346 px para no crear scroll horizontal a 320 px).
 - Corrección [0018]: badge «Por persona» de Compras con texto corto — «Dentro del presupuesto» → «En presupuesto» y «Por encima del presupuesto» → «Sobre presupuesto» (solo el texto del badge en `src/pages/ShoppingPage.tsx`, sin tocar CSS; resuelve el matiz de [0017]: el texto largo se salía ~9 px de la tarjeta a 360 px).
+- Modos de vida [0020]: 4 modos por nivel de actividad (Pasivo / Sedentario, Poco activo, Activo y Muy activo) que cambian el objetivo diario por persona — Pasivo 2150 kcal / 95 g proteína / 250 g hidratos / 72 g grasa, Poco activo 2380 / 105 / 278 / 80, Activo 2690 / 119 / 313 / 90 y Muy activo 3070 / 136 / 357 / 103 (fibra 30 g y micronutrientes iguales en todos) — y el orden de las recetas: sin sesgo en Pasivo, por kcal/ración en Poco activo y por densidad proteica (g proteína / 100 kcal) en Activo y Muy activo. Se elige en "Configura tu plan" en Inicio (modo Pasivo por defecto) y se muestra en el hero de Inicio y Calendario; tests del generador 15 → 30.
 - Corrección [0019]: badge de Inicio con texto corto — «Dentro del presupuesto» → «En presupuesto» y «Por encima del presupuesto» → «Sobre presupuesto» (unificación con el badge de Compras desde [0018]; cambio en el mapa `budgetStatusLabel` de `src/app/PlannerProvider.tsx`, líneas 22 y 24, sin tocar CSS; «Muy ajustado» no cambia; el manual de usuario se actualiza con los dos valores nuevos).
 
 ## Arranque local
