@@ -13,6 +13,47 @@ const dietBadgeClass = (tag: string): string => {
   return "badge";
 };
 
+// Etiqueta visible de cada clave interna de dieta/etiqueta [0016 lote B]:
+// las claves internas (p. ej. "sin_gluten") nunca se muestran tal cual.
+// Toda etiqueta visible sale de aquí, con primera letra en mayúscula y
+// tildes correctas. Si aparece una clave nueva sin entrada, el fallback
+// la hace legible (guiones bajos -> espacios, primera letra en mayúscula).
+const tagLabels: Record<string, string> = {
+  vegetariano: "Vegetariano",
+  vegano: "Vegano",
+  sin_gluten: "Sin gluten",
+  económica: "Económica"
+};
+
+const tagLabel = (tag: string): string => {
+  const label = tagLabels[tag];
+  if (label) return label;
+  const readable = tag.replace(/_/g, " ");
+  return readable.charAt(0).toUpperCase() + readable.slice(1);
+};
+
+// Etiquetas que se MUESTRAN para una receta [0016 lote B]. Las claves
+// internas de recipe.tags quedan intactas (los filtros de dieta y la
+// búsqueda siguen usándolas), solo se depura lo visible:
+// - Si la receta es vegana, no se muestra también "vegetariano": lo
+//   vegano ya implica vegetariano.
+// - Si el título ya contiene la palabra ("vegana", "vegetariana",
+//   "sin gluten"), no se repite la misma etiqueta junto al título.
+// - Sin duplicados.
+const visibleTags = (recipe: { title: string; tags: string[] }): string[] => {
+  const title = recipe.title.toLowerCase();
+  const seen = new Set<string>();
+  return recipe.tags.filter((tag) => {
+    if (tag === "vegetariano" && recipe.tags.includes("vegano")) return false;
+    if (tag === "vegano" && /vegan[oa]s?\b/.test(title)) return false;
+    if (tag === "vegetariano" && /vegetarian[oa]s?\b/.test(title)) return false;
+    if (tag === "sin_gluten" && title.includes("sin gluten")) return false;
+    if (seen.has(tag)) return false;
+    seen.add(tag);
+    return true;
+  });
+};
+
 export default function RecipesPage() {
   const [search, setSearch] = useState("");
   const [mealTypeFilter, setMealTypeFilter] = useState<(typeof allMealTypes)[number]>("todas");
@@ -168,9 +209,9 @@ export default function RecipesPage() {
                       <span className="badge">{mealLabels[recipe.mealType]}</span>
                       <span>{recipe.title}</span>
                       <span className="chip-row">
-                        {recipe.tags.map((tag) => (
+                        {visibleTags(recipe).map((tag) => (
                           <span key={tag} className={dietBadgeClass(tag)}>
-                            {tag}
+                            {tagLabel(tag)}
                           </span>
                         ))}
                       </span>
@@ -204,9 +245,9 @@ export default function RecipesPage() {
             <h2>{selectedRecipe.title}</h2>
 
             <div className="chip-row">
-              {selectedRecipe.tags.map((tag) => (
+              {visibleTags(selectedRecipe).map((tag) => (
                 <span key={tag} className={dietBadgeClass(tag)}>
-                  {tag}
+                  {tagLabel(tag)}
                 </span>
               ))}
             </div>

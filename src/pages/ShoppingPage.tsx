@@ -102,8 +102,11 @@ export default function ShoppingPage() {
       </section>
 
       {/* TOTALES — 4 tarjetas, sin tablas */}
+      {/* [0016 LOTE A] stat-grid--shopping: en móvil (≤640 px) las 4 tarjetas
+          van en rejilla compacta 2×2 (ver styles.css al final) en vez de una
+          por fila a todo ancho. Sin cambiar datos, textos ni orden. */}
       <section aria-label="Totales de la compra">
-        <div className="stat-grid">
+        <div className="stat-grid stat-grid--shopping">
         <div className="stat-card stat-card--accent">
           <span className="stat-value">{formatNumber(effectiveShopping.totalEstimatedCost)} €</span>
           <span className="stat-label">Total mes</span>
