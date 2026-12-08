@@ -1148,3 +1148,116 @@ describe("comer fuera con reequilibrio mensual [0024]", () => {
     assert.ok(Math.abs(meanTarget - 2150) <= 30, `media de objetivos ${meanTarget.toFixed(1)}`);
   });
 });
+
+describe("comer fuera [0025]: quitar un día libre restaura el base exacto", () => {
+  // Regresión del defecto encontrado en la comprobación visual tras la
+  // [0024]: al quitar la cena Burger King del día 1, las casillas de los
+  // días 2-7 no volvían a los valores del plan base (2147/2144/2150/2156/
+  // 2149/2148 → 2104/2135/2155/2159/2153/2146) y la comida del propio día
+  // 1 cambiaba de Garbanzos 894 kcal a Hamburguesa de lentejas 832 kcal.
+  // Causa raíz (ver docs/tecnica.md): (1) buildDayPlan reoptimizaba las
+  // comidas libres del día libre contra la suma de SUS presupuestos, lo
+  // que las encogía; (2) los boosters se planificaban sobre el plan con
+  // días libres y la reserva cambiaba (168,4 → 87,8 kcal/día con BK el
+  // día 10), moviendo la selección de todos los días. Arreglo: selección
+  // sombra de las 4 franjas en el día libre + boosters anclados al base.
+  // Los planes se generan una sola vez al recoger los tests (cada uno
+  // tarda ~2,4 s).
+  const bkDay1: EatOutDay = { day: 1, mealType: "cena", preset: "burger_king", calories: 1100 };
+  const bkDay10: EatOutDay = { day: 10, mealType: "cena", preset: "burger_king", calories: 1100 };
+  const basePlan = generateMonthlyPlan(defaultInput);
+  const bkDay1Plan = generateMonthlyPlan(defaultInput, [bkDay1]);
+  const bkDay10Plan = generateMonthlyPlan(defaultInput, [bkDay10]);
+  const threeEatOuts: EatOutDay[] = [
+    { day: 5, mealType: "comida", preset: "chino", calories: 900 },
+    { day: 12, mealType: "cena", preset: "telepizza", calories: 1000 },
+    { day: 20, mealType: "cena", preset: "burger_king", calories: 1100 },
+  ];
+  const threePlan = generateMonthlyPlan(defaultInput, threeEatOuts);
+  const twoPlan = generateMonthlyPlan(defaultInput, [threeEatOuts[0], threeEatOuts[2]]);
+
+  // Comparación día a día: mismas recetas y mismas kcal en cada comida.
+  const samePlan = (left: DayPlan[], right: DayPlan[]): boolean =>
+    left.every((day, index) => {
+      const other = right[index];
+      return (
+        day.totals.calories === other.totals.calories &&
+        day.meals.every((meal, mealIndex) => meal.recipe.id === other.meals[mealIndex].recipe.id)
+      );
+    });
+
+  it("(a) quitar el día libre restaura el plan base exacto, día a día", () => {
+    // Quitar el día libre es regenerar sin él: el plan resultante debe
+    // ser el base, no solo en totales mensuales sino receta a receta.
+    const restored = generateMonthlyPlan(defaultInput);
+    assert.ok(samePlan(restored.days, basePlan.days), "el plan restaurado difiere del base");
+    assert.equal(restored.monthlyTotals.calories, basePlan.monthlyTotals.calories);
+    assert.equal(restored.totalEstimatedCost, basePlan.totalEstimatedCost);
+  });
+
+  it("(b) marcar el día libre solo cambia la comida sustituida de ese día", () => {
+    // Día 1 con Burger King en la cena: desayuno, comida y merienda son
+    // las del base (antes la comida bajaba de Garbanzos 894 kcal a
+    // Hamburguesa de lentejas 832 kcal). El exceso del día es exacto:
+    // 1100 − 636 (la cena del base) = 464 kcal.
+    for (const mealType of ["desayuno", "comida", "merienda"] as MealType[]) {
+      const inBase = basePlan.days[0].meals.find((meal) => meal.mealType === mealType)!;
+      const inBk = bkDay1Plan.days[0].meals.find((meal) => meal.mealType === mealType)!;
+      assert.equal(inBk.recipe.id, inBase.recipe.id, `día 1 ${mealType}: ${inBk.recipe.id} vs ${inBase.recipe.id}`);
+      assert.equal(inBk.nutrients.calories, inBase.nutrients.calories, `día 1 ${mealType} kcal`);
+    }
+    const dinner = bkDay1Plan.days[0].meals.find((meal) => meal.mealType === "cena")!;
+    assert.equal(dinner.nutrients.calories, 1100);
+    // El exceso es exacto: 1100 − kcal de la cena sustituida del base
+    // (636,2 kcal, que se muestra redondeada como 636). Los boosters se
+    // cancelan: van sobre la comida en ambos planes.
+    const baseDinner = basePlan.days[0].meals.find((meal) => meal.mealType === "cena")!;
+    const expectedExcess = 1100 - baseDinner.nutrients.calories;
+    const actualExcess = bkDay1Plan.days[0].totals.calories - basePlan.days[0].totals.calories;
+    assert.ok(
+      Math.abs(actualExcess - expectedExcess) < 0.01,
+      `exceso del día 1: ${actualExcess} vs ${expectedExcess}`,
+    );
+    // Día libre el día 10: los días 1-9 son exactamente el base y las
+    // comidas libres del día 10 también (antes el desayuno del día 1
+    // cambiaba solo por marcar el día libre el día 10).
+    assert.ok(samePlan(bkDay10Plan.days.slice(0, 9), basePlan.days.slice(0, 9)), "días 1-9 difieren del base");
+    for (const mealType of ["desayuno", "comida", "merienda"] as MealType[]) {
+      const inBase = basePlan.days[9].meals.find((meal) => meal.mealType === mealType)!;
+      const inBk = bkDay10Plan.days[9].meals.find((meal) => meal.mealType === mealType)!;
+      assert.equal(inBk.recipe.id, inBase.recipe.id, `día 10 ${mealType}: ${inBk.recipe.id} vs ${inBase.recipe.id}`);
+    }
+  });
+
+  it("(c) cada día restante tiene su objetivo reequilibrado y se acerca a él", () => {
+    // Con Burger King el día 1, los días 2-30 bajan a ~2131-2137 kcal de
+    // objetivo y sus totales reales quedan dentro de ±5 % de ese objetivo
+    // propio (no solo de la media del aviso).
+    const targets = bkDay1Plan.dailyTargetsPerPerson;
+    assert.ok(targets[0] === 2150, `objetivo del día 1: ${targets[0]}`);
+    for (let index = 1; index < 30; index++) {
+      const target = targets[index];
+      assert.ok(target < 2150, `objetivo del día ${index + 1} no bajó: ${target}`);
+      const total = bkDay1Plan.days[index].totals.calories;
+      const deviation = Math.abs(total - target) / target;
+      assert.ok(deviation <= 0.05, `día ${index + 1}: ${total} kcal vs objetivo ${target} (${(deviation * 100).toFixed(1)} %)`);
+    }
+    const meanAfter = targets.slice(1).reduce((sum, value) => sum + value, 0) / 29;
+    assert.ok(meanAfter > 2125 && meanAfter < 2145, `media de objetivos restantes: ${meanAfter.toFixed(1)}`);
+  });
+
+  it("(d) quitar un día libre de en medio deja el plan con los demás, exacto", () => {
+    // Tres días libres (5, 12, 20); quitar el del día 12 debe dar
+    // exactamente el plan generado con solo los del 5 y el 20.
+    assert.ok(samePlan(twoPlan.days, generateMonthlyPlan(defaultInput, [threeEatOuts[0], threeEatOuts[2]]).days));
+    // Y los días anteriores al día 12 quitado no cambian respecto al
+    // plan de tres días libres.
+    assert.ok(samePlan(threePlan.days.slice(0, 11), twoPlan.days.slice(0, 11)), "días 1-11 difieren al quitar el día 12");
+    // El día 12 conserva sus comidas libres del plan de tres días libres.
+    for (const mealType of ["desayuno", "comida", "merienda"] as MealType[]) {
+      const inThree = threePlan.days[11].meals.find((meal) => meal.mealType === mealType)!;
+      const inTwo = twoPlan.days[11].meals.find((meal) => meal.mealType === mealType)!;
+      assert.equal(inTwo.recipe.id, inThree.recipe.id, `día 12 ${mealType}`);
+    }
+  });
+});
