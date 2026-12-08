@@ -54,6 +54,98 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0009] 2026-12-08 12:39:00 +01:00 - feat: rediseño completo del sistema de diseño y de las 4 vistas
+
+### Contexto previo
+
+Tras [0008] la app era funcionalmente sólida pero el diseño era su punto débil, sin guía de estilo definida. David pidió cambiarlo por completo. El trabajo se organizó en 3 lotes paralelos sin solapamiento de archivos: A) sistema de diseño (CSS + layout + HTML), B) Inicio y Compras, C) Recetas y Calendario. Los 3 lotes entregaron archivos completos en disco; el coordinador verificó por script la cobertura de clases (las 331 clases del CSS antiguo siguen presentes en el nuevo, 368 en total), montó una copia completa del repo en local, pasó `npm ci`, `npm test` (15/15) y `npm run build` (44 módulos, tsc limpio) y subió todo a `main` en 2 envíos grandes.
+
+### Cambios realizados
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: reestructuracion
+- Detalle tecnico: reescrito completo (~3.170 líneas, 57 KB). Variables CSS con paleta crema/verde/ámbar/terracota, radios 16–20 px, sombras suaves, max-width 1120 px, tipografías Fraunces/Inter. `:focus-visible` con contorno verde de 3 px, skip-link visible al enfocar, `prefers-reduced-motion` y `@media print` conservados (solo `.print-only` visible). Responsive ≤640 px en 1 columna con `min-width: 0`. Clases antiguas: ninguna renombrada ni eliminada (verificado por script).
+
+- Archivo: `src/components/MainLayout.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: marca nueva con hoja decorativa (aria-hidden) y subtítulo «Paiporta · nutrición y compra»; navegación con iconos de texto decorativos y activo en pastilla verde; hamburguesa con aria-label dinámico, aria-expanded y aria-controls; breadcrumbs con separador aria-hidden. Sin cambios de rutas, skip-link ni `main#main-content`.
+
+- Archivo: `index.html`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `theme-color` `#2F7D4F`; `preconnect` y hoja de Google Fonts (Fraunces 600/700/900, Inter 400–800); metas OG/Twitter, iconos, manifest y título sin cambios.
+
+- Archivo: `public/manifest.webmanifest`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: `background_color` `#FBF7EF` y `theme_color` `#2F7D4F`; resto sin cambios.
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: solo JSX y clases. Hero con `.hero-kicker`, 4 `.stat-card` (coste con `.stat-card--accent` y `.badge` de presupuesto), formulario con encabezado y dietas en `.toolbar`, vista del día con `article.timeline-meal`. Lógica, ids, htmlFor, aria y textos intactos.
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: solo JSX y clases. Hero «Compra mensual», 4 `.stat-card` de totales, grupos como `.section-card`, botones imprimir/vaciar como `.btn`. Bloques `.print-only`/`.print-cart`/`.print-group` y lógica de compra intactos.
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: solo JSX y clases. `.toolbar` con buscador y filtros, `.chip-row` de tipos sincronizada con el select, botón «Limpiar filtros», tarjetas `.recipe-card` con `.recipe-card__media` 16/9, badges y coste por porción, `.empty-state` para «Sin resultados». Filtros, selección y aria intactos.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: solo JSX y clases. `.week-strip` con `.week-day` enfocables, títulos completos a 2 líneas, resumen semanal en 3 tarjetas, lista de elegibles al cambiar receta. Overrides, persistencia, aria y `.print-only` intactos.
+
+- Archivo: `README.md`
+- Lineas afectadas: `1-fin`
+- Tipo de cambio: edicion
+- Detalle tecnico: nueva línea de diseño en «Estado del proyecto» y bullet de [0009] en «Cambios realizados».
+
+### Razones del cambio
+
+- El diseño era el punto débil tras [0007] y [0008]; David pidió cambiarlo por completo.
+- Dar identidad visual propia sin tocar funcionalidad, datos ni accesibilidad.
+
+### Problemas resueltos
+
+- Sin guía de estilo definida.
+- Jerarquía visual débil en cabecera, heroes y tarjetas.
+- Recetas sin imagen destacada ni coste visible en la galería.
+- Calendario sin tira semanal clara.
+
+### Decisiones tecnicas tomadas
+
+- Reescritura completa del CSS con verificación por script de las 331 clases antiguas.
+- Google Fonts gratuitas con fallback; sin dependencias nuevas.
+- Contrato de clases entre lotes: las páginas solo usan clases existentes o las nuevas definidas por el lote de diseño.
+- Subida en 2 envíos grandes tras verificación local completa.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- `index.html` (fuentes y `theme-color`).
+- `public/manifest.webmanifest` (colores).
+
+### Proximos pasos pendientes
+
+- Vitamina D (~55 %) y B12 vegana (~66 %): revisar el tope del 25 % solo para esos nutrientes o añadir una fuente de vitamina D, con revisión nutricional.
+- Añadir el workflow de CI manualmente desde la web de GitHub (la app no tiene permiso `workflows`).
+
+### Estado del proyecto
+
+- Rediseño completo en `main` y en vivo en https://alimentacion-saludable-paiporta.vercel.app, verificado en local (15 tests, build con 44 módulos) antes de subir.
+
+---
+
 ## [0008] 2026-12-08 00:55:54 +01:00 - feat: iconos PNG generados en el build, accesibilidad completa, boosters por dosis, 18 recetas nuevas, tests y CI
 
 ### Contexto previo

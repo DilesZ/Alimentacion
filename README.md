@@ -42,6 +42,7 @@ Regla de continuidad para futuros cambios:
 - Integraciones externas: validacion cliente de disponibilidad de video YouTube cuando existe ID configurado.
 - Despliegue: Vercel (plan gratuito) con `vercel.json`. La app esta publicada en https://alimentacion-saludable-paiporta.vercel.app y cada subida a `main` la redespliega.
 - UX actual: menu responsive con hamburguesa, breadcrumbs, transiciones suaves, hover states y layouts adaptativos por breakpoint.
+- Diseño actual [0009]: sistema de diseño propio con paleta crema/verde/ámbar, tipografías Fraunces (titulares) e Inter (cuerpo), tarjetas con sombra suave y bordes redondeados, cabecera con marca de hoja, heroes con kicker y tarjetas de resumen en las 4 vistas.
 - Rendimiento actual: lazy loading de paginas, imagenes SVG generadas localmente, metadatos dinamicos por ruta, `service worker` basico y build validado.
 - Validacion actual: build verificado con `npm run build`; tests con `npm test` (15 tests del generador) y CI en GitHub Actions en cada push a `main`.
 
@@ -69,6 +70,7 @@ El proyecto nacio como una SPA monolitica concentrada en `src/App.tsx`, con una 
 - Se cambia el valor por defecto del plan a 1 persona (antes 2); el presupuesto sigue siendo 250€ por persona y mes.
 - Mejora profunda: compra coherente con el calendario (boosters y cambios manuales incluidos), SEO con el dominio real, accesibilidad (skip link, foco visible, contraste) y PWA real (manifiesto y service worker v2).
 - Continuación [0008]: iconos PNG 192/512 y favicon.ico generados en el build (`scripts/generate-icons.mjs` con `prebuild`); etiquetas `htmlFor` y `aria-live` en Inicio y Recetas; calendario con título completo a 2 líneas y «Cambiar receta» con lista de recetas elegibles; boosters con dosis calculada desde el déficit (tope 25 % del objetivo diario) y 18 recetas nuevas (50 → 68), con el plan vegano ya generable; tests del generador (`npm test`, 15 tests) y CI en GitHub Actions; `recharts` eliminado (sin uso).
+- Rediseño completo [0009]: sistema de diseño nuevo (paleta crema, verde hoja `#2F7D4F`, ámbar y terracota; Fraunces + Inter), cabecera con marca de hoja, heroes y tarjetas de resumen rediseñados en Inicio, Recetas, Calendario y Compras, galería de recetas con imagen y coste por porción, tira semanal en el calendario, y accesibilidad e impresión intactas.
 
 ## Arranque local
 

@@ -14,6 +14,62 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0009] 2026-12-08 12:39:00 +01:00 - feat: rediseño completo del sistema de diseño y de las 4 vistas
+
+### Contexto previo
+
+Tras [0008] la app era funcionalmente sólida (68 recetas, compra coherente, boosters por dosis, 15 tests) pero el diseño era su punto débil: sin guía de estilo definida, paleta y tipografía heredadas de la plantilla inicial, cabecera y tarjetas poco jerarquizadas. David pidió cambiar el diseño por completo y mejorarlo. El trabajo se organizó en 3 lotes paralelos sin solapamiento de archivos (sistema de diseño, Inicio+Compras, Recetas+Calendario), preparados en local y verificados antes de subir.
+
+### Cambios realizados
+
+- `src/styles.css` (reescrito completo, ~3.170 líneas): sistema de diseño nuevo con variables CSS — paleta crema/verde/ámbar/terracota (fondo `#FBF7EF`, primario `#2F7D4F`, profundo `#1E5631`, acento ámbar `#E8A33D`, terracota `#D96C3F`, tinta `#22301F`), radios 16–20 px, sombras suaves, ancho máximo 1120 px. Tipografías Fraunces (titulares) e Inter (cuerpo) desde Google Fonts, gratuitas, con fallback del sistema si no hay red. Las 331 clases del CSS antiguo siguen todas presentes (368 en total); se añaden `.hero-kicker`, `.stat-card--accent`, `.recipe-card__media`, `.recipe-card__body`, `.week-strip`, `.week-day`, `.week-day--today`, `.cart-row`, `.section-card`, `.btn`, `.btn--primary`, `.btn--ghost`, `.badge`, `.badge--veg`, `.badge--gf`, `.empty-state`, `.toolbar`, `.search-input` y `.chip-row`.
+- `src/components/MainLayout.tsx`: cabecera nueva con marca de hoja y «Planificador Saludable», navegación con estado activo en pastilla verde, hamburguesa igual de accesible y breadcrumbs discretos. Misma estructura: skip-link, `main#main-content`, rutas intactas.
+- `index.html` y `public/manifest.webmanifest`: `theme-color` `#2F7D4F`, fondo del manifiesto `#FBF7EF`, enlaces a Google Fonts con `preconnect`; metas OG/Twitter, iconos y título sin cambios.
+- `src/pages/HomePage.tsx`: hero con kicker, 4 tarjetas de resumen (coste con variante acento y badge de presupuesto), formulario con encabezado «Configura tu plan» y dietas en toolbar, vista del día con timeline por artículos.
+- `src/pages/ShoppingPage.tsx`: hero con kicker «Compra mensual», 4 tarjetas de totales, cada grupo cadena · sección como `.section-card`, botones de imprimir y vaciar como `.btn`.
+- `src/pages/RecipesPage.tsx`: toolbar de búsqueda y filtros, chips de tipo de comida sincronizados con el select, botón «Limpiar filtros», tarjetas de receta con media 16/9, badges y coste por porción, estado «Sin resultados» como `.empty-state`.
+- `src/pages/CalendarPage.tsx`: tira semanal `.week-strip` con días enfocables, títulos completos a 2 líneas, resumen semanal en 3 tarjetas, lista de elegibles al cambiar receta (sin cambios de lógica).
+- `README.md`, `CHANGELOG.md` y `docs/registro-continuidad.md`: se registra esta entrada [0009] siguiendo la regla de continuidad del repositorio.
+
+### Razones del cambio
+
+- El diseño era el punto débil tras [0007] y [0008]; David pidió cambiarlo por completo.
+- Dar a la app una identidad visual propia, fresca y saludable, sin tocar funcionalidad, datos ni accesibilidad.
+
+### Problemas resueltos
+
+- Sin guía de estilo: paleta, tipografía y jerarquía improvisadas.
+- Cabecera, heroes y tarjetas sin jerarquía visual clara.
+- Tarjetas de receta sin imagen destacada ni coste visible.
+- Calendario sin tira semanal clara y con títulos que se cortaban visualmente.
+
+### Decisiones tecnicas tomadas
+
+- Reescritura completa del CSS en vez de parches, verificando por script que las 331 clases antiguas siguen presentes.
+- Google Fonts (Fraunces + Inter) gratuitas con fallback del sistema; sin dependencias nuevas y sin tocar el bundle JS.
+- Las páginas solo usan clases existentes o las nuevas definidas por el lote de diseño; ningún lote inventó clases por su cuenta.
+- Subida agrupada en 2 envíos grandes (diseño+layout y páginas+docs) tras verificar `npm test` y `npm run build` en local.
+
+### Dependencias anadidas o eliminadas
+
+- Añadidas: ninguna (las fuentes se cargan por enlace, no son dependencias).
+- Eliminadas: ninguna.
+
+### Configuraciones alteradas
+
+- `index.html` (fuentes y `theme-color`).
+- `public/manifest.webmanifest` (colores de fondo y tema).
+
+### Proximos pasos pendientes
+
+- Vitamina D (~55 %) y B12 vegana (~66 %): el tope del 25 % impide cerrar esos déficits; revisar el tope solo para esos nutrientes o añadir una fuente de vitamina D al catálogo, con revisión nutricional.
+- Vigilar el primer run de GitHub Actions en verde (`npm ci` + build + tests) tras añadir el workflow de CI manualmente (la app de GitHub no tiene permiso `workflows`).
+
+### Estado del proyecto
+
+- Rediseño completo verificado en local (`npm test` 15/15 en verde, `npm run build` OK con 44 módulos) antes de subir en 2 envíos a `main`.
+- La app sigue en vivo en https://alimentacion-saludable-paiporta.vercel.app con despliegue automático desde `main`.
+
 ## [0008] 2026-12-08 00:55:54 +01:00 - feat: iconos PNG generados en el build, accesibilidad completa, boosters por dosis, 18 recetas nuevas, tests y CI
 
 ### Contexto previo
