@@ -131,11 +131,11 @@ export default function CalendarPage() {
             {plan.days.length} días · {weekCount} semanas
           </p>
           <div className="hero-actions no-print">
-            <button className="action-btn" type="button" onClick={() => window.print()}>
-              🖨️ Imprimir plan mensual
+            <button className="btn btn--primary" type="button" onClick={() => window.print()}>
+              <span aria-hidden="true">🖨️</span> Imprimir plan mensual
             </button>
             {hasOverrides && (
-              <button className="action-btn action-btn-secondary" type="button" onClick={resetOverrides}>
+              <button className="btn btn--ghost" type="button" onClick={resetOverrides}>
                 Restablecer cambios manuales
               </button>
             )}
@@ -148,7 +148,7 @@ export default function CalendarPage() {
         </div>
       </section>
 
-      {/* SELECCION DE SEMANA */}
+      {/* SELECCIÓN DE SEMANA */}
       <section className="week-tabs-container">
         <div className="week-nav">
           <button
@@ -189,23 +189,23 @@ export default function CalendarPage() {
       </section>
 
       {/* RESUMEN DE LA SEMANA */}
-      <section className="week-summary">
+      <section className="week-summary" aria-label="Resumen de la semana visible">
         <div className="summary-card">
-          <span className="summary-icon">🔥</span>
+          <span className="summary-icon" aria-hidden="true">🔥</span>
           <div className="summary-content">
             <span className="summary-value">{formatNumber(weekCaloriesPerPersonPerDay)}</span>
             <span className="summary-label">kcal/día persona</span>
           </div>
         </div>
         <div className="summary-card">
-          <span className="summary-icon">🥩</span>
+          <span className="summary-icon" aria-hidden="true">🥩</span>
           <div className="summary-content">
             <span className="summary-value">{formatNumber(weekProteinPerPersonPerDay)}</span>
             <span className="summary-label">g proteína/día persona</span>
           </div>
         </div>
         <div className="summary-card">
-          <span className="summary-icon">📅</span>
+          <span className="summary-icon" aria-hidden="true">📅</span>
           <div className="summary-content">
             <span className="summary-value">Semana {weekIndex + 1}</span>
             <span className="summary-label">Días {visibleWeek[0]?.day} - {visibleWeek[visibleWeek.length - 1]?.day}</span>
@@ -213,16 +213,20 @@ export default function CalendarPage() {
         </div>
       </section>
 
-      {/* VISTA DE CALENDARIO */}
-      <section className="calendar-grid-view">
+      {/* TIRA SEMANAL: un día por tarjeta, desplazable en horizontal en móvil */}
+      <section className="week-strip" aria-label="Días de la semana visible">
         {visibleWeek.map((day) => {
           const energyPct = percentage(day.totals.calories, plan.dailyTarget.calories);
           const isSelected = selectedDay === day.day;
+          // Día activo: el seleccionado; si no hay ninguno, el primer día
+          // de la semana visible, para que la tira siempre tenga un día
+          // destacado.
+          const isToday = isSelected || (selectedDay === null && day.day === visibleWeek[0]?.day);
 
           return (
             <div
               key={day.day}
-              className={`day-card ${isSelected ? "selected" : ""}`}
+              className={`week-day day-card ${isToday ? "week-day--today" : ""} ${isSelected ? "selected" : ""}`}
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
@@ -245,7 +249,7 @@ export default function CalendarPage() {
               <div className="day-meals-compact">
                 {day.meals.map((meal) => (
                   <div key={meal.mealType} className="meal-row-compact">
-                    <span className="meal-icon">{mealIcons[meal.mealType]}</span>
+                    <span className="meal-icon" aria-hidden="true">{mealIcons[meal.mealType]}</span>
                     <span className="meal-name" title={meal.recipe.title}>{meal.recipe.title}</span>
                     <span className="meal-cal">{formatNumber(meal.nutrients.calories)}</span>
                   </div>
@@ -253,8 +257,12 @@ export default function CalendarPage() {
               </div>
 
               <div className="day-totals">
-                <span>🔥 {formatNumber(day.totals.calories)} kcal</span>
-                <span>🥩 {formatNumber(day.totals.protein)}g</span>
+                <span>
+                  <span aria-hidden="true">🔥</span> {formatNumber(day.totals.calories)} kcal
+                </span>
+                <span>
+                  <span aria-hidden="true">🥩</span> {formatNumber(day.totals.protein)}g
+                </span>
               </div>
             </div>
           );
@@ -265,7 +273,9 @@ export default function CalendarPage() {
       {selectedDayData && (
         <section className="day-detail panel">
           <div className="panel-header">
-            <h2>📋 Detalle del Día {selectedDayData.day}</h2>
+            <h2>
+              <span aria-hidden="true">📋</span> Detalle del Día {selectedDayData.day}
+            </h2>
             <button className="close-btn" type="button" onClick={() => setSelectedDay(null)} aria-label="Cerrar detalle del día">✕</button>
           </div>
 
@@ -276,10 +286,12 @@ export default function CalendarPage() {
               return (
               <div key={meal.mealType} className="detail-meal">
                 <div className="detail-meal-header">
-                  <span className="detail-meal-icon">{mealIcons[meal.mealType]}</span>
+                  <span className="detail-meal-icon" aria-hidden="true">{mealIcons[meal.mealType]}</span>
                   <div>
                     <h3>{mealLabels[meal.mealType]}</h3>
-                    <span className="detail-time">⏱️ {meal.recipe.preparationMinutes} min</span>
+                    <span className="detail-time">
+                      <span aria-hidden="true">⏱️</span> {meal.recipe.preparationMinutes} min
+                    </span>
                   </div>
                 </div>
 
@@ -293,7 +305,7 @@ export default function CalendarPage() {
                     aria-expanded={isSwapOpen}
                     aria-controls={`swap-options-${selectedDayData.day}-${meal.mealType}`}
                   >
-                    🔄 Cambiar receta
+                    <span aria-hidden="true">🔄</span> Cambiar receta
                   </button>
                   {overrides[`${selectedDayData.day}:${meal.mealType}`] ? (
                     <span className="changed-badge">Cambiada por ti</span>
@@ -327,7 +339,8 @@ export default function CalendarPage() {
                             >
                               <span className="swap-option-title">{option.title}</span>
                               <span className="swap-option-meta">
-                                ⏱️ {option.preparationMinutes} min · 🔥 {formatNumber(optionNutrients.calories)} kcal
+                                <span aria-hidden="true">⏱️</span> {option.preparationMinutes} min ·{" "}
+                                <span aria-hidden="true">🔥</span> {formatNumber(optionNutrients.calories)} kcal
                               </span>
                               {isCurrent ? <span className="swap-option-current">Receta actual</span> : null}
                             </button>
@@ -342,9 +355,15 @@ export default function CalendarPage() {
                 ) : null}
 
                 <div className="detail-nutrients">
-                  <span>🔥 {formatNumber(meal.nutrients.calories)} kcal</span>
-                  <span>🥩 {formatNumber(meal.nutrients.protein)}g</span>
-                  <span>🥗 {formatNumber(meal.nutrients.fiber)}g fibra</span>
+                  <span>
+                    <span aria-hidden="true">🔥</span> {formatNumber(meal.nutrients.calories)} kcal
+                  </span>
+                  <span>
+                    <span aria-hidden="true">🥩</span> {formatNumber(meal.nutrients.protein)}g
+                  </span>
+                  <span>
+                    <span aria-hidden="true">🥗</span> {formatNumber(meal.nutrients.fiber)}g fibra
+                  </span>
                 </div>
 
                 <div className="detail-ingredients">

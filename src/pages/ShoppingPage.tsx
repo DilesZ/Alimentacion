@@ -75,22 +75,23 @@ export default function ShoppingPage() {
 
   return (
     <div className="page-grid">
-      {/* HERO */}
+      {/* HERO - Totales del mes y acciones de imprimir / vaciar carrito */}
       <section className="hero-section shopping-hero">
         <div className="hero-content">
+          <p className="hero-kicker">Compra mensual</p>
           <h1>Lista de Compras</h1>
           <p className="hero-subtitle">
             {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)}€ total mes
           </p>
           {hasOverrides && (
-            <p className="calendar-note">✏️ La lista incluye tus cambios manuales del calendario</p>
+            <p className="calendar-note"><span aria-hidden="true">✏️</span> La lista incluye tus cambios manuales del calendario</p>
           )}
-          <div className="hero-actions no-print">
-            <button className="action-btn" type="button" onClick={() => window.print()}>
-              🖨️ Imprimir lista de la compra
+          <div className="hero-actions no-print toolbar">
+            <button className="btn btn--primary" type="button" onClick={() => window.print()}>
+              <span aria-hidden="true">🖨️</span> Imprimir lista de la compra
             </button>
             {totalSelected > 0 && (
-              <button className="action-btn action-btn-secondary" type="button" onClick={() => setCart({})}>
+              <button className="btn btn--ghost" type="button" onClick={() => setCart({})}>
                 Vaciar carrito
               </button>
             )}
@@ -98,34 +99,34 @@ export default function ShoppingPage() {
         </div>
       </section>
 
-      {/* RESUMEN RÁPIDO */}
+      {/* RESUMEN RÁPIDO - Total estimado, por persona y estado de presupuesto */}
       <section className="quick-stats">
-        <div className="stat-card-large stat-cost">
-          <div className="stat-icon">💰</div>
+        <div className="stat-card stat-card--accent stat-cost">
+          <div className="stat-icon" aria-hidden="true">💰</div>
           <div className="stat-info">
             <span className="stat-value">{formatNumber(effectiveShopping.totalEstimatedCost)}€</span>
             <span className="stat-label">Total mes</span>
           </div>
         </div>
-        <div className="stat-card-large stat-perperson">
-          <div className="stat-icon">👤</div>
+        <div className="stat-card stat-perperson">
+          <div className="stat-icon" aria-hidden="true">👤</div>
           <div className="stat-info">
             <span className="stat-value">{formatNumber(perPersonTotal)}€</span>
             <span className="stat-label">Por persona</span>
           </div>
-          <span className={`stat-badge ${budgetOk ? "dentro" : "ajustado"}`}>
+          <span className={`badge stat-badge ${budgetOk ? "dentro" : "ajustado"}`}>
             {budgetOk ? "✅ Dentro" : "⚠️ Ajustado"}
           </span>
         </div>
-        <div className="stat-card-large stat-products">
-          <div className="stat-icon">📦</div>
+        <div className="stat-card stat-products">
+          <div className="stat-icon" aria-hidden="true">📦</div>
           <div className="stat-info">
             <span className="stat-value">{effectiveShopping.shoppingList.length}</span>
             <span className="stat-label">grupos</span>
           </div>
         </div>
-        <div className="stat-card-large stat-weeks">
-          <div className="stat-icon">📅</div>
+        <div className="stat-card stat-weeks">
+          <div className="stat-icon" aria-hidden="true">📅</div>
           <div className="stat-info">
             <span className="stat-value">{effectiveShopping.weeklyShopping.length}</span>
             <span className="stat-label">semanas</span>
@@ -135,7 +136,7 @@ export default function ShoppingPage() {
 
       {/* SELECTOR DE SEMANA */}
       <section className="week-selector panel">
-        <div className="week-tabs">
+        <div className="week-tabs toolbar">
           {effectiveShopping.weeklyShopping.map((week) => (
             <button
               key={week.week}
@@ -153,7 +154,7 @@ export default function ShoppingPage() {
       <div className="shopping-content">
         {/* LISTA DE COMPRA POR SECCIONES */}
         <section className="shopping-list panel">
-          <h2>🛒 Lista de compra - Semana {selectedWeek}</h2>
+          <h2><span aria-hidden="true">🛒</span> Lista de compra - Semana {selectedWeek}</h2>
 
           {currentWeek ? (
             <>
@@ -161,9 +162,9 @@ export default function ShoppingPage() {
                 Esta es la lista semanal de la semana {selectedWeek} ({formatNumber(currentWeek.estimatedCost)}€). El total mensual ({formatNumber(effectiveShopping.totalEstimatedCost)}€) es la compra de todo el mes calculada de una vez. La suma de las semanas puede superar el total mensual porque cada semana redondea los envases al alza por separado, mientras que el total mensual redondea una sola vez sobre todo el mes.
               </p>
               {currentWeek.shoppingList.map((group) => (
-                <div key={`${group.chain}-${group.section}`} className="shopping-section">
+                <article key={`${group.chain}-${group.section}`} className="section-card shopping-section">
                   <div className="section-header">
-                    <span className="section-chain">{group.chain === "Mercadona" ? "🏪" : "🏬"} {group.chain}</span>
+                    <span className="section-chain"><span aria-hidden="true">{group.chain === "Mercadona" ? "🏪" : "🏬"}</span> {group.chain}</span>
                     <span className="section-name">{group.section}</span>
                   </div>
 
@@ -216,17 +217,19 @@ export default function ShoppingPage() {
                       );
                     })}
                   </div>
-                </div>
+                </article>
               ))}
             </>
           ) : (
-            <p>No hay lista de compra disponible para esta semana.</p>
+            <div className="empty-state">
+              <p>No hay lista de compra disponible para esta semana.</p>
+            </div>
           )}
         </section>
 
-        {/* RESUMEN LATERAL */}
+        {/* RESUMEN LATERAL - Carrito persistente y presupuesto */}
         <aside className="shopping-summary panel">
-          <h3>📋 Resumen</h3>
+          <h3><span aria-hidden="true">📋</span> Resumen</h3>
 
           <div className="summary-stats">
             <div className="summary-stat">

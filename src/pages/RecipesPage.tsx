@@ -13,6 +13,14 @@ const mealIcons: Record<string, string> = {
   cena: "🌙"
 };
 
+// Badge de dieta: solo "vegano" y "sin_gluten" llevan modificador;
+// el resto de etiquetas usa .badge sin más.
+const dietBadgeClass = (tag: string): string => {
+  if (tag === "vegano") return "badge badge--veg";
+  if (tag === "sin_gluten") return "badge badge--gf";
+  return "badge";
+};
+
 export default function RecipesPage() {
   const [search, setSearch] = useState("");
   const [mealTypeFilter, setMealTypeFilter] = useState<(typeof allMealTypes)[number]>("todas");
@@ -78,6 +86,13 @@ export default function RecipesPage() {
     }
   }, [selectedRecipe]);
 
+  const hasActiveFilters = search !== "" || mealTypeFilter !== "todas" || dietFilter !== "todas";
+  const clearFilters = () => {
+    setSearch("");
+    setMealTypeFilter("todas");
+    setDietFilter("todas");
+  };
+
   return (
     <div className="page-grid">
       {/* HERO */}
@@ -88,12 +103,15 @@ export default function RecipesPage() {
         </div>
       </section>
 
-      {/* FILTROS COMPACTOS */}
-      <section className="panel compact-form">
+      {/* BARRA DE BÚSQUEDA Y FILTROS */}
+      <section className="toolbar panel" aria-label="Buscar y filtrar recetas">
         <div className="form-row">
           <div className="form-group search-group">
-            <label htmlFor="recipes-search">🔍 Buscar</label>
+            <label htmlFor="recipes-search">
+              <span aria-hidden="true">🔍</span> Buscar
+            </label>
             <input
+              className="search-input"
               id="recipes-search"
               type="search"
               value={search}
@@ -103,7 +121,9 @@ export default function RecipesPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="recipes-meal-type">🍽️ Tipo</label>
+            <label htmlFor="recipes-meal-type">
+              <span aria-hidden="true">🍽️</span> Tipo
+            </label>
             <select id="recipes-meal-type" value={mealTypeFilter} onChange={(event) => setMealTypeFilter(event.target.value as typeof mealTypeFilter)}>
               {allMealTypes.map((option) => (
                 <option key={option} value={option}>
@@ -114,7 +134,9 @@ export default function RecipesPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="recipes-diet">🥗 Dieta</label>
+            <label htmlFor="recipes-diet">
+              <span aria-hidden="true">🥗</span> Dieta
+            </label>
             <select id="recipes-diet" value={dietFilter} onChange={(event) => setDietFilter(event.target.value)}>
               <option value="todas">Todas</option>
               <option value="vegetariano">Vegetariano</option>
@@ -122,6 +144,34 @@ export default function RecipesPage() {
               <option value="sin_gluten">Sin gluten</option>
             </select>
           </div>
+        </div>
+
+        <div className="chip-row" role="group" aria-label="Filtrar por tipo de comida">
+          {allMealTypes.map((option) => {
+            const active = mealTypeFilter === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                className={`chip ${active ? "chip-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => setMealTypeFilter(option)}
+              >
+                {option === "todas" ? (
+                  "Todos"
+                ) : (
+                  <>
+                    <span aria-hidden="true">{mealIcons[option]}</span> {mealLabels[option]}
+                  </>
+                )}
+              </button>
+            );
+          })}
+          {hasActiveFilters ? (
+            <button className="btn btn--ghost" type="button" onClick={clearFilters}>
+              Limpiar filtros
+            </button>
+          ) : null}
         </div>
       </section>
 
@@ -134,40 +184,46 @@ export default function RecipesPage() {
             src={getRecipeIllustration(selectedRecipe)}
             alt={selectedRecipe.title}
           />
-          
+
           <div className="recipe-hero-content">
             <div className="recipe-badges">
-              <span className="meal-badge">{mealIcons[selectedRecipe.mealType]} {mealLabels[selectedRecipe.mealType]}</span>
-              <span className="time-badge">⏱️ {selectedRecipe.preparationMinutes} min</span>
-              <span className="cost-badge">💰 {formatNumber(selectedRecipe.budget.costPerServing)}€</span>
+              <span className="meal-badge">
+                <span aria-hidden="true">{mealIcons[selectedRecipe.mealType]}</span> {mealLabels[selectedRecipe.mealType]}
+              </span>
+              <span className="time-badge">
+                <span aria-hidden="true">⏱️</span> {selectedRecipe.preparationMinutes} min
+              </span>
+              <span className="cost-badge">
+                <span aria-hidden="true">💰</span> {formatNumber(selectedRecipe.budget.costPerServing)}€
+              </span>
             </div>
-            
+
             <h2>{selectedRecipe.title}</h2>
-            
+
             <div className="recipe-tags">
               {selectedRecipe.tags.map((tag) => (
-                <span key={tag} className="tag-pill">{tag}</span>
+                <span key={tag} className={dietBadgeClass(tag)}>{tag}</span>
               ))}
             </div>
 
             <div className="recipe-stats-grid">
               <div className="stat-item">
-                <span className="stat-icon">🔥</span>
+                <span className="stat-icon" aria-hidden="true">🔥</span>
                 <span className="stat-val">{formatNumber(recipeNutrition.calories)}</span>
                 <span className="stat-lbl">kcal</span>
               </div>
               <div className="stat-item">
-                <span className="stat-icon">🥩</span>
+                <span className="stat-icon" aria-hidden="true">🥩</span>
                 <span className="stat-val">{formatNumber(recipeNutrition.protein)}</span>
                 <span className="stat-lbl">proteína</span>
               </div>
               <div className="stat-item">
-                <span className="stat-icon">🥗</span>
+                <span className="stat-icon" aria-hidden="true">🥗</span>
                 <span className="stat-val">{formatNumber(recipeNutrition.fiber)}</span>
                 <span className="stat-lbl">fibra</span>
               </div>
               <div className="stat-item">
-                <span className="stat-icon">🍞</span>
+                <span className="stat-icon" aria-hidden="true">🍞</span>
                 <span className="stat-val">{formatNumber(recipeNutrition.carbs)}</span>
                 <span className="stat-lbl">carbs</span>
               </div>
@@ -177,7 +233,9 @@ export default function RecipesPage() {
 
         <div className="recipe-details-grid">
           <div className="detail-card ingredients-card">
-            <h3>🥕 Ingredientes</h3>
+            <h3>
+              <span aria-hidden="true">🥕</span> Ingredientes
+            </h3>
             <div className="servings-control">
               <label htmlFor="recipe-servings">Porciones:</label>
               <input
@@ -200,11 +258,13 @@ export default function RecipesPage() {
           </div>
 
           <div className="detail-card steps-card">
-            <h3>👩‍🍳 Preparacion</h3>
+            <h3>
+              <span aria-hidden="true">👩‍🍳</span> Preparacion
+            </h3>
             <ol className="steps-list">
               {selectedRecipe.steps.map((step, index) => (
                 <li key={index}>
-                  <span className="step-num">{index + 1}</span>
+                  <span className="step-num" aria-hidden="true">{index + 1}</span>
                   <span className="step-text">{step}</span>
                 </li>
               ))}
@@ -213,13 +273,13 @@ export default function RecipesPage() {
         </div>
       </section>
       ) : (
-      <section className="panel empty-state" aria-live="polite">
+      <section className="empty-state panel" aria-live="polite">
         <h2>Sin resultados</h2>
         <p>No hay recetas que coincidan con los filtros aplicados. Prueba a quitar filtros o a buscar otro ingrediente.</p>
       </section>
       )}
 
-      {/* GALERIA DE RECETAS */}
+      {/* GALERÍA DE RECETAS */}
       <section className="recipes-gallery">
         <h2 aria-live="polite">Todas las recetas ({filteredRecipes.length})</h2>
         <div className="gallery-grid">
@@ -231,21 +291,35 @@ export default function RecipesPage() {
               <button
                 key={recipe.id}
                 type="button"
-                className={`gallery-card ${active ? "active" : ""}`}
+                className={`recipe-card ${active ? "recipe-card-active" : ""}`}
                 onClick={() => setSelectedRecipeId(recipe.id)}
                 aria-pressed={active}
               >
-                <img src={getRecipeIllustration(recipe)} alt={recipe.title} />
-                <div className="gallery-card-content">
-                  <span className="gallery-meal-type">
-                    {mealIcons[recipe.mealType]} {mealLabels[recipe.mealType]}
+                <span className="recipe-card__media">
+                  <img src={getRecipeIllustration(recipe)} alt={recipe.title} />
+                </span>
+                <span className="recipe-card__body">
+                  <span className="badge">
+                    <span aria-hidden="true">{mealIcons[recipe.mealType]}</span> {mealLabels[recipe.mealType]}
                   </span>
                   <h3>{recipe.title}</h3>
-                  <div className="gallery-meta">
-                    <span>⏱️ {recipe.preparationMinutes} min</span>
-                    <span>🔥 {formatNumber(nutrition.calories)} kcal</span>
-                  </div>
-                </div>
+                  <span className="recipe-tags">
+                    {recipe.tags.map((tag) => (
+                      <span key={tag} className={dietBadgeClass(tag)}>{tag}</span>
+                    ))}
+                  </span>
+                  <span className="gallery-meta">
+                    <span>
+                      <span aria-hidden="true">⏱️</span> {recipe.preparationMinutes} min
+                    </span>
+                    <span>
+                      <span aria-hidden="true">🔥</span> {formatNumber(nutrition.calories)} kcal
+                    </span>
+                    <span>
+                      <span aria-hidden="true">💰</span> {formatNumber(recipe.budget.costPerServing)}€
+                    </span>
+                  </span>
+                </span>
               </button>
             );
           })}

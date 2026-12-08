@@ -46,10 +46,11 @@ export default function HomePage() {
     return (
       <div className="page-grid">
         <section className="panel">
+          <p className="hero-kicker">Tu plan mensual</p>
           <h1>Tu Plan de Alimentación Mensual</h1>
           <p>No se pudo generar el plan. Revisa la configuración e inténtalo de nuevo.</p>
           {error ? <p className="error-text" role="alert">{error}</p> : null}
-          <button className="hero-button" onClick={generatePlan}>
+          <button className="btn btn--primary" onClick={generatePlan}>
             Reintentar
           </button>
         </section>
@@ -59,31 +60,32 @@ export default function HomePage() {
 
   return (
     <div className="page-grid">
-      {/* HERO - Título principal limpio */}
+      {/* HERO - Kicker, título, subtítulo con días/personas/€ y acción principal */}
       <section className="hero-section">
         <div className="hero-content">
+          <p className="hero-kicker">Tu plan mensual</p>
           <h1>Tu Plan de Alimentación Mensual</h1>
           <p className="hero-subtitle">
             {plan.input.days} días · {plan.input.people} personas · {formatNumber(monthlyPerPerson)}€ por persona
           </p>
         </div>
-        <button className="hero-button" onClick={generatePlan}>
+        <button className="btn btn--primary" onClick={generatePlan}>
           Generar nuevo plan
         </button>
       </section>
 
-      {/* RESUMEN RÁPIDO - Tarjetas grandes y visuales */}
+      {/* RESUMEN RÁPIDO - Tarjetas de resumen, la del coste destacada */}
       <section className="quick-stats">
-        <div className="stat-card-large stat-cost">
+        <div className="stat-card stat-card--accent stat-cost">
           <div className="stat-icon" aria-hidden="true">💰</div>
           <div className="stat-info">
             <span className="stat-value">{formatNumber(plan.totalEstimatedCost)}€</span>
             <span className="stat-label">Coste total</span>
           </div>
-          <span className={`stat-badge ${plan.budgetStatus}`}>{budgetStatusLabel[plan.budgetStatus]}</span>
+          <span className={`badge stat-badge ${plan.budgetStatus}`}>{budgetStatusLabel[plan.budgetStatus]}</span>
         </div>
 
-        <div className="stat-card-large stat-nutrients">
+        <div className="stat-card stat-nutrients">
           <div className="stat-icon" aria-hidden="true">📊</div>
           <div className="stat-info">
             <span className="stat-value">{avgCoverage}%</span>
@@ -104,7 +106,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="stat-card-large stat-energy">
+        <div className="stat-card stat-energy">
           <div className="stat-icon" aria-hidden="true">⚡</div>
           <div className="stat-info">
             <span className="stat-value">{formatNumber(kcalPerPersonPerDay)}</span>
@@ -112,7 +114,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="stat-card-large stat-shopping">
+        <div className="stat-card stat-shopping">
           <div className="stat-icon" aria-hidden="true">🛒</div>
           <div className="stat-info">
             <span className="stat-value">{plan.shoppingList.reduce((sum, group) => sum + group.items.length, 0)}</span>
@@ -121,8 +123,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* FORMULARIO COMPACTO */}
+      {/* FORMULARIO COMPACTO - Mismos ids, etiquetas, htmlFor y aria */}
       <section className="panel compact-form">
+        <div className="panel-header">
+          <h2>Configura tu plan</h2>
+        </div>
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="form-people">Personas</label>
@@ -172,7 +177,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="form-row tags-row">
+        <div className="form-row tags-row toolbar">
           <label className="checkbox-chip">
             <input
               type="checkbox"
@@ -184,7 +189,7 @@ export default function HomePage() {
                 }))
               }
             />
-            🌱 Vegetariano
+            <span aria-hidden="true">🌱</span> Vegetariano
           </label>
 
           <label className="checkbox-chip">
@@ -198,7 +203,7 @@ export default function HomePage() {
                 }))
               }
             />
-            🌿 Vegano
+            <span aria-hidden="true">🌿</span> Vegano
           </label>
 
           <label className="checkbox-chip">
@@ -212,7 +217,7 @@ export default function HomePage() {
                 }))
               }
             />
-            🚫 Sin gluten
+            <span aria-hidden="true">🚫</span> Sin gluten
           </label>
         </div>
 
@@ -222,10 +227,10 @@ export default function HomePage() {
         {error ? <p className="error-text" role="alert">{error}</p> : null}
       </section>
 
-      {/* VISTA DIARIA PRINCIPAL */}
+      {/* VISTA DIARIA PRINCIPAL - Timeline de comidas del día elegido */}
       <section className="day-view">
         <div className="day-header">
-          <h2>📅 Día {selectedDay}</h2>
+          <h2><span aria-hidden="true">📅</span> Día {selectedDay}</h2>
           <div className="day-nav">
             {plan.days.slice(0, 7).map((day) => (
               <button
@@ -245,7 +250,7 @@ export default function HomePage() {
         <div className="day-content" aria-live="polite">
           <div className="meals-timeline">
             {currentDay.meals.map((meal) => (
-              <div key={`${currentDay.day}-${meal.mealType}`} className="timeline-meal">
+              <article key={`${currentDay.day}-${meal.mealType}`} className="timeline-meal">
                 <div className="meal-time">
                   <span className="meal-type-badge">{mealLabels[meal.mealType]}</span>
                   <span className="meal-time-label">{meal.recipe.preparationMinutes} min</span>
@@ -275,28 +280,28 @@ export default function HomePage() {
                     <small>g prot</small>
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
 
           <div className="day-summary-compact">
             <div className="summary-item">
-              <span className="summary-icon">🔥</span>
+              <span className="summary-icon" aria-hidden="true">🔥</span>
               <span className="summary-value">{formatNumber(currentDay.totals.calories)}</span>
               <span className="summary-label">kcal</span>
             </div>
             <div className="summary-item">
-              <span className="summary-icon">🥩</span>
+              <span className="summary-icon" aria-hidden="true">🥩</span>
               <span className="summary-value">{formatNumber(currentDay.totals.protein)}</span>
               <span className="summary-label">proteína</span>
             </div>
             <div className="summary-item">
-              <span className="summary-icon">🥗</span>
+              <span className="summary-icon" aria-hidden="true">🥗</span>
               <span className="summary-value">{formatNumber(currentDay.totals.fiber)}</span>
               <span className="summary-label">fibra</span>
             </div>
             <div className="summary-item">
-              <span className="summary-icon">💧</span>
+              <span className="summary-icon" aria-hidden="true">💧</span>
               <span className="summary-value">{formatNumber(currentDay.totals.carbs)}</span>
               <span className="summary-label">carbs</span>
             </div>
@@ -304,10 +309,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* GRÁFICO SIMPLE DE NUTRIENTES */}
+      {/* COBERTURA DE NUTRIENTES - Barras por nutriente con objetivo mensual */}
       <section className="panel">
         <div className="panel-header">
-          <h2>📈 Cobertura de nutrientes</h2>
+          <h2><span aria-hidden="true">📈</span> Cobertura de nutrientes</h2>
           <span className="panel-subtitle">Objetivos mensuales</span>
         </div>
 
@@ -340,30 +345,30 @@ export default function HomePage() {
       {/* COMPRA Y ENLACES RÁPIDOS */}
       <section className="quick-links">
         <Link to="/compras" className="quick-link-card">
-          <span className="link-icon">🛒</span>
+          <span className="link-icon" aria-hidden="true">🛒</span>
           <div className="link-content">
             <strong>Lista de compra</strong>
             <span>{plan.shoppingList.length} grupos · {formatNumber(plan.totalEstimatedCost)}€</span>
           </div>
-          <span className="link-arrow">→</span>
+          <span className="link-arrow" aria-hidden="true">→</span>
         </Link>
 
         <Link to="/recetas" className="quick-link-card">
-          <span className="link-icon">📖</span>
+          <span className="link-icon" aria-hidden="true">📖</span>
           <div className="link-content">
             <strong>Ver recetas</strong>
             <span>Explora todas las opciones</span>
           </div>
-          <span className="link-arrow">→</span>
+          <span className="link-arrow" aria-hidden="true">→</span>
         </Link>
 
         <Link to="/calendario" className="quick-link-card">
-          <span className="link-icon">📅</span>
+          <span className="link-icon" aria-hidden="true">📅</span>
           <div className="link-content">
             <strong>Calendario semanal</strong>
             <span>Vista por semanas</span>
           </div>
-          <span className="link-arrow">→</span>
+          <span className="link-arrow" aria-hidden="true">→</span>
         </Link>
       </section>
     </div>
