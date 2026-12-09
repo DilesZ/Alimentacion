@@ -613,9 +613,16 @@ const shorten = (value: string, maxLength: number) =>
 // Solo las recetas que existen en `recipes` pueden tener video.
 // Los IDs de video de recetas que no existen se eliminaron para no
 // mostrar videos huerfanos; no se inventan IDs nuevos.
-const recipeVideoIds: Partial<Record<string, string>> = {
-  "snack-yogurt": "o3SxDMZTuKs"
-};
+// [0026-C-c] El único ID que había, "snack-yogurt": "o3SxDMZTuKs"
+// ("Garbanzos crujientes en airfryer para picar"), se eliminó tras
+// verificarlo el 2026-12-09 con yt-dlp (dos clientes de reproductor:
+// web y android; un vídeo público de control sí resolvió): es un
+// vídeo PRIVADO de YouTube y no lo puede reproducir nadie sin el
+// permiso del propietario. La lista queda vacía a propósito: un ID
+// solo entra aquí tras verificarlo como público y adecuado, y además
+// debe entrar en VERIFIED_VIDEO_IDS (src/lib/recipeMedia.ts); sin esa
+// segunda entrada no se muestra ningún vídeo.
+const recipeVideoIds: Partial<Record<string, string>> = {};
 
 const buildRecipeCardSvg = (title: string, subtitle: string, accentKey: MealType) => {
   const palette: Record<MealType, [string, string]> = {
