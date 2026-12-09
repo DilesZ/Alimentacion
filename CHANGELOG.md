@@ -14,6 +14,48 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0026-C-c] 2026-12-09 - feat: galería por pasos y vídeo en el detalle de receta (nivel C, pieza C-c de la propuesta [0026])
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, hallazgo H10 y §2.3 punto 3) encontró que el catálogo ya construía `recipe.gallery` (un SVG por paso) y `recipe.video` (con `youtubeVideoId`) y ninguna página los renderizaba. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso; la C-a (fechas reales) y la C-b (ilustraciones de plato) ya están en main y en vivo, y esta es la tercera pieza, C-c. Base: main HEAD `640951da` ([0026-C-b], 100 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida.
+
+### Decisión: galería sí, vídeo solo si está verificado (con evidencia)
+
+- **Galería por pasos: sí, 68/68.** Cada receta ya trae `gallery` en el catálogo (hasta 6 imágenes, una por paso, SVG con el título y el texto del paso). Se renderiza en el detalle, una miniatura junto a cada paso de la lista de Preparación. No es foto: es la misma ilustración generada del catálogo, y se dice tal cual.
+- **Vídeo: 0 verificados, así que no se muestra ninguno.** El catálogo traía un único ID, `o3SxDMZTuKs` ("Garbanzos crujientes en airfryer para picar", `snack-yogurt`). Se verificó el 2026-12-09 con yt-dlp (binario oficial, sin credenciales), dos clientes de reproductor (web y android): en ambos el resultado fue «Private video». Un vídeo público de control (Rick Astley, `dQw4w9WgXcQ`) sí resolvió como público con el mismo método, así que el método funciona y el veredicto es fiable. Antes ya se había intentado sin éxito por oEmbed (403 Forbidden), noembed (403), la miniatura de YouTube (404 también para el control, o sea, bloqueado en este entorno) y la búsqueda web (sin resultados para ese ID). Conclusión: el vídeo existe pero es privado y no lo puede reproducir nadie sin el permiso del propietario. Por eso el ID se eliminó del catálogo y la lista de verificados (`VERIFIED_VIDEO_IDS` en `src/lib/recipeMedia.ts`) queda vacía a propósito. Un ID solo entra tras verificarlo como público y adecuado, en el catálogo Y en esa lista; sin la segunda entrada no se incrusta nada.
+- **El detalle ahora es alcanzable.** En la comprobación visual de la C-b se vio que al hacer clic en una tarjeta de Recetas la vista NO bajaba al detalle (que está tras las 68 tarjetas). Como esta pieza toca el detalle, se arregla aquí: al pulsar una tarjeta la vista se desplaza suavemente hasta el detalle. Al entrar en la página o al filtrar no se desplaza nada (la selección inicial no es del usuario). El panel lateral/modal queda para B4, como estaba previsto.
+
+### Diseño
+
+- **Nuevo `src/lib/recipeMedia.ts`**: única puerta por la que un vídeo llega a la pantalla. `getVerifiedVideoId(recipe)` devuelve el ID solo si tiene formato válido (11 caracteres del alfabeto de YouTube) y está en `VERIFIED_VIDEO_IDS`; `youtubePrivacyEmbedUrl` construye la URL de incrustación con el modo de privacidad mejorada (`youtube-nocookie.com`, `rel=0`, sin autoplay).
+- **`src/data/catalog.ts`**: se elimina la entrada `"snack-yogurt": "o3SxDMZTuKs"` de `recipeVideoIds` (la lista queda vacía, con el comentario de la verificación). El resto del catálogo no se toca.
+- **`src/pages/RecipesPage.tsx`**: cada paso de Preparación lleva su miniatura de galería junto al texto (`<ol className="recipe-steps">`, `<li className="recipe-step">`); el bloque de vídeo solo se renderiza si hay ID verificado, con portada (imagen de fallback del catálogo) y botón «Ver vídeo» que carga el iframe al pulsar (click-to-load, sin autoplay, sin peticiones a YouTube al abrir el detalle) y se cierra al cambiar de receta; el detalle lleva `id="recipe-detail"` y ref, y un efecto desplaza la vista hasta él solo cuando la selección viene de pulsar una tarjeta.
+- **`src/styles.css`**: `.recipe-steps` / `.recipe-step` (fila con miniatura 112×63 y radio pequeño; en móvil ≤640 px la miniatura va encima del texto a ancho completo, máx. 320 px) y `.recipe-video__player` (16/9) / `.recipe-video__cover` (botón con la etiqueta «Ver vídeo» centrada sobre la portada).
+- **`test/recipeMedia.test.ts`** (nuevo): 5 tests (105 en total con los 100 de [0026-C-b]): galería 68/68 con una imagen por paso (máx. 6) y sin URLs externas; pasos sin imagen solo si la receta pasa de 6 pasos; 0 vídeos verificados y ningún `youtubeVideoId` sin verificar en el catálogo (incluido el ID privado eliminado); `getVerifiedVideoId` solo acepta formato válido y lista de verificados; la URL de incrustación es youtube-nocookie sin autoplay.
+- Docs: `README.md` (punto [0026-C-c] nuevo, tests 100 → 105, y corrección de la línea «validación cliente de disponibilidad de video YouTube», que describía algo que la app no hacía), `CHANGELOG.md` (esta entrada), `docs/manual-usuario.md` (sección «Galería por pasos y vídeo»), `docs/tecnica.md` (sección «Galería por pasos y vídeo», con el método de verificación del ID) y `docs/registro-continuidad.md` (esta entrada).
+
+### Medidas
+
+- Sin días libres el plan no se mueve respecto a [0026-C-b] (Pasivo 2150,7 kcal, 100 %, 30/30 días, 206,03 €; Poco activo 2380,0; Activo 2690,0; Muy activo 3069,6; vegano-Pasivo 2149,9). Escenario Burger King día 1 intacto: base 2158/2104/2135/2155/2159/2153/2146, con día libre 2622/2104/2135/2091/2117/2135/2131 (solo cambia la cena), al quitarlo base exacto receta a receta.
+- Galería: 68/68 recetas con galería, 272 pasos totales, 272 imágenes, 0 pasos sin imagen, 0 URLs externas. Peso por imagen de galería: min 1950 B, media 1980 B, max 2004 B; las 272 juntas 526,0 KiB en el catálogo (ya se construían al importar el módulo antes de esta pieza; en el DOM solo están las ≤6 del detalle abierto, ~12 KB). Ilustración de plato (C-b) intacta: 68/68.
+- Vídeo: 0/68 verificados; 0 recetas con `youtubeVideoId` en el catálogo; `VERIFIED_VIDEO_IDS` vacío.
+- Verificación local: `npm test` 105/105 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 nuevos de galería/vídeo), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-c/medidas-0026-c-c.txt` (entrada `medidas-cc.ts`, esbuild + node).
+
+### Trade-offs
+
+- **No hay vídeo en ninguna receta.** Es la contrapartida honesta de no incrustar un vídeo privado que se vería roto: el detalle pierde la pieza más «vídeo», pero no muestra ningún reproductor vacío ni botón que no funcione. Cuando se verifique un vídeo público y adecuado, el código para mostrarlo ya existe (portada + click-to-load) y solo hay que añadir el ID en dos sitios.
+- **La galería no son fotos ni ilustraciones nuevas**: reutiliza los SVG del catálogo (título + texto del paso sobre degradado). Como miniatura de 112 px el texto no se lee, pero el texto del paso está justo al lado; la imagen es un apoyo visual, no la información.
+- **El desplazamiento al detalle es suave (`scrollIntoView` con `behavior: "smooth"`)** y respeta `prefers-reduced-motion` solo si el navegador lo aplica (el CSS ya tiene la regla para reducir movimiento). No se mueve el detalle de sitio: sigue debajo de la parrilla; el panel lateral queda para B4.
+- **Sin cambio de peso en el bundle de datos**: la galería ya se generaba al importar el catálogo; esta pieza solo la renderiza.
+- **No se toca nada más**: generador, recetas, precios, modos de vida, días libres con fechas reales ([0026-C-a]), ilustraciones ([0026-C-b]), presets y suelo 1500 quedan como están.
+
+### Estado del proyecto
+
+- La [0026-C-c] está preparada en local (`~/workspace/alimentacion-0026-c-c/work-main/`, con `stage/` y `upload.py`) y NO subida: a la espera de la aprobación de subida de David. `npm test` 105/105 en verde, `npm run build` OK.
+- Pendiente tras la aprobación de subida: subir los envíos, verificar despliegue READY y archivos servidos (bundle y chunks lazy de Recetas), y comprobación visual en escritorio 1920 px (miniatura en cada paso del detalle, detalle alcanzable al pulsar una tarjeta, sin vídeo roto, sin desbordamiento). La vista móvil (~886 px) sigue sin verificar en este chat (ventana fija en 1920 px).
+- Siguientes piezas del nivel C, una a una: C-d (filas compactas en Inicio), C-e (cuentas/sincronización, no recomendada: rompe cero costes).
+
 ## [0026-C-b] 2026-12-08 - feat: ilustraciones de plato por receta (nivel C, pieza C-b de la propuesta [0026])
 
 ### Contexto previo

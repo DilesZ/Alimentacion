@@ -65,6 +65,13 @@ Cada receta lleva su ilustración en la parte superior de su tarjeta (en Inicio,
 - **El dibujo es del ingrediente principal**: si una receta es «Tostada en airfryer con huevo y tomate», el dibujo es una tostada (el pan es su ingrediente principal), no un huevo.
 - **Fotos reales**: de momento no hay. Solo unos pocos platos genéricos (tortilla de patatas, hummus, sardinas) tienen foto libre, y ninguna se parece al plato concreto tal como se cocina en airfryer; por eso se optó por la ilustración para las 68 por igual. Si algún día se añaden fotos, serán de esos platos primero.
 
+## Galería por pasos y vídeo
+
+En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su miniatura al lado: una imagen pequeña con el título y el texto de ese paso. Son las 68 recetas (272 pasos, todos con su imagen). No son fotos: son las ilustraciones que ya genera la propia app.
+
+- **Vídeo**: de momento ninguna receta tiene vídeo. El catálogo traía un único vídeo de YouTube, pero se comprobó que es un vídeo privado y no se puede ver, así que no se muestra ningún reproductor ni ningún botón que no funcione. Cuando haya un vídeo público y adecuado, aparecerá en el detalle con un botón «Ver vídeo»: el vídeo solo se cargará al pulsarlo, no al abrir la receta.
+- **Llegar al detalle**: al pulsar una tarjeta de receta, la página baja sola hasta su detalle. Al entrar en Recetas o al usar los filtros no se mueve nada.
+
 ## Que muestra la aplicacion
 
 - Resumen economico del mes (coste total estimado).
