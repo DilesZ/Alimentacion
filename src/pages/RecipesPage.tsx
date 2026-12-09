@@ -152,7 +152,7 @@ export default function RecipesPage() {
     }
   }, [selectedRecipe]);
 
-  // [0026-C-c] Desplazar la vista al detalle solo cuando el usuario
+  // [0026-C-d] Desplazar la vista al detalle solo cuando el usuario
   // elige una tarjeta (no al entrar ni al filtrar).
   useEffect(() => {
     if (userPickedRef.current) {
@@ -189,7 +189,11 @@ export default function RecipesPage() {
       <section className="page-hero">
         <p className="hero-kicker">Biblioteca</p>
         <h1>Recetas</h1>
-        <p>{recipes.length} recetas disponibles · Todas se cocinan en airfryer</p>
+        {/* [0027-A8] Sin «·» en el texto: flex con gap. */}
+        <p className="meta-line">
+          <span>{recipes.length} recetas disponibles</span>
+          <span>Todas se cocinan en airfryer</span>
+        </p>
       </section>
 
       {/* BÚSQUEDA Y FILTROS [0013 lote B]: buscador + select de dieta en la
@@ -281,19 +285,24 @@ export default function RecipesPage() {
                           </span>
                         ))}
                       </span>
-                      {/* Pie con separadores reales: cada dato en su span y
-                          " · " entre ellos (JSX elimina el salto de línea
-                          entre elementos, por eso antes se veía "3 min626 kcal").
-                          [0023] El "·" va DENTRO del dato siguiente, no como
-                          span suelto: .recipe-card__meta es flex con wrap y
-                          el span "·" solo podía partir la línea justo
-                          después de él ("15 min · 162 kcal ·"). Con
-                          .meta-item (nowrap) la línea solo parte ENTRE
-                          datos, nunca tras un separador. */}
-                      <span className="recipe-card__meta">
-                        <span className="meta-item">{recipe.preparationMinutes}{"\u00A0"}min</span>
-                        <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(nutrition.calories)}{"\u00A0"}kcal</span>
-                        <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(recipe.budget.costPerServing)}{"\u00A0"}€ por porción</span>
+                      {/* [0027-A8] Pie con separadores del CSS: cada
+                          dato en su span y el «·» lo pone ::before solo
+                          entre elementos (ver styles.css). El patrón
+                          .meta-item de [0023] movía el problema: el
+                          separador podía encabezar la segunda línea. */}
+                      <span className="recipe-card__meta meta-line">
+                        <span>
+                          {recipe.preparationMinutes}
+                          {"\u00A0"}min
+                        </span>
+                        <span>
+                          {formatNumber(nutrition.calories)}
+                          {"\u00A0"}kcal
+                        </span>
+                        <span>
+                          {formatNumber(recipe.budget.costPerServing)}
+                          {"\u00A0"}€ por porción
+                        </span>
                       </span>
                     </span>
                   </button>
@@ -373,9 +382,15 @@ export default function RecipesPage() {
                 <ul>
                   {selectedRecipe.ingredients.map((ingredient) => (
                     <li key={`${selectedRecipe.id}-${ingredient.foodId}`}>
-                      {/* Nombre y cantidad en un solo texto con " · " real:
-                          dos spans adyacentes en JSX se pegaban ("Leche400 g"). */}
-                      {foodMap[ingredient.foodId].name} · {Math.round(ingredient.grams * servings)}{"\u00A0"}g
+                      {/* [0027-A8] Nombre y cantidad como datos
+                          separados: el «·» lo pone el CSS, no el texto. */}
+                      <span className="meta-line meta-line--inline">
+                        <span>{foodMap[ingredient.foodId].name}</span>
+                        <span>
+                          {Math.round(ingredient.grams * servings)}
+                          {"\u00A0"}g
+                        </span>
+                      </span>
                     </li>
                   ))}
                 </ul>

@@ -1,4 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { usePlanner } from "../app/PlannerProvider";
+import { formatLongDate } from "../lib/dates";
 import { BackupSection } from "./BackupSection";
 
 /**
@@ -20,6 +22,10 @@ const navItems = [
 ] as const;
 
 export function MainLayout() {
+  // [0027-A10] El pie enseña de qué plan se trata (fechas del ciclo):
+  // MainLayout vive dentro de PlannerProvider (ver App.tsx), así que
+  // puede leer el plan sin prop drilling.
+  const { plan, startDate, planEndDate } = usePlanner();
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -64,12 +70,23 @@ export function MainLayout() {
       </main>
 
       {/* Pie [0026-C-e]: copia de seguridad (exportar/importar) y descargo.
-          El pie vive en el layout, así que la copia está en las 4 rutas. */}
+          El pie vive en el layout, así que la copia está en las 4 rutas.
+          [0027-A10] Se completa sin duplicar la sección de copia: fecha
+          del plan (del día 1 al último día del ciclo) y enlace a la
+          configuración en Inicio. */}
       <footer className="app-footer">
         <BackupSection />
+        {/* [0027-A8] Sin «·» en el texto: flex con gap. */}
+        <p className="app-footer__note meta-line">
+          <span>Planificador Saludable</span>
+          <span>
+            Plan del {formatLongDate(startDate)} al {formatLongDate(planEndDate)}
+          </span>
+          <span>{plan.input.days} días</span>
+        </p>
         <p className="app-footer__note">
-          Planificador Saludable · Las kcal y los precios son estimaciones. Tus datos viven solo en este navegador: no hay
-          cuentas ni sincronización.
+          Las kcal y los precios son estimaciones. Tus datos viven solo en este navegador: no hay cuentas ni
+          sincronización. <Link to="/">Cambiar la configuración del plan</Link>
         </p>
       </footer>
 

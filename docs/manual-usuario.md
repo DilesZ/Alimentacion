@@ -15,9 +15,10 @@ Crear un plan mensual de alimentacion saludable para una o varias personas, con 
    - sin gluten.
 5. Escribir alergias separadas por comas si existen.
 6. Elegir el modo de vida (Pasivo, Poco activo, Activo o Muy activo; por defecto Pasivo).
-7. Pulsar `Generar plan`.
+7. Marcar preferencias si quieres: Mediterránea, Alto en proteína, Rápido o Vegetal. El plan prefiere recetas que encajen con lo que marques; no cambia nada más.
+8. Pulsar `Generar plan`.
 
-No hay un paso de preferencias culinarias: la aplicacion no tiene esa opcion en la interfaz.
+Las preferencias se cambian en `Configura tu plan`, al final de Inicio (o con el botón `Configurar plan` del hero, arriba del todo). Si generas un plan nuevo con cambios en la configuración y tienes recetas cambiadas a mano, la app te pregunta antes de generar: al aceptar, esos cambios se pierden (el plan nuevo los sustituye). Si generas sin cambiar nada, no se pierde nada y no se pregunta.
 
 ## Modo de vida
 
@@ -52,7 +53,7 @@ Si un día vas a comer fuera (chino, Burger King, Telepizza...), no hace falta r
 El plan tiene fechas de verdad: el día 1 es el día en que empezaste el plan (normalmente hoy) y cada día lleva su fecha. El Calendario muestra en cada casilla «mar 8 dic» y «Hoy» solo en el día de hoy; al abrirlo, aterrizas directamente en la semana de hoy. En Inicio, cada pastilla de la tira muestra su fecha y el título dice la fecha larga («Hoy · martes, 8 de diciembre de 2026»). Las semanas de Compras también llevan su rango («Semana 1 · 8–14 dic»).
 
 - **El plan avanza con el calendario**: mañana, «Hoy» será el día siguiente sin que tengas que mover nada. El ciclo dura 30 o 31 días, del día 1 al último (por ejemplo, del 8 de diciembre de 2026 al 6 de enero de 2027); el Calendario dice las dos fechas en la parte superior.
-- **Regenerar no mueve las fechas**: si cambias el presupuesto, el modo de vida o las restricciones y pulsas `Generar nuevo plan`, el plan se replantea sobre el mismo ciclo: el día 1 sigue siendo el mismo día. Y si regeneras sin cambiar nada, tus recetas cambiadas a mano ya no se borran (antes se perdían en silencio).
+- **Regenerar no mueve las fechas**: si cambias el presupuesto, el modo de vida o las restricciones y pulsas `Generar nuevo plan`, el plan se replantea sobre el mismo ciclo: el día 1 sigue siendo el mismo día. Y si regeneras sin cambiar nada, tus recetas cambiadas a mano ya no se borran (antes se perdían en silencio). Si cambias algo y tienes recetas cambiadas a mano, la app te pregunta antes de generar y te dice qué se perderá; si el plan nuevo tiene menos días, también te dice qué días libres quedarían fuera.
 - **Empezar el plan hoy**: si el plan empezó hace días y quieres que el día 1 sea hoy, en el Calendario hay un botón `Empezar el plan hoy`. Antes de mover nada, la app te pregunta y te dice qué se conserva y qué se pierde: los días de comer fuera y las recetas cambiadas a mano se conservan EN SU FECHA (un Burger King del 17 de diciembre sigue siendo el 17 de diciembre, aunque pase del día 10 al día 5), y lo que ya pasó se pierde porque queda fuera del nuevo ciclo. Después te avisa del resultado.
 - **Cuando el plan termina**: si hoy ya pasó del último día del ciclo, la app lo dice («Tu plan terminó el 6 de enero de 2027») y te ofrece `Empezar un plan nuevo hoy`. Como el ciclo viejo ya pasó entero, al empezar de nuevo se pierden los días libres y cambios manuales viejos: el diálogo lo dice antes de que aceptes.
 - **Si tu plan es de antes de las fechas**: la primera vez que abras la app después de este cambio, tu día 1 se ancla a hoy. El plan no cambia (las mismas recetas y kcal), solo se le ponen fechas empezando hoy.
@@ -84,6 +85,20 @@ En Inicio, el día se lee de un vistazo como un diario: una fila por comida (des
 - **Comer fuera**: en las filas de comida y cena hay un enlace «Comer fuera» que lleva al Calendario, donde se marca el día libre como siempre. Si la comida ya es comer fuera, la fila muestra sus kcal, «Macros no estimados» y el enlace para cambiarla o quitarla en el Calendario.
 - **Lo que no se ve en la fila**: la lista de ingredientes. Sigue estando en el detalle de la receta, a un clic del nombre. El anillo, los totales del día, la tira de días y el resto de la página no cambian.
 
+## Lo que queda del día y qué toca ahora
+
+En Inicio, el anillo ya no enseña lo consumido en grande, sino **lo que queda**: el número grande son las kcal que te quedan del día (y, en cada macro, los gramos que te quedan), y lo consumido va en pequeño debajo («2.158 / 2.150 kcal · 100 %»). Es la pregunta que se hace al mirar el plan: «¿puedo comer algo más?». Si el día va por encima del objetivo, el anillo lo dice tal cual («+8 kcal por encima del objetivo»): pasarse un día es un dato, no un fracaso, y no se marca en rojo.
+
+- **Qué toca ahora**: si el día que miras es hoy, la siguiente comida por hora lleva el distintivo «Ahora toca» en su fila (desayuno hasta las 10:30, comida hasta las 16:00, merienda hasta las 19:30, cena hasta las 23:00) y un aviso encima de las filas dice cuál es. Después de la cena, el aviso dice que el día ha terminado.
+- **Marcar como hecha**: cada fila tiene el botón «Marcar como hecha». Es solo una marca tuya en este navegador (por fecha, así que mañana empieza limpia): no cambia el plan, ni los totales, ni la lista de la compra. La fila marcada se atenúa y lleva el distintivo «Hecha»; el mismo botón la desmarca.
+- **Tira de días por semanas**: en vez de 30 pastillas seguidas, Inicio enseña las semanas (Semana 1 a Semana 5) y los 7 días de la semana elegida, como en el Calendario. El botón «Hoy» vuelve siempre al día de hoy. El día y la semana que elijas se guardan al navegar: al volver a Inicio sigues donde estabas.
+
+## Cobertura de nutrientes: qué vigilar
+
+En Inicio, la sección «Cobertura de nutrientes» ya no es solo una media con un texto técnico: enseña sin desplegar los 3 nutrientes que más cuesta cubrir este mes (los más bajos entre la fibra y los micronutrientes; las kcal y los macros ya están en el anillo). Con el plan por defecto son la vitamina D, el calcio y la vitamina E. El detalle por nutriente sigue debajo, colapsado, con el botón «Ver detalle por nutriente».
+
+Por qué quedan bajos: los alimentos que añaden vitaminas y minerales tienen un límite por día para no pasarse de kcal, así que algunos nutrientes quedan por debajo del objetivo. No es un error: es el equilibrio elegido entre kcal y nutrientes.
+
 ## Copia de seguridad
 
 En el pie de página (abajo del todo, en las 4 vistas) está `Copia de seguridad`. Tus datos — tu plan, tus días de comer fuera, tus recetas cambiadas a mano y tu carrito — viven solo en este navegador: si borras los datos del navegador o cambias de dispositivo, se pierden. No hay cuentas ni sincronización; la copia es la forma gratuita de no perderlos.
@@ -98,8 +113,9 @@ En el pie de página (abajo del todo, en las 4 vistas) está `Copia de seguridad
 ## Que muestra la aplicacion
 
 - Resumen economico del mes (coste total estimado).
-- Cobertura nutricional media del plan.
+- Cobertura nutricional media del plan, con los 3 nutrientes a vigilar visibles sin desplegar.
 - Detalle del dia seleccionado, con sus 4 comidas (desayuno, comida, merienda y cena) y sus recetas, y su fecha real («martes, 8 de diciembre de 2026»).
+- El pie de página dice de qué plan se trata (del primer al último día del ciclo) y enlaza a la configuración.
 - Todas las recetas se cocinan en airfryer: cada paso indica la temperatura en °C y los minutos. El desayuno es ligero (unas 150-200 kcal), pensado para quien apenas toma nada por la mañana.
 - Cobertura por nutriente con barras simples y porcentajes frente al objetivo (no son graficos de recharts ni hay una tabla de validacion como tal).
 - Disponibilidad del ingrediente en Mercadona y Consum de Paiporta.

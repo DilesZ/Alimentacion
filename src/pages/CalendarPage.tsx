@@ -291,15 +291,22 @@ export default function CalendarPage() {
       <section className="page-hero">
         <p className="hero-kicker">Plan mensual</p>
         <h1>Calendario</h1>
-        <p>
-          {plan.days.length} días · {weekCount} semanas · {LIFESTYLE_MODES[plan.input.lifestyle ?? "pasivo"].label}
+        {/* [0027-A8] Metadatos como flex con gap (ver styles.css): la
+            línea parte entre datos, nunca tras un separador. */}
+        <p className="meta-line">
+          <span>{plan.days.length} días</span>
+          <span>{weekCount} semanas</span>
+          <span>{LIFESTYLE_MODES[plan.input.lifestyle ?? "pasivo"].label}</span>
         </p>
-        {/* [0026-C-a] Fechas reales: el día 1 es startDate y el ciclo va
-            hasta planEndDate. «Hoy» es el día real de hoy, no el primero
-            de la semana visible. */}
-        <p>
-          Del {formatLongDate(startDate)} al {formatLongDate(planEndDate)}
-          {todayDay !== null ? ` · Hoy es el día ${todayDay} (${formatShortDate(dateISOForDay(startDate, todayDay))})` : ""}
+        <p className="meta-line">
+          <span>
+            Del {formatLongDate(startDate)} al {formatLongDate(planEndDate)}
+          </span>
+          {todayDay !== null ? (
+            <span>
+              Hoy es el día {todayDay} ({formatShortDate(dateISOForDay(startDate, todayDay))})
+            </span>
+          ) : null}
         </p>
         {planEnded ? (
           <p className="notice notice--warn" role="status" aria-live="polite">
@@ -353,8 +360,10 @@ export default function CalendarPage() {
             {rebalanceSummary.remainingDays > 0 && rebalanceSummary.avgRemainingTarget !== null
               ? `Los ${rebalanceSummary.remainingDays} días restantes bajan a una media de ${formatNumber(rebalanceSummary.avgRemainingTarget)} kcal/día por persona para compensar.`
               : "Es el último día del mes: no hay días restantes para compensar."}{" "}
+            {/* [0027-A6] Tono neutro: pasarse un día es un dato, no un
+                fracaso; el aviso no usa rojo ni culpa. */}
             {rebalanceSummary.monthlyExcessPerPerson > 1
-              ? `Aun así, el mes queda ${formatNumber(rebalanceSummary.monthlyExcessPerPerson)} kcal por encima del objetivo por persona (suelo de 1500 kcal/día).`
+              ? `El mes queda ${formatNumber(rebalanceSummary.monthlyExcessPerPerson)} kcal por encima del objetivo por persona: el suelo de 1500 kcal/día no deja bajar más los días restantes.`
               : rebalanceSummary.monthlyExcessPerPerson < -1
                 ? `El mes queda ${formatNumber(-rebalanceSummary.monthlyExcessPerPerson)} kcal por debajo del objetivo por persona.`
                 : "El mes queda en el objetivo."}
@@ -375,11 +384,14 @@ export default function CalendarPage() {
         </div>
         <div className="stat-card">
           <span>Semana {weekIndex + 1}</span>
-          <span>
-            Días {visibleWeek[0]?.day} - {visibleWeek[visibleWeek.length - 1]?.day}
-            {visibleWeek.length > 0
-              ? ` · ${formatWeekRange(startDate, visibleWeek[0].day, visibleWeek[visibleWeek.length - 1].day)}`
-              : ""}
+          {/* [0027-A8] Sin «·» en el texto: flex con gap. */}
+          <span className="meta-line meta-line--inline">
+            <span>
+              Días {visibleWeek[0]?.day} - {visibleWeek[visibleWeek.length - 1]?.day}
+            </span>
+            {visibleWeek.length > 0 ? (
+              <span>{formatWeekRange(startDate, visibleWeek[0].day, visibleWeek[visibleWeek.length - 1].day)}</span>
+            ) : null}
           </span>
         </div>
         </div>
@@ -412,20 +424,15 @@ export default function CalendarPage() {
           const dayDateISO = dateISOForDay(startDate, day.day);
 
           return (
-            <div
+            // [0027-A11] Botón real en vez de <div role="button">: foco,
+            // teclado y estado nativos, sin onKeyDown a mano.
+            <button
               key={day.day}
+              type="button"
               className={`day-strip__day${isSelected ? " day-strip__day--selected" : ""}${isToday ? " day-strip__day--today" : ""}`}
-              role="button"
-              tabIndex={0}
               aria-pressed={isSelected}
               aria-label={`Día ${day.day}, ${formatLongDate(dayDateISO)}: ver detalle, ${formatNumber(day.totals.calories)} kilocalorías, ${Math.round(energyPct)} por ciento del objetivo`}
               onClick={() => setSelectedDay(day.day)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  setSelectedDay(day.day);
-                }
-              }}
             >
               <span>Día {day.day}</span>
               {/* [0026-C-a] Fecha real del día: «mar 8 dic». */}
@@ -437,7 +444,7 @@ export default function CalendarPage() {
                 <span className="day-strip__target">Objetivo {formatNumber(Math.round(dayTargetPerPerson))} kcal</span>
               ) : null}
               {hasEatOut ? <span>Comer fuera</span> : null}
-            </div>
+            </button>
           );
         })}
       </section>
@@ -486,16 +493,21 @@ export default function CalendarPage() {
         <section className="section-card" aria-live="polite" aria-label={`Detalle del día ${selectedDayData.day}`}>
           <h2>
             Día {selectedDayData.day}
-            {todayDay !== null && selectedDayData.day === todayDay ? " · Hoy" : ""}
+            {todayDay !== null && selectedDayData.day === todayDay ? " (hoy)" : ""}
           </h2>
           {/* [0026-C-a] Fecha real del día seleccionado. */}
           <p>{formatLongDate(dateISOForDay(startDate, selectedDayData.day))}</p>
-          {/* [0023] Igual que la meta de las tarjetas: "·" por delante de
-              cada dato en .meta-item (nowrap), para que el salto solo caiga
-              entre datos y nunca tras un separador. */}
-          <p>
-            <span className="meta-item">{formatNumber(selectedDayData.totals.calories)}{"\u00A0"}kcal</span>{" "}
-            <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(selectedDayData.totals.protein)}{"\u00A0"}g de proteína</span>
+          {/* [0027-A8] Metadatos como flex con gap: el separador lo pone
+              el CSS (::before solo entre elementos), no el texto. */}
+          <p className="meta-line">
+            <span>
+              {formatNumber(selectedDayData.totals.calories)}
+              {"\u00A0"}kcal
+            </span>
+            <span>
+              {formatNumber(selectedDayData.totals.protein)}
+              {"\u00A0"}g de proteína
+            </span>
           </p>
           <div className="macro-bar" aria-hidden="true">
             <div className="macro-bar__track">
@@ -558,22 +570,36 @@ export default function CalendarPage() {
                       {isEatOut ? <span className="badge">Comer fuera</span> : null}
                     </p>
                     <h3>{meal.recipe.title}</h3>
-                    {/* [0023] Metadatos en .meta-item (nowrap) con el "·"
-                        por delante de cada dato salvo el primero: en texto
-                        corrido el salto podía caer justo tras un "·". */}
+                    {/* [0027-A8] Metadatos como flex con gap (igual que
+                        en el detalle del día): sin «·» en el texto. */}
                     {/* [0024] Comer fuera: sin minutos ni macros (no se
                         estiman), solo las kcal y el aviso. */}
                     {isEatOut ? (
-                      <p>
-                        <span className="meta-item">{formatNumber(meal.nutrients.calories)}{"\u00A0"}kcal</span>{" "}
-                        <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>Macros no estimados</span>
+                      <p className="meta-line">
+                        <span>
+                          {formatNumber(meal.nutrients.calories)}
+                          {"\u00A0"}kcal
+                        </span>
+                        <span>Macros no estimados</span>
                       </p>
                     ) : (
-                      <p>
-                        <span className="meta-item">{meal.recipe.preparationMinutes}{"\u00A0"}min</span>{" "}
-                        <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.calories)}{"\u00A0"}kcal</span>{" "}
-                        <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.protein)}{"\u00A0"}g de proteína</span>{" "}
-                        <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.fiber)}{"\u00A0"}g de fibra</span>
+                      <p className="meta-line">
+                        <span>
+                          {meal.recipe.preparationMinutes}
+                          {"\u00A0"}min
+                        </span>
+                        <span>
+                          {formatNumber(meal.nutrients.calories)}
+                          {"\u00A0"}kcal
+                        </span>
+                        <span>
+                          {formatNumber(meal.nutrients.protein)}
+                          {"\u00A0"}g de proteína
+                        </span>
+                        <span>
+                          {formatNumber(meal.nutrients.fiber)}
+                          {"\u00A0"}g de fibra
+                        </span>
                       </p>
                     )}
                     {isEatOut ? (
@@ -711,10 +737,19 @@ export default function CalendarPage() {
                                   aria-current={isCurrent ? true : undefined}
                                   onClick={() => chooseRecipe(selectedDayData.day, meal.mealType, option.id)}
                                 >
-                                  {option.title} · {option.preparationMinutes}
-                                  {"\u00A0"}min · {formatNumber(optionNutrients.calories)}
-                                  {"\u00A0"}kcal
-                                  {isCurrent ? " · Receta actual" : ""}
+                                  {/* [0027-A8] Sin «·» en el texto. */}
+                                  <span className="meta-line meta-line--inline">
+                                    <span>{option.title}</span>
+                                    <span>
+                                      {option.preparationMinutes}
+                                      {"\u00A0"}min
+                                    </span>
+                                    <span>
+                                      {formatNumber(optionNutrients.calories)}
+                                      {"\u00A0"}kcal
+                                    </span>
+                                    {isCurrent ? <span>Receta actual</span> : null}
+                                  </span>
                                 </button>
                               </li>
                             );
@@ -736,8 +771,14 @@ export default function CalendarPage() {
       {/* VERSIÓN PARA IMPRIMIR (PDF): solo visible en @media print */}
       <section className="print-only" aria-hidden="true">
         <h1>Plan mensual — Planificador Nutricional Saludable</h1>
-        <p>
-          {plan.days.length} días · {plan.input.people} personas · {formatNumber(plan.input.monthlyBudget)}{"\u00A0"}€ por persona y mes
+        {/* [0027-A8] Sin «·» en el texto. */}
+        <p className="meta-line">
+          <span>{plan.days.length} días</span>
+          <span>{plan.input.people} personas</span>
+          <span>
+            {formatNumber(plan.input.monthlyBudget)}
+            {"\u00A0"}€ por persona y mes
+          </span>
         </p>
         {calendarDays.map((day) => (
           <div key={day.day}>

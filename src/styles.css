@@ -430,13 +430,17 @@ ul, ol { overflow-wrap: break-word; }
   font-size: 0.88rem;
   color: var(--color-muted);
 }
-/* [0023] Cada dato de una línea de metadatos (con su separador "·" por
-   delante, salvo el primero) va en su propio .meta-item sin saltos
-   internos: la línea solo puede partirse ENTRE datos, nunca después de
-   un separador, así que el "·" no queda colgando al final de línea ni
-   solo al principio de la siguiente. Sin overflow hidden: el salto sigue
-   existiendo, pero siempre entre datos completos. */
-.meta-item { white-space: nowrap; }
+/* [0027-A8] Líneas de metadatos: cada dato en su span, sin «·» en el
+   texto. El separador lo pone ::before solo ENTRE elementos (el primero
+   no lleva), así que la línea solo parte entre datos completos y el «·»
+   nunca queda colgando al final de línea ni encabezando la siguiente.
+   Sustituye al .meta-item con nowrap de [0023], que solo movió el
+   problema a la segunda línea. Variante --inline para metadatos dentro
+   de otro texto (títulos, enlaces, pastillas): no rompe el flujo. */
+.meta-line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.meta-line--inline { display: inline-flex; }
+.meta-line > * { white-space: nowrap; }
+.meta-line > * + *::before { content: "·\00A0"; color: var(--color-muted); }
 .meal-card__actions, .recipe-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .meal-grid, .recipes-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 /* [0011] auto-fill con mínimo 280px: a 1280px de ancho caben 4 columnas y
@@ -2047,4 +2051,96 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
 
 @media (max-width: 640px) {
   .backup-section__actions .btn { flex: 1 1 auto; }
+}
+
+/* ==========================================================================
+   [0027] Nivel A — Pulido de intuición y profesionalidad (propuesta
+   [0026], nivel A: A1–A11)
+   Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
+   NO toca la cabecera de styles.css ni :root y no cambia datos, precios,
+   nutrientes, generador, localStorage existente ni impresión. Solo
+   presentación y marcado (las clases nuevas las ponen las páginas).
+   ========================================================================== */
+
+/* --- A8: la pastilla del hero también envuelve entre datos --------------
+   .hero-kicker ya es inline-flex con gap: aquí solo se le deja envolver
+   y se le da el mismo separador ::before entre datos que a .meta-line.
+   Sin esto, «HOY · MARTES, 8 DE DICIEMBRE DE 2026 · TU PLAN MENSUAL»
+   podía partir tras un «·» en móvil. */
+.hero-kicker { flex-wrap: wrap; }
+.hero-kicker > * { white-space: nowrap; }
+.hero-kicker > * + *::before { content: "·\00A0"; }
+
+/* --- A8: el detalle de gramos de Compras es flex aunque su regla base
+   (.cart-row__name small) lo ponga en block: sin flex, el ::before
+   quedaría como texto en línea y la línea podría partir antes de él. */
+.cart-row__detail.meta-line { display: flex; }
+
+/* --- A11: solo visible para lectores de pantalla (anuncio del cambio
+   de día en Inicio, sin anunciar el contenido entero de la sección). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- A11: los días del Calendario ya son <button> reales: heredan la
+   tipografía de la página (un botón sin esto usa la fuente del sistema)
+   y el cursor de clicable. El resto (padding, borde, fondo) ya lo da
+   .day-strip__day. */
+button.day-strip__day { font: inherit; cursor: pointer; }
+
+/* --- A3: tira de días por semanas en Inicio (semanas + «Hoy» fijo +
+   días de la semana visible): dos filas con su propio hueco. */
+.day-strip-weeks { display: grid; gap: 8px; }
+
+/* --- A2: fila de la siguiente comida y fila marcada como hecha --------
+   La siguiente lleva el borde de acento (misma marca que la tarjeta
+   seleccionada de Recetas); la hecha se atenúa (título y miniatura),
+   sin tachar: el plan sigue siendo el mismo, solo se marca el hueco. */
+.day-row--next {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent), var(--shadow-sm);
+}
+.day-row--done .day-row__title { color: var(--color-muted); }
+.day-row--done .day-row__thumb { opacity: 0.55; }
+
+/* --- A9: detalle del Calendario sin huérfanas en escritorio ------------
+   .meal-grid era auto-fill minmax(280px, 1fr): con 4 tarjetas, entre
+   ~904 y ~1200 px de viewport cabían 3 y la 4.ª quedaba huérfana en una
+   segunda fila. En escritorio (≥641 px) la rejilla es 2×2 fija; en móvil
+   sigue la regla base de 1 columna (≤640 px). Solo lo usa el detalle
+   del Calendario: Inicio ya usa .day-rows desde [0026-C-d]. */
+@media (min-width: 641px) {
+  .meal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* --- A9: filas de Compras con el centro aprovechado (escritorio) -------
+   Disponibilidad y alternativas iban apiladas a ancho completo en una
+   segunda línea ([0014]). En escritorio van en línea, lado a lado, en
+   vez de dos líneas apiladas; en móvil siguen apiladas (la regla base
+   de [0014] sigue vigente ahí). */
+@media (min-width: 641px) {
+  .week-list .cart-row__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+}
+
+/* --- A5: el campo de preferencias es un fieldset, no un div ------------
+   Sin borde ni padding propios (el fieldset trae borde por defecto) y
+   con la leyenda con el mismo estilo que las etiquetas del formulario. */
+.form-card fieldset.form-group { border: 0; padding: 0; margin: 0; }
+.form-card fieldset.form-group legend {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  padding: 0;
 }

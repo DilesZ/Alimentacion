@@ -1,10 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { budgetStatusLabel, usePlanner } from "../app/PlannerProvider";
+import { budgetStatusLabel, preferenceLabels, preferenceOptions, usePlanner } from "../app/PlannerProvider";
 import { usePageMeta } from "../app/usePageMeta";
 import { mealLabels } from "../data/catalog";
 import { applyOverridesToDays, getAllowedRecipesByMeal } from "../lib/generator";
 import { buildDayRows } from "../lib/dayRows";
+import { watchNutrients } from "../lib/coverage";
+import { currentOrNextMeal, DONE_MEALS_STORAGE_KEY, isMealDone, toggleDoneMeal, type DoneMealsMap } from "../lib/nextMeal";
+import { regenerateConfirmMessage } from "../lib/regenerate";
+import { dayRemaining } from "../lib/remaining";
+import { usePersistentState } from "../lib/usePersistentState";
 import { recipeDetailUrl } from "../lib/recipeLinks";
 import { dateISOForDay, formatLongDate, formatShortDate, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
 import { getPageIllustration } from "../lib/media";
@@ -39,6 +44,7 @@ export default function HomePage() {
     error,
     formState,
     generatePlan,
+    regeneratePreview,
     plan,
     setAllergyInput,
     setFormState,
@@ -51,7 +57,28 @@ export default function HomePage() {
     setOverrides,
     reanchorToToday
   } = usePlanner();
-  const [selectedDay, setSelectedDay] = useState(() => todayDay ?? plan.input.days);
+  // [0027-A3] El día elegido persiste al navegar (localStorage): antes
+  // eran 30 pastillas sin agrupar y la selección se perdía al salir de
+  // Inicio. El día guardado se limita al plan actual (si el plan cambia
+  // de 31 a 30 días, un día 31 guardado no vale); sin nada guardado, hoy
+  // si hoy cae en el ciclo, o el último día si el ciclo terminó. La
+  // semana visible se deriva del día elegido (no tiene estado propio):
+  // así la tira y el contenido no se pueden desincronizar.
+  const [storedDay, setStoredDay] = usePersistentState<number | null>("alimentacion:home-day-v1", null);
+  const selectedDay =
+    storedDay !== null && storedDay >= 1 && storedDay <= plan.input.days
+      ? storedDay
+      : (todayDay ?? plan.input.days);
+  const weekCount = Math.ceil(plan.input.days / 7);
+  const visibleWeekIndex = Math.floor((selectedDay - 1) / 7);
+  const chooseDay = (day: number) => {
+    setStoredDay(day);
+    setSwapTarget(null);
+    setSwapMessage("");
+  };
+  // [0027-A2] Marcas de «hecha» por comida, por fecha del día (ver
+  // src/lib/nextMeal.ts): solo estado local, no tocan el plan.
+  const [doneMeals, setDoneMeals] = usePersistentState<DoneMealsMap>(DONE_MEALS_STORAGE_KEY, {});
   const [swapTarget, setSwapTarget] = useState<MealType | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [coverageOpen, setCoverageOpen] = useState(false);
@@ -83,7 +110,7 @@ export default function HomePage() {
         ? `El plan empieza hoy (${formatLongDate(summary.newStartDate)}). Días de comer fuera: ${summary.keptEatOuts} conservados en su fecha, ${summary.droppedEatOuts} perdidos. Recetas cambiadas a mano: ${summary.keptOverrides} conservadas, ${summary.droppedOverrides} perdidas.`
         : "El plan ya empezaba hoy: no se ha movido nada."
     );
-    setSelectedDay(1);
+    setStoredDay(1);
   };
 
   // Días efectivos: el plan con los cambios manuales ya aplicados, con la
@@ -132,6 +159,35 @@ export default function HomePage() {
   const kcalPercentage = dayPerPerson ? Math.round(percentage(dayPerPerson.calories, dayTarget.calories)) : 0;
   const ringFill = Math.min(kcalPercentage, 100) / 100;
   const ringCircumference = 2 * Math.PI * 84;
+
+  // [0027-A1] Lo que queda del día, por persona (solo presentación):
+  // el anillo enseña lo restante en grande y lo consumido en pequeño.
+  const remaining = dayPerPerson
+    ? dayRemaining(
+        { calories: dayPerPerson.calories, protein: dayPerPerson.protein, carbs: dayPerPerson.carbs, fat: dayPerPerson.fat },
+        { calories: dayTarget.calories, protein: dayTarget.protein, carbs: dayTarget.carbs, fat: dayTarget.fat }
+      )
+    : null;
+  // [0027-A7] Los 3 nutrientes a vigilar este mes (los más bajos entre
+  // los que el anillo no enseña): visibles sin desplegar.
+  const watchedNutrients = useMemo(() => watchNutrients(plan.nutrientProgress), [plan.nutrientProgress]);
+  // [0027-A2] La siguiente comida por hora, solo si el día que se mira
+  // es hoy: en otro día no hay «ahora».
+  const nowMeal = selectedDay === todayDay ? currentOrNextMeal(new Date()) : null;
+  // [0027-A11] Anuncio corto del cambio de día para lectores de
+  // pantalla (la sección del plan ya no anuncia su contenido entero).
+  const dayAnnouncement = dayPerPerson
+    ? `Día ${selectedDay}, ${formatLongDate(dateISOForDay(startDate, selectedDay))}: ${formatNumber(dayPerPerson.calories)} de ${formatNumber(dayTarget.calories)} kilocalorías por persona.`
+    : "";
+
+  // [0027-A4] «Generar nuevo plan» pregunta antes si hay cambios
+  // manuales o días libres que se perderían; si el formulario no
+  // cambió, no se pierde nada y se genera directo.
+  const handleGeneratePlan = () => {
+    const loss = regeneratePreview();
+    if (loss.willLoseAnything && !window.confirm(regenerateConfirmMessage(loss))) return;
+    generatePlan();
+  };
 
   // Recetas elegibles para cambiar una comida: las mismas que ofrece
   // CalendarPage (permitidas por las restricciones del plan y conformes
@@ -213,15 +269,33 @@ export default function HomePage() {
       <section className="page-hero">
         {/* [0026-C-a] Fecha real del día seleccionado: «Hoy · martes, 8 de
             diciembre de 2026». Antes el día 1 era «Hoy» siempre, aunque
-            hoy fuera el día 10 del ciclo. */}
+            hoy fuera el día 10 del ciclo. [0027-A8] Sin «·» en el texto:
+            los datos van en spans y el separador lo pone el CSS. */}
         <p className="hero-kicker">
-          {selectedDay === todayDay ? "Hoy" : `Día ${selectedDay}`} · {formatLongDate(dateISOForDay(startDate, selectedDay))} · Tu plan mensual
+          <span>{selectedDay === todayDay ? "Hoy" : `Día ${selectedDay}`}</span>
+          <span>{formatLongDate(dateISOForDay(startDate, selectedDay))}</span>
+          <span>Tu plan mensual</span>
         </p>
         <h1>{selectedDay === todayDay ? "Tu día de hoy" : `Día ${selectedDay} de tu plan`}</h1>
-        <p>
-          {plan.input.days} días · {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"} ·{" "}
-          {formatNumber(monthlyPerPerson)}{"\u00A0"}€ por persona al mes ·{" "}
-          {LIFESTYLE_MODES[plan.input.lifestyle ?? "pasivo"].label}
+        {/* [0027-A8] Metadatos como flex con gap (ver styles.css): la
+            línea parte entre datos, nunca tras un separador. [0027-A5]
+            Las preferencias del plan se ven aquí, no solo en el
+            formulario. */}
+        <p className="meta-line">
+          <span>
+            {plan.input.days} días
+          </span>
+          <span>
+            {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"}
+          </span>
+          <span>
+            {formatNumber(monthlyPerPerson)}
+            {"\u00A0"}€ por persona al mes
+          </span>
+          <span>{LIFESTYLE_MODES[plan.input.lifestyle ?? "pasivo"].label}</span>
+          {plan.input.preferences.map((preference) => (
+            <span key={preference}>{preferenceLabels[preference] ?? preference}</span>
+          ))}
         </p>
         {planEnded ? (
           <p className="notice notice--warn" role="status" aria-live="polite">
@@ -235,8 +309,22 @@ export default function HomePage() {
           </p>
         ) : null}
         <div className="toolbar">
-          <button className="btn btn--primary" onClick={generatePlan}>
+          {/* [0027-A4] Pregunta antes si hay cambios que se perderían. */}
+          <button className="btn btn--primary" onClick={handleGeneratePlan}>
             Generar nuevo plan
+          </button>
+          {/* [0027-A5] La configuración, visible en el hero: antes solo
+              estaba al final de la página, colapsada. Abre el formulario
+              y baja hasta él. */}
+          <button
+            className="btn btn--ghost"
+            type="button"
+            onClick={() => {
+              setFormOpen(true);
+              document.getElementById("config-title")?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
+            Configurar plan
           </button>
           <Link className="btn btn--ghost" to="/compras">
             Ver la compra
@@ -262,7 +350,11 @@ export default function HomePage() {
               <svg
                 viewBox="0 0 200 200"
                 role="img"
-                aria-label={`${formatNumber(dayPerPerson.calories)} de ${formatNumber(dayTarget.calories)} kilocalorías por persona, ${kcalPercentage} por ciento del objetivo del día`}
+                aria-label={
+                  remaining && remaining.calories.over
+                    ? `Te pasas por ${formatNumber(-remaining.calories.remaining)} kilocalorías: ${formatNumber(dayPerPerson.calories)} de ${formatNumber(dayTarget.calories)} por persona, ${kcalPercentage} por ciento del objetivo del día`
+                    : `Te quedan ${formatNumber(remaining?.calories.remaining ?? 0)} kilocalorías de ${formatNumber(dayTarget.calories)} por persona: ${formatNumber(dayPerPerson.calories)} consumidas, ${kcalPercentage} por ciento del objetivo del día`
+                }
               >
                 <circle cx="100" cy="100" r="84" fill="none" stroke="#e5e7eb" strokeWidth="14" />
                 <circle
@@ -277,11 +369,24 @@ export default function HomePage() {
                   transform="rotate(-90 100 100)"
                 />
               </svg>
+              {/* [0027-A1] El número grande es lo que QUEDA del día (lo
+                  que responde «¿puedo comer algo más?»); lo consumido va
+                  en pequeño, debajo. Si el día va por encima del
+                  objetivo, se dice tal cual, sin color de alarma. El
+                  porcentaje y el relleno del anillo no cambian. */}
               <p className="ring__value">
-                <strong>{kcalPercentage}%</strong>
+                <strong>
+                  {remaining
+                    ? remaining.calories.over
+                      ? `+${formatNumber(-remaining.calories.remaining)}`
+                      : formatNumber(remaining.calories.remaining)
+                    : formatNumber(dayPerPerson.calories)}
+                </strong>
+                <span>{remaining?.calories.over ? "kcal por encima del objetivo" : "kcal te quedan"}</span>
                 <span>
                   {formatNumber(dayPerPerson.calories)} / {formatNumber(dayTarget.calories)}{"\u00A0"}kcal
                 </span>
+                <span>{kcalPercentage}% del objetivo</span>
               </p>
             </div>
             <p className="today-card__target">Objetivo del día por persona: {formatNumber(dayTarget.calories)}{"\u00A0"}kcal.</p>
@@ -297,12 +402,25 @@ export default function HomePage() {
                 ] as const
               ).map((macro) => {
                 const macroPercentage = Math.round(percentage(macro.actual, macro.target));
+                // [0027-A1] Como en el anillo: lo que queda en primer
+                // lugar, lo consumido después.
+                const macroRemaining = remaining?.[macro.key];
                 return (
                   <div key={macro.key}>
                     <p>
                       <span>{macro.label}</span>{" "}
-                      <span>
-                        {formatNumber(macro.actual)} / {formatNumber(macro.target)} {macro.unit} · {macroPercentage}%
+                      <span className="meta-line meta-line--inline">
+                        <span>
+                          {macroRemaining
+                            ? macroRemaining.over
+                              ? `Te pasas por ${formatNumber(-macroRemaining.remaining)} ${macro.unit}`
+                              : `Te quedan ${formatNumber(macroRemaining.remaining)} ${macro.unit}`
+                            : ""}
+                        </span>
+                        <span>
+                          {formatNumber(macro.actual)} / {formatNumber(macro.target)} {macro.unit}
+                        </span>
+                        <span>{macroPercentage}%</span>
                       </span>
                     </p>
                     <div
@@ -351,30 +469,50 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* TIRA DE DÍAS — cambiar de día sin salir de la vista */}
-      <nav className="day-strip" aria-label="Elegir día del plan">
-        {effectiveDays.map((day) => (
-          <button
-            key={day.day}
-            type="button"
-            className={`chip ${day.day === selectedDay ? "chip--active" : ""}`}
-            onClick={() => {
-              setSelectedDay(day.day);
-              setSwapTarget(null);
-              setSwapMessage("");
-            }}
-            aria-pressed={day.day === selectedDay}
-            aria-label={
-              day.day === todayDay
-                ? `Ver hoy, día ${day.day}, ${formatLongDate(dateISOForDay(startDate, day.day))}`
-                : `Ver día ${day.day}, ${formatLongDate(dateISOForDay(startDate, day.day))}`
-            }
-          >
-            {/* [0026-C-a] Fecha real en cada pastilla: «Hoy» solo en el día
-                de hoy; el resto muestra «mar 8 dic», no el número solo. */}
-            {day.day === todayDay ? "Hoy" : formatShortDate(dateISOForDay(startDate, day.day))}
-          </button>
-        ))}
+      {/* TIRA DE DÍAS POR SEMANAS — [0027-A3] como en Calendario: antes
+          eran 30 pastillas sin agrupar y la selección se perdía al salir
+          de Inicio. La semana visible y el día elegido persisten al
+          navegar; «Hoy» es un botón fijo que vuelve al día de hoy. */}
+      <nav className="day-strip-weeks" aria-label="Elegir día del plan">
+        <div className="chip-row" role="group" aria-label="Elegir semana">
+          {Array.from({ length: weekCount }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              className={`chip${visibleWeekIndex === index ? " chip--active" : ""}`}
+              onClick={() => chooseDay(index * 7 + 1)}
+              aria-pressed={visibleWeekIndex === index}
+              aria-label={`Ver semana ${index + 1}`}
+            >
+              Semana {index + 1}
+            </button>
+          ))}
+          {todayDay !== null ? (
+            <button className="btn btn--secondary" type="button" onClick={() => chooseDay(todayDay)}>
+              Hoy
+            </button>
+          ) : null}
+        </div>
+        <div className="day-strip" aria-label="Elegir día de la semana">
+          {effectiveDays.slice(visibleWeekIndex * 7, visibleWeekIndex * 7 + 7).map((day) => (
+            <button
+              key={day.day}
+              type="button"
+              className={`chip ${day.day === selectedDay ? "chip--active" : ""}`}
+              onClick={() => chooseDay(day.day)}
+              aria-pressed={day.day === selectedDay}
+              aria-label={
+                day.day === todayDay
+                  ? `Ver hoy, día ${day.day}, ${formatLongDate(dateISOForDay(startDate, day.day))}`
+                  : `Ver día ${day.day}, ${formatLongDate(dateISOForDay(startDate, day.day))}`
+              }
+            >
+              {/* [0026-C-a] Fecha real en cada pastilla: «Hoy» solo en el día
+                  de hoy; el resto muestra «mar 8 dic», no el número solo. */}
+              {day.day === todayDay ? "Hoy" : formatShortDate(dateISOForDay(startDate, day.day))}
+            </button>
+          ))}
+        </div>
       </nav>
 
       {/* PLAN DEL DÍA — [0026-C-d] filas compactas estilo diario
@@ -387,12 +525,39 @@ export default function HomePage() {
           glifo «·» entre datos: la separación la hace el CSS (flex con
           gap), así que nada puede quedar colgando al final de línea ni
           encabezando la siguiente (H11). */}
-      <section aria-labelledby="day-plan-title" aria-live="polite">
+      <section aria-labelledby="day-plan-title">
         <h2 id="day-plan-title">
-          {selectedDay === todayDay
-            ? "Tu plan de hoy"
-            : `Plan del día ${selectedDay} · ${formatShortDate(dateISOForDay(startDate, selectedDay))}`}
+          {selectedDay === todayDay ? (
+            "Tu plan de hoy"
+          ) : (
+            <span className="meta-line meta-line--inline">
+              <span>Plan del día {selectedDay}</span>
+              <span>{formatShortDate(dateISOForDay(startDate, selectedDay))}</span>
+            </span>
+          )}
         </h2>
+        {/* [0027-A11] Anuncio corto del cambio de día: la sección ya no
+            anuncia su contenido entero (títulos, macros y botones de las
+            4 filas). */}
+        <p className="visually-hidden" aria-live="polite">
+          {dayAnnouncement}
+        </p>
+        {/* [0027-A2] Qué toca ahora: la siguiente comida por hora, solo
+            si el día que se mira es hoy. La fila destacada lleva el
+            distintivo «Ahora toca»; después de la cena, el día ha
+            terminado. */}
+        {selectedDay === todayDay ? (
+          nowMeal !== null ? (
+            <p className="notice" role="status">
+              Ahora toca: {mealLabels[nowMeal].toLowerCase()} —{" "}
+              {dayRows.find((row) => row.mealType === nowMeal)?.title ?? ""}.
+            </p>
+          ) : (
+            <p className="notice" role="status">
+              El día ha terminado: las 4 comidas ya pasaron.
+            </p>
+          )
+        ) : null}
         <p>Todas se cocinan en airfryer. Pulsa el nombre de una receta para ver su detalle.</p>
         {hasOverrides ? (
           <p className="notice" role="status">
@@ -409,13 +574,33 @@ export default function HomePage() {
         <ul className="day-rows">
         {dayRows.map((row) => {
           const swapOpen = !row.isEatOut && swapTarget === row.mealType;
+          // [0027-A2] La siguiente comida por hora se destaca en su fila
+          // y cada fila se puede marcar como hecha (solo estado local).
+          const isNext = nowMeal !== null && row.mealType === nowMeal;
+          const dayDateISO = dateISOForDay(startDate, currentDay.day);
+          const isDone = isMealDone(doneMeals, dayDateISO, row.mealType);
           const hasBadges =
-            row.isVegetarian || row.isGlutenFree || row.isSwapped || row.isEatOut;
+            row.isVegetarian || row.isGlutenFree || row.isSwapped || row.isEatOut || isNext || isDone;
           const candidates = (allowedByMeal[row.mealType] ?? []).filter(
             (recipe) => recipe.id !== row.recipeId
           );
+          const doneButton = (
+            <button
+              className="btn btn--ghost"
+              type="button"
+              onClick={() =>
+                setDoneMeals((prev) => toggleDoneMeal(prev, dayDateISO, row.mealType))
+              }
+              aria-pressed={isDone}
+            >
+              {isDone ? "Quitar marca de hecha" : "Marcar como hecha"}
+            </button>
+          );
           return (
-            <li key={`${currentDay.day}-${row.mealType}`} className="day-row">
+            <li
+              key={`${currentDay.day}-${row.mealType}`}
+              className={`day-row${isNext ? " day-row--next" : ""}${isDone ? " day-row--done" : ""}`}
+            >
               {/* Miniatura de la ilustración de plato de [0026-C-b]
                   (decorativa: el título está justo al lado, alt vacío);
                   en comer fuera es la bolsa para llevar. */}
@@ -465,6 +650,8 @@ export default function HomePage() {
                 ) : null}
                 {hasBadges ? (
                   <p className="day-row__badges">
+                    {isNext ? <span className="badge">Ahora toca</span> : null}{" "}
+                    {isDone ? <span className="badge">Hecha</span> : null}{" "}
                     {row.isVegetarian ? <span className="badge badge--veg">Vegetariano</span> : null}{" "}
                     {row.isGlutenFree ? <span className="badge badge--gf">Sin gluten</span> : null}{" "}
                     {row.isSwapped ? <span className="badge">Cambiada a mano</span> : null}{" "}
@@ -476,6 +663,7 @@ export default function HomePage() {
                     <Link className="btn btn--ghost" to="/calendario">
                       Cambiar o quitar en el calendario
                     </Link>
+                    {doneButton}
                   </div>
                 ) : (
                   <div className="toolbar">
@@ -504,6 +692,7 @@ export default function HomePage() {
                         Comer fuera
                       </Link>
                     ) : null}
+                    {doneButton}
                   </div>
                 )}
 
@@ -559,10 +748,32 @@ export default function HomePage() {
         </ul>
       </section>
 
-      {/* COBERTURA DE NUTRIENTES — detalle bajo demanda, no una tabla densa */}
+      {/* COBERTURA DE NUTRIENTES — [0027-A7] con contenido real: los 3
+          nutrientes a vigilar (los más bajos del mes, sin contar kcal ni
+          macros, que ya están en el anillo) visibles sin desplegar, y el
+          detalle colapsado debajo, como antes. [0027-A6] Sin jerga: la
+          explicación llana de por qué quedan bajos, en vez del «tope del
+          25% de los refuerzos». */}
       <section className="section-card" aria-labelledby="coverage-title">
         <h2 id="coverage-title">Cobertura de nutrientes</h2>
-        <p>Media del mes: {avgCoverage}% de los objetivos. Vitamina D y B12 vegana quedan bajas por el tope del 25% de los refuerzos: es el comportamiento diseñado, no un error.</p>
+        <p>Media del mes: {avgCoverage}% de los objetivos.</p>
+        {watchedNutrients.length > 0 ? (
+          <p>
+            A vigilar este mes:{" "}
+            {watchedNutrients.map((item, index) => (
+              <span key={item.nutrient}>
+                {index > 0 ? ", " : ""}
+                {item.label} {item.percentage}%
+              </span>
+            ))}
+            . Son los nutrientes que más cuesta cubrir con este plan.
+          </p>
+        ) : null}
+        <p>
+          Los alimentos que añaden vitaminas y minerales tienen un límite por día para no pasarse de kcal, así que
+          algunos nutrientes quedan por debajo del objetivo. No es un error: es el equilibrio elegido entre kcal y
+          nutrientes.
+        </p>
         <button
           className="btn btn--ghost"
           type="button"
@@ -580,9 +791,12 @@ export default function HomePage() {
                 <div key={item.nutrient}>
                   <p>
                     <span>{nutrientLabels[item.nutrient]}</span>{" "}
-                    <span>
-                      {formatNumber(item.actual)} / {formatNumber(item.target)} {nutrientUnits[item.nutrient]} ·{" "}
-                      {itemPercentage}%
+                    {/* [0027-A8] Sin «·» en el texto: flex con gap. */}
+                    <span className="meta-line meta-line--inline">
+                      <span>
+                        {formatNumber(item.actual)} / {formatNumber(item.target)} {nutrientUnits[item.nutrient]}
+                      </span>
+                      <span>{itemPercentage}%</span>
                     </span>
                   </p>
                   <div
@@ -604,7 +818,12 @@ export default function HomePage() {
       {/* ENLACES RÁPIDOS */}
       <nav className="toolbar" aria-label="Ir a otras vistas">
         <Link className="btn btn--ghost" to="/compras">
-          Lista de compra · {plan.shoppingList.length} grupos · {formatNumber(plan.totalEstimatedCost)}{"\u00A0"}€
+          {/* [0027-A8] Sin «·» en el texto: flex con gap. */}
+          <span className="meta-line meta-line--inline">
+            <span>Lista de compra</span>
+            <span>{plan.shoppingList.length} grupos</span>
+            <span>{formatNumber(plan.totalEstimatedCost)}{"\u00A0"}€</span>
+          </span>
         </Link>
         <Link className="btn btn--ghost" to="/recetas">
           Ver recetas
@@ -624,7 +843,7 @@ export default function HomePage() {
           aria-expanded={formOpen}
           aria-controls="config-form"
         >
-          {formOpen ? "Ocultar configuración" : "Cambiar personas, días, presupuesto, alergias o modo de vida"}
+          {formOpen ? "Ocultar configuración" : "Cambiar personas, días, presupuesto, alergias, modo de vida o preferencias"}
         </button>
         {formOpen ? (
           <div id="config-form" className="form-grid">
@@ -704,6 +923,34 @@ export default function HomePage() {
               />
             </div>
 
+            {/* [0027-A5] Preferencias: el generador ya las aceptaba
+                (preferredCuisineBonus), pero el formulario no tenía campo
+                para cambiarlas. Marcar una hace que el plan prefiera
+                recetas que encajen con ella; no cambia nada más. */}
+            <fieldset className="form-group">
+              <legend>Preferencias</legend>
+              <p className="helper-text">El plan prefiere recetas que encajen con lo que marques.</p>
+              <div className="chip-row">
+                {preferenceOptions.map((option) => (
+                  <label key={option} className="chip">
+                    <input
+                      type="checkbox"
+                      checked={formState.preferences.includes(option)}
+                      onChange={(event) =>
+                        setFormState((current) => ({
+                          ...current,
+                          preferences: event.target.checked
+                            ? [...current.preferences, option]
+                            : current.preferences.filter((preference) => preference !== option)
+                        }))
+                      }
+                    />{" "}
+                    {preferenceLabels[option] ?? option}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             <div className="toolbar">
               <label className="chip">
                 <input
@@ -764,7 +1011,8 @@ export default function HomePage() {
             {error ? (
               <p role="alert">{error}</p>
             ) : null}
-            <button className="btn btn--primary" onClick={generatePlan}>
+            {/* [0027-A4] Pregunta antes si hay cambios que se perderían. */}
+            <button className="btn btn--primary" onClick={handleGeneratePlan}>
               Generar nuevo plan
             </button>
           </div>

@@ -6,6 +6,7 @@ import {
   sanitizeGeneratorInput
 } from "../lib/backup";
 import { generateMonthlyPlan, sameGeneratorInput, sanitizeEatOuts } from "../lib/generator";
+import { describeRegenerateLoss, type RegenerateLoss } from "../lib/regenerate";
 import {
   planEndISODate,
   remapEatOutsByDate,
@@ -34,6 +35,16 @@ export const initialInput: GeneratorInput = {
 };
 
 export const preferenceOptions = ["mediterranea", "alto en proteina", "rapido", "vegetal"];
+
+// Etiquetas visibles de las preferencias [0027-A5]: el generador ya las
+// acepta como texto libre (preferredCuisineBonus), pero el formulario no
+// tenía campo para cambiarlas. Las claves internas no se muestran.
+export const preferenceLabels: Record<string, string> = {
+  mediterranea: "Mediterránea",
+  "alto en proteina": "Alto en proteína",
+  rapido: "Rápido",
+  vegetal: "Vegetal"
+};
 
 // Claves de localStorage del estado del usuario (viven en src/lib/backup.ts,
 // única fuente de verdad; aquí se reexportan para no romper importadores).
@@ -71,6 +82,11 @@ type PlannerContextValue = {
   plan: MonthlyPlan;
   error: string;
   generatePlan: () => void;
+  // [0027-A4] Qué se perdería al pulsar «Generar nuevo plan» con el
+  // formulario actual (ver src/lib/regenerate.ts): la página pregunta
+  // antes de generar si hay algo que perder. No genera nada por sí
+  // misma; solo describe la pérdida.
+  regeneratePreview: () => RegenerateLoss;
   // Días libres [0024]: la lista guardada y la función que la cambia y
   // regenera el plan con el reequilibrio ya aplicado.
   eatOuts: EatOutDay[];
@@ -262,6 +278,26 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // [0027-A4] Vista previa de la pérdida al regenerar, con el
+  // formulario actual (mismo nextInput que construiría generatePlan):
+  // si el formulario no cambió, no se pierde nada; si cambió, los
+  // cambios manuales se pierden, y si el plan nuevo tiene menos días,
+  // los días libres que caen fuera también. La página que llama decide
+  // si pregunta; aquí no se genera ni se borra nada.
+  const regeneratePreview = (): RegenerateLoss => {
+    const nextInput: GeneratorInput = {
+      ...formState,
+      restrictions: {
+        ...formState.restrictions,
+        allergies: allergyInput
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
+      }
+    };
+    return describeRegenerateLoss(nextInput, plan.input, overrides, eatOuts);
+  };
+
   // [0026-C-a] Mueve el anclaje a hoy. Los días libres y los cambios
   // manuales se reasignan POR FECHA (conservan su fecha, no su número de
   // día): lo que cae dentro del nuevo ciclo se queda, lo que queda fuera
@@ -316,6 +352,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       plan,
       error,
       generatePlan: generatePlanFromState,
+      regeneratePreview,
       eatOuts,
       applyEatOuts,
       startDate,

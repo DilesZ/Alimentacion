@@ -54,11 +54,125 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0027] 2026-12-09 - feat: nivel A, pulido de intuición y profesionalidad (anillo con lo que queda, «qué toca ahora», tira por semanas, confirmación al regenerar, preferencias, cobertura con contenido, «·» definitivo, huecos de escritorio, pie y accesibilidad)
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, nivel A) propone el pulido tras completar el nivel C en vivo (C-a fechas reales, C-b ilustraciones, C-c galería por pasos, C-d filas compactas, C-e copia de seguridad; head de main `0d926cff`, 130 tests). David pidió el 2026-12-09 a las 10:16 CET «Continua» tras completar el nivel C; el nivel A es el siguiente paso recomendado en la propuesta y el nivel B queda para después de validar A. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `0d926cff` ([0026-C-e]).
+
+### Cambios realizados
+
+- Archivo: `src/lib/remaining.ts` (nuevo)
+- Tipo de cambio: alta
+- Detalle tecnico: A1. `remainingOf(actual, target)` → `{ actual, target, remaining, percentage, over }` con el restante redondeado a entero; `dayRemaining` para kcal y los 3 macros. Solo presentación: ningún cálculo del plan cambia.
+
+- Archivo: `src/lib/nextMeal.ts` (nuevo)
+- Tipo de cambio: alta
+- Detalle tecnico: A2. `MEAL_WINDOWS` (desayuno 7:00–10:30, comida 13:00–16:00, merienda 17:00–19:30, cena 20:00–23:00) y `currentOrNextMeal(now)` → primera ventana que aún no ha terminado, o `null` después de la cena. Marca de «hecha»: `DoneMealsMap` (fecha ISO → huecos hechos), clave `alimentacion:meals-done-v1`, con `toggleDoneMeal`/`isMealDone` puros. No cambia el plan.
+
+- Archivo: `src/lib/regenerate.ts` (nuevo)
+- Tipo de cambio: alta
+- Detalle tecnico: A4. `describeRegenerateLoss(nextInput, currentInput, overrides, eatOuts)` → `{ inputChanged, lostOverrides, lostEatOuts, lostEatOutDays, willLoseAnything }` y `regenerateConfirmMessage(loss)`. Si el formulario no cambió, no se pierde nada; si cambió, se pierden los cambios manuales; si el plan nuevo tiene menos días, se pierden los días libres que caen fuera.
+
+- Archivo: `src/lib/coverage.ts` (nuevo)
+- Tipo de cambio: alta
+- Detalle tecnico: A7. `watchNutrients(progress, 3)` → los 3 más bajos entre fibra y micronutrientes (excluye kcal/proteína/hidratos/grasas, ya visibles en el anillo), ordenados de menor a mayor, con etiqueta y unidad.
+
+- Archivo: `src/app/PlannerProvider.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: A4/A5. `preferenceLabels` (Mediterránea / Alto en proteína / Rápido / Vegetal) junto a `preferenceOptions`; `regeneratePreview()` en el contexto (mismo `nextInput` que construiría `generatePlan`, sin generar nada). El generador no se toca.
+
+- Archivo: `src/pages/HomePage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: A1 (anillo con lo que queda en grande y lo consumido en pequeño; macros con «Te quedan X g» primero), A2 (aviso «Ahora toca», fila `.day-row--next`, botón «Marcar como hecha» por fila, distintivo «Hecha»), A3 (tira por semanas con botón fijo «Hoy»; día elegido persistente en `alimentacion:home-day-v1`, semana visible derivada del día), A4 (`handleGeneratePlan` con confirmación en hero y formulario), A5 (fieldset de preferencias en el formulario, botón «Configurar plan» en el hero, preferencias visibles en la línea de metadatos del hero), A7 (3 nutrientes a vigilar visibles + explicación llana), A8 (todas las líneas de metadatos a `.meta-line`), A11 (región en vivo corta y oculta para el cambio de día; se quita el `aria-live` de la sección del plan).
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: A11 (días de la tira como `<button type="button">` reales, sin `role="button"` ni `onKeyDown` a mano), A8 (metadatos del hero, estadísticas de semana, detalle del día, tarjetas y lista de «Cambiar receta» a `.meta-line`; también la versión para imprimir), A6 (aviso de reequilibrio con tono neutro).
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: A8 (hero, pastillas de semana, título de la lista semanal, grupos, detalle de gramos/envases, resumen de presupuesto y versión para imprimir a `.meta-line`), A11 (el valor del stepper lleva `aria-live="polite"`).
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: A8 (hero, metadatos de la tarjeta y cantidades de ingredientes a `.meta-line`).
+
+- Archivo: `src/components/MainLayout.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: A10. El pie enseña las fechas del plan («Plan del … al … · N días») y un enlace «Cambiar la configuración del plan» a Inicio. La sección de copia de seguridad no se toca.
+
+- Archivo: `src/lib/media.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: A6. Subtítulos sin jerga ni textos falsos: Calendario («Reorganiza tus comidas con arrastrar y soltar» → «Tu semana, día a día, con el detalle de cada comida») y Compras («Carrito, secciones y checkout del plan mensual» → «Tu lista por tienda y sección, con el carrito para marcar lo comprado»).
+
+- Archivo: `src/styles.css`
+- Tipo de cambio: edicion
+- Detalle tecnico: A8 (`.meta-line` con separador `::before` solo entre elementos y `.meta-line--inline`; `.meta-item` eliminado; la pastilla del hero envuelve con el mismo separador; `.cart-row__detail.meta-line` en flex), A11 (`.visually-hidden`; `button.day-strip__day { font: inherit; cursor: pointer; }`), A3 (`.day-strip-weeks`), A2 (`.day-row--next`, `.day-row--done`), A9 (detalle del Calendario 2×2 fijo en escritorio ≥641 px; detalles de Compras en línea en escritorio), A5 (fieldset del formulario sin borde). Fragmento [0027] al final del archivo, como siempre.
+
+- Archivo: `test/remaining.test.ts`, `test/nextMeal.test.ts`, `test/regenerate.test.ts`, `test/coverage.test.ts`, `test/preferences.test.ts`, `test/metaLine.test.ts` (nuevos)
+- Tipo de cambio: alta
+- Detalle tecnico: 38 tests nuevos (6 + 11 + 7 + 4 + 7 + 3). Total 168 tests en verde (130 + 38).
+
+- Archivos: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: cada cambio A1–A11 con qué problema resuelve y qué se deja para el nivel B.
+
+### Razones del cambio
+
+- Motivo funcional: la propuesta [0026] nivel A es el pulido recomendado tras el nivel C; David lo pidió continuar tras completarlo.
+- Motivo tecnico: H1 (había que restar para saber si se puede comer algo), H3 (30 pastillas sin agrupar, selección que se pierde), H4 (botón trampa que borra cambios en silencio), H5/H6 (preferencias sin campo, configuración enterrada), H7 (cobertura vacía, texto con jerga), H11 («·» colgando), H12 (textos falsos), A1/A4/A5 (accesibilidad), G2 (sin pie ni descargo).
+
+### Problemas resueltos
+
+- El anillo enseñaba lo consumido en grande; ahora enseña lo que queda.
+- No existía el concepto de siguiente comida ni de marca de «hecha».
+- La tira de 30 días no agrupaba por semanas y la selección se perdía al navegar.
+- «Generar nuevo plan» borraba los cambios manuales en silencio si el formulario había cambiado.
+- Las preferencias no se podían cambiar en la interfaz aunque el generador las aceptara.
+- La cobertura era una media con un texto técnico incomprensible.
+- El «·» seguía encabezando la segunda línea de metadatos en varias vistas.
+- El detalle del Calendario dejaba la 4.ª tarjeta huérfana en escritorio; las filas de Compras apilaban disponibilidad y alternativas a ancho completo.
+- El pie no decía de qué plan se trataba ni enlazaba a la configuración.
+- Los días del Calendario no eran botones reales; el cambio de día de Inicio no se anunciaba bien; el valor del stepper de Compras no se anunciaba.
+
+### Decisiones tecnicas tomadas
+
+- A1: el restante se redondea a entero en el modelo (la UI enseña cifras enteras; «7,85 kcal» sería una precisión falsa para un plan estimado).
+- A2: ventanas horarias fijas (desayuno 7:00–10:30, comida 13:00–16:00, merienda 17:00–19:30, cena 20:00–23:00); la marca de «hecha» es por fecha ISO, no por número de día, para que no se arrastre si el plan se mueve.
+- A3: elegir una semana selecciona su primer día (mismo comportamiento que el Calendario).
+- A4: la confirmación vive en la UI (`window.confirm`, mismo patrón que el re-anclaje); la pérdida se calcula en puro y se prueba sin navegador. El «Reintentar» del estado vacío no pregunta (no hay plan que perder).
+- A6: tono neutro en el aviso de reequilibrio y en el anillo por encima del objetivo (sin rojo ni culpa).
+- A8: el separador lo pone el CSS (`::before` solo entre elementos); quedan «·» solo en las etiquetas de `<option>` (un option no admite marcado) y en la prosa de los avisos. El test de regresión es estático sobre el código (sin DOM en los tests).
+- A9: el detalle de Recetas como columna lateral NO se hace en esta pieza: con 68 tarjetas y un detalle largo exigiría rediseñar el flujo de la página; es B4 (nivel B) y queda documentado, no forzado.
+- A10: el pie usa las fechas del plan (del día 1 al último día), no una versión de la app: es lo que identifica el plan que se está viendo.
+- A11: el cambio de día se anuncia con una región en vivo corta y oculta; se quita el `aria-live` de la sección del plan para no anunciar su contenido entero (4 filas con títulos, macros y botones).
+
+### Dependencias anadidas o eliminadas
+
+- ninguna.
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Subir [0027] a main cuando David apruebe (envíos agrupados propuestos: 5, ver CHANGELOG).
+- Comprobación visual en escritorio (1920 px) tras la subida, como siempre; la vista móvil sigue sin verificar (ventana fija en 1920 px).
+- Nivel B (flujo) después de validar A: onboarding, cambiar con vista previa, panel lateral de Recetas (B4, incluye el detalle como columna lateral que A9 deja fuera), tachado en Compras, esqueletos, modo cocina, exportar.
+
+### Estado del proyecto
+
+- Estado funcional: trabajo listo en local (`~/workspace/alimentacion-0027/`), sin subir a GitHub ni a Vercel. Tests 168/168 en verde y build OK. Medidas en `~/workspace/alimentacion-0027/medidas-0027.txt`: el plan no se mueve respecto a [0026-C-e] (Pasivo 2150,7 kcal, 206,03 €); BK día 1 intacto y restauración exacta; día 1 Pasivo: quedan −8 kcal, proteína +7 g, hidratos −41 g, grasas +8 g; nutrientes a vigilar: Vitamina D 39%, Calcio 73%, Vitamina E 75%.
+
+---
+
 ## [0026-C-e] 2026-12-09 - feat: copia de seguridad (exportar/importar, versión gratuita) (nivel C, pieza C-e de la propuesta [0026])
 
 ### Contexto previo
 
-La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, pieza C-e y B8) propone cuentas y sincronización entre dispositivos. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); la C-a (fechas reales), la C-b (ilustraciones de plato), la C-c (galería por pasos y vídeo) y la C-d (filas compactas) ya están en main (HEAD `ca843eea`) y en vivo, y esta es la quinta y última pieza, C-e. Base: main HEAD `ca843eea` ([0026-C-d], 116 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 130/130 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo + 11 de filas + 14 nuevos de copia de seguridad), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-e/medidas-0026-c-e.txt` (entrada `medidas-ce.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-e/work/test/backup.test.ts`.
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, pieza C-e y B8) propone cuentas y sincronización entre dispositivos. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); la C-a (fechas reales) y la C-b (ilustraciones de plato) ya están en main (HEAD `640951da`) y en vivo, la C-c (galería por pasos y vídeo) y la C-d (filas compactas) están listas en local pendientes de subir cuando David dé los permisos (dijo el 2026-12-09 a las 00:29 CET que va a dormir y que mañana dará permisos para subir todos seguidos), y esta es la quinta y última pieza, C-e. Base: main HEAD `640951da` ([0026-C-b], 100 tests) MÁS la C-c (105 tests) y la C-d (116 tests) aplicadas encima (verificadas por md5: los stage de C-c y C-d coinciden con `~/workspace/alimentacion-0026-c-d/work/`, que es la base fusionada). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 130/130 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo + 11 de filas + 14 nuevos de copia de seguridad), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-e/medidas-0026-c-e.txt` (entrada `medidas-ce.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-e/work/test/backup.test.ts`.
 
 ### Cambios realizados
 
@@ -124,13 +238,13 @@ La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026
 
 ### Proximos pasos pendientes
 
-- Subir esta C-e en un solo envío por espejo (BASE `ca843eea`, cabeza real de main tras la C-d) cuando David dé los permisos (pidió el 2026-12-09 a las 09:39 CET agrupar aún más los permisos: cada pieza restante en un solo envío). El rebase se hizo antes de subir (verificación de fusión archivo por archivo en el informe de listo-para-subir): esta pieza toca `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md` y `docs/registro-continuidad.md`, que la C-c y la C-d también tocan, y los 5 archivos de docs se fusionaron sobre la cabeza real; los archivos de código (`backup.ts`, `PlannerProvider.tsx`, `MainLayout.tsx`, `BackupSection.tsx`, `styles.css`, `backup.test.ts`) no los toca ni la C-c ni la C-d.
+- Subir la C-c, la C-d y esta C-e en ese orden cuando David dé los permisos (dijo que mañana dará permisos para subir todos seguidos). El `upload.py` de esta pieza (BASE `640951da`) debe rebasarse sobre la cabeza real de main tras la C-d antes de ejecutarlo (ver su cabecera): esta pieza toca `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md` y `docs/registro-continuidad.md`, que la C-c y la C-d también tocan, así que hay que comprobar que stage/ sigue aplicando limpio; los archivos de código (`backup.ts`, `PlannerProvider.tsx`, `MainLayout.tsx`, `BackupSection.tsx`, `styles.css`, `backup.test.ts`) no los toca ni la C-c ni la C-d.
 - Comprobación visual tras la subida, en escritorio 1920 px: pie de página visible en las 4 rutas con la sección de copia, descargar el JSON y comprobar su contenido, importar una copia con vista previa y confirmar, rechazar un archivo inválido, y sin regresiones (filas de Inicio, galería, ilustraciones, fechas, día libre).
 - La vista móvil (~886 px) sigue sin verificarse en este chat (ventana fija en 1920 px).
 
 ### Estado del proyecto
 
-- Existe una primera version funcional del planificador nutricional, con fechas reales, ilustraciones de plato, galería por pasos, filas compactas en Inicio y copia de seguridad (exportar/importar) en main.
+- Existe una primera version funcional del planificador nutricional, con fechas reales, ilustraciones de plato, galería por pasos, filas compactas en Inicio y copia de seguridad (exportar/importar) lista en local pendiente de subir.
 - El sistema opera completamente con datos locales, sin cuentas ni backend.
 - La base del producto queda lista para mantenimiento y evolucion posterior.
 
@@ -140,7 +254,7 @@ La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026
 
 ### Contexto previo
 
-La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, §2.1 «Diario por huecos de comida» y pieza C-d) propone compactar las 4 tarjetas grandes de Inicio en filas estilo MyFitnessPal. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); la C-a (fechas reales) y la C-b (ilustraciones de plato) ya están en main y en vivo, la C-c (galería por pasos y vídeo) ya está en main (HEAD `af13a187`) y en vivo, y esta es la cuarta pieza, C-d. Base: main HEAD `af13a187` ([0026-C-c], 105 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 116/116 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo + 11 nuevos de filas), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-d/medidas-0026-c-d.txt` (entrada `medidas-cd.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-d/work/test/dayRows.test.ts`.
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, §2.1 «Diario por huecos de comida» y pieza C-d) propone compactar las 4 tarjetas grandes de Inicio en filas estilo MyFitnessPal. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); la C-a (fechas reales) y la C-b (ilustraciones de plato) ya están en main (HEAD `640951da`) y en vivo, la C-c (galería por pasos y vídeo) está lista en local pendiente de subir, y esta es la cuarta pieza, C-d. Base: main HEAD `640951da` ([0026-C-b], 100 tests) MÁS la C-c aplicada encima (105 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 116/116 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo + 11 nuevos de filas), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-d/medidas-0026-c-d.txt` (entrada `medidas-cd.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-d/work/test/dayRows.test.ts`.
 
 ### Cambios realizados
 
@@ -213,12 +327,12 @@ La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026
 
 - Comprobación visual en navegador (escritorio 1920 px y móvil ~886 px) de las 4 rutas tras la subida: 4 filas con miniatura, título, ración y kcal; macros en segunda línea; cambiar receta y comer fuera desde las filas; detalle alcanzable con `?receta=`; sin «·» suelto; sin desbordamiento ni texto cortado; y sin regresiones (plan, fechas reales [0026-C-a], ilustraciones [0026-C-b], galería [0026-C-c], día libre con reequilibrio). La hace el agente principal tras la aprobación de subida de David. La vista móvil (~886 px) sigue sin verificar en este chat (ventana fija en 1920 px). La comprobación visual en este subagente no fue posible (sin navegador en vivo).
 - El workflow de CI (`.github/workflows/ci.yml`) sigue pendiente porque la app de GitHub no tiene permiso workflows; el archivo está preparado en `workspace/alimentacion-0008/ci.yml` para añadirlo manualmente desde la web de GitHub.
-- Siguiente pieza del nivel C: C-e (copia de seguridad exportar/importar, versión gratuita sin cuentas ni backend; las cuentas y la sincronización quedan fuera por costes). Trabajo futuro aparte: si David echa en falta la pastilla «Airfryer» por fila o los ingredientes en la fila, ambas son una línea cada una; y el `.meta-item` con «·» de Calendario/Recetas sigue pendiente de la misma corrección en su causa (A8).
+- Siguiente pieza del nivel C: C-e (cuentas/sincronización, no recomendada: rompe cero costes). Trabajo futuro aparte: si David echa en falta la pastilla «Airfryer» por fila o los ingredientes en la fila, ambas son una línea cada una; y el `.meta-item` con «·» de Calendario/Recetas sigue pendiente de la misma corrección en su causa (A8).
 
 ### Estado del proyecto
 
 - La [0026-C-d] está preparada en local (`~/workspace/alimentacion-0026-c-d/work/`, con `stage/` y `upload.py`) y NO subida: a la espera de la aprobación de subida de David. `npm test` 116/116 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo + 11 nuevos de filas), `npm run build` OK. Medidas: sin días libres el plan no se mueve respecto a [0026-C-b] (Pasivo 2150,7 kcal, 206,03 €; resto de modos idénticos); escenario visual [0025] (Burger King día 1) intacto: base 2158/2104/2135/2155/2159/2153/2146, con día libre 2622/2104/2135/2091/2117/2135/2131, al quitarlo base exacto; filas 120 (4/día × 30 días) con misma receta, kcal y macros que las entradas del día 30/30 días; «Cambiar» disponible en las 4 filas 30/30 días; miniaturas 68/68 SVG en línea sin URLs externas; enlace profundo de ida y vuelta OK.
-- Base de esta pieza: main HEAD `af13a187` ([0026-C-c], 105 tests), tras rebasar sobre la C-c ya en main. Se preparó sobre main `640951da` ([0026-C-b]) MÁS la C-c aplicada encima; el rebase se hizo antes de subir (verificación de fusión archivo por archivo en el informe de listo-para-subir) y el `upload.py` lleva `BASE=af13a187` en un solo envío por espejo.
+- Base de esta pieza: main HEAD `640951da` ([0026-C-b]) MÁS la C-c aplicada encima (la C-c aún no está en main: su `stage/` está en `~/workspace/alimentacion-0026-c-c/stage/` y su `upload.py` debe ejecutarse antes que el de esta pieza; el `upload.py` de la C-d lleva `BASE=640951da` pero debe rebasarse sobre la cabeza real de main — tras la C-c — antes de ejecutar).
 
 ---
 

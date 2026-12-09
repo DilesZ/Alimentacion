@@ -16,6 +16,9 @@ Demo en vivo: https://alimentacion-saludable-paiporta.vercel.app
 - Permite marcar un dia como «Comer fuera» (comida o cena: Chino, Burger King, Telepizza o kcal a mano) y reequilibra los dias restantes del mes para que el total mensual no se mueva; la comida externa no entra en la lista de la compra y solo aporta kcal (macros no estimados).
 - Permite exportar e importar una copia de seguridad de todos los datos (configuración del plan, fechas, días de comer fuera, recetas cambiadas a mano y carrito) como archivo JSON, desde el pie de página; la importación se valida entera antes de aplicar y pide confirmación. No hay cuentas ni sincronización: la copia es la alternativa gratuita.
 - La configuración del plan generado (personas, días, presupuesto, modo de vida, restricciones y preferencias) se guarda y sobrevive a la recarga; antes, al recargar, el plan volvía siempre a los valores por defecto.
+- En Inicio, el anillo enseña lo que queda del día (kcal y gramos por macro restantes, con lo consumido en pequeño) y la siguiente comida por hora se destaca en las filas («Ahora toca»), con marca local de «hecha» por comida que no cambia el plan. La tira de días va por semanas, con «Hoy» fijo, y el día elegido persiste al navegar.
+- «Generar nuevo plan» pregunta antes si hay recetas cambiadas a mano o días libres que se perderían; si el formulario no cambió, no se pierde nada y no se pregunta. El pie de página dice las fechas del plan y enlaza a la configuración.
+- La cobertura de nutrientes enseña sin desplegar los 3 nutrientes a vigilar del mes (los más bajos entre fibra y micronutrientes). Las líneas de metadatos de las 4 vistas separan los datos con el CSS, sin «·» en el texto, así que el separador nunca queda colgando.
 - Todo funciona con un catalogo local (`src/data/catalog.ts`): no hay cuentas de usuario, ni backend, ni APIs externas en tiempo real.
 
 ## Documentacion de continuidad

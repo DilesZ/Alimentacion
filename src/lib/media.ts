@@ -41,8 +41,8 @@ export const getPageIllustration = (page: "inicio" | "recetas" | "calendario" | 
   ({
     inicio: buildIllustration("Planifica tu mes", "Resumen nutricional, recetas y compras en un solo flujo.", "inicio"),
     recetas: buildIllustration("Biblioteca de recetas", "Busqueda rapida, filtros y detalle nutricional.", "recetas"),
-    calendario: buildIllustration("Calendario semanal", "Reorganiza tus comidas con arrastrar y soltar.", "calendario"),
-    compras: buildIllustration("Compra inteligente", "Carrito, secciones y checkout del plan mensual.", "compras"),
+    calendario: buildIllustration("Calendario semanal", "Tu semana, día a día, con el detalle de cada comida.", "calendario"),
+    compras: buildIllustration("Compra inteligente", "Tu lista por tienda y sección, con el carrito para marcar lo comprado.", "compras"),
     dashboard: buildIllustration("Tu dashboard", "Favoritos, descargas e historial personal en local.", "dashboard")
   })[page];
 

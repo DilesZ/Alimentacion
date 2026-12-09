@@ -83,9 +83,16 @@ export default function ShoppingPage() {
       <section className="page-hero">
         <p className="hero-kicker">Compra mensual</p>
         <h1>Lista de Compras</h1>
-        <p>
-          {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)} € total mes ·{" "}
-          {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"}
+        {/* [0027-A8] Metadatos como flex con gap: la línea parte entre
+            datos, nunca tras un separador. */}
+        <p className="meta-line">
+          <span>{flatItems.length} productos</span>
+          <span>
+            {formatNumber(effectiveShopping.totalEstimatedCost)} € total mes
+          </span>
+          <span>
+            {plan.input.people} {plan.input.people === 1 ? "persona" : "personas"}
+          </span>
         </p>
         {hasOverrides ? (
           <p className="notice" role="status" aria-live="polite">
@@ -170,7 +177,12 @@ export default function ShoppingPage() {
               aria-pressed={selectedWeek === week.week}
               aria-label={`Ver semana ${week.week}, ${formatWeekRange(startDate, week.startDay, week.endDay)}, ${formatNumber(week.estimatedCost)} euros`}
             >
-              Semana {week.week} · {formatWeekRange(startDate, week.startDay, week.endDay)} · {formatNumber(week.estimatedCost)} €
+              {/* [0027-A8] Sin «·» en el texto. */}
+              <span className="meta-line meta-line--inline">
+                <span>Semana {week.week}</span>
+                <span>{formatWeekRange(startDate, week.startDay, week.endDay)}</span>
+                <span>{formatNumber(week.estimatedCost)} €</span>
+              </span>
             </button>
           ))}
         </div>
@@ -179,7 +191,11 @@ export default function ShoppingPage() {
       {currentWeek ? (
         <section className="week-list" aria-labelledby="week-list-title" aria-live="polite">
           <h2 id="week-list-title">
-            Lista de compra — Semana {selectedWeek} · {formatWeekRange(startDate, currentWeek.startDay, currentWeek.endDay)}
+            {/* [0027-A8] Sin «·» en el texto. */}
+            <span className="meta-line meta-line--inline">
+              <span>Lista de compra — Semana {selectedWeek}</span>
+              <span>{formatWeekRange(startDate, currentWeek.startDay, currentWeek.endDay)}</span>
+            </span>
           </h2>
           <p className="notice">
             Esta es la lista semanal de la semana {selectedWeek} ({formatNumber(currentWeek.estimatedCost)} €). El
@@ -199,7 +215,11 @@ export default function ShoppingPage() {
                 <span className="badge" aria-hidden="true">
                   {group.section.charAt(0).toUpperCase()}
                 </span>{" "}
-                {group.chain} · {group.section}
+                {/* [0027-A8] Sin «·» en el texto. */}
+                <span className="meta-line meta-line--inline">
+                  <span>{group.chain}</span>
+                  <span>{group.section}</span>
+                </span>
               </h3>
               <div>
                 {group.items.map((item) => {
@@ -224,9 +244,13 @@ export default function ShoppingPage() {
                         <a className="cart-row__title" href={productUrl} target="_blank" rel="noopener noreferrer">
                           {item.productName}
                         </a>
-                        <small className="cart-row__detail">
-                          {formatNumber(item.gramsNeeded)} g · {item.packsNeeded}{" "}
-                          {item.packsNeeded === 1 ? "envase" : "envases"}
+                        {/* [0027-A8] Sin «·» en el texto: flex con gap. */}
+                        <small className="cart-row__detail meta-line meta-line--inline">
+                          <span>{formatNumber(item.gramsNeeded)} g</span>
+                          <span>
+                            {item.packsNeeded}{" "}
+                            {item.packsNeeded === 1 ? "envase" : "envases"}
+                          </span>
                         </small>
                       </div>
                       <div className="cart-row__side">
@@ -241,7 +265,10 @@ export default function ShoppingPage() {
                           >
                             −
                           </button>
-                          <span className="cart-row__qty-value" aria-label={`${qty} ${qty === 1 ? "envase" : "envases"} seleccionados`}>{qty}</span>
+                          {/* [0027-A11] El valor se anuncia al cambiar:
+                              antes el aria-live estaba solo en el resumen
+                              del carrito, lejos del control. */}
+                          <span className="cart-row__qty-value" aria-live="polite" aria-label={`${qty} ${qty === 1 ? "envase" : "envases"} seleccionados`}>{qty}</span>
                           <button
                             className="cart-row__qty-btn"
                             type="button"
@@ -300,8 +327,12 @@ export default function ShoppingPage() {
           </div>
         )}
 
-        <p>
-          {formatNumber(perPersonTotal)} € / {formatNumber(monthlyBudget)} € objetivo por persona · {budgetPercentage}%
+        {/* [0027-A8] Sin «·» en el texto: flex con gap. */}
+        <p className="meta-line">
+          <span>
+            {formatNumber(perPersonTotal)} € / {formatNumber(monthlyBudget)} € objetivo por persona
+          </span>
+          <span>{budgetPercentage}%</span>
         </p>
         <div
           className="macro-bar"
@@ -322,19 +353,33 @@ export default function ShoppingPage() {
       {/* VERSIÓN PARA IMPRIMIR (PDF): solo visible en @media print */}
       <section className="print-only" aria-hidden="true">
         <h1>Lista de la compra mensual — Planificador Nutricional Saludable</h1>
-        <p>
-          {flatItems.length} productos · {formatNumber(effectiveShopping.totalEstimatedCost)} € total estimado · {plan.input.people} personas
+        {/* [0027-A8] Sin «·» en el texto. */}
+        <p className="meta-line">
+          <span>{flatItems.length} productos</span>
+          <span>{formatNumber(effectiveShopping.totalEstimatedCost)} € total estimado</span>
+          <span>{plan.input.people} personas</span>
         </p>
         {effectiveShopping.shoppingList.map((group) => (
           <div key={`${group.chain}-${group.section}`}>
             <h2>
-              {group.chain} · {group.section}
+              {/* [0027-A8] Sin «·» en el texto. */}
+              <span className="meta-line meta-line--inline">
+                <span>{group.chain}</span>
+                <span>{group.section}</span>
+              </span>
             </h2>
             <ul>
               {group.items.map((item) => (
                 <li key={item.foodId}>
-                  {item.productName} — {formatNumber(item.gramsNeeded)} g · {item.packsNeeded}{" "}
-                  {item.packsNeeded === 1 ? "envase" : "envases"} · {formatNumber(item.estimatedCost)} €
+                  <span className="meta-line meta-line--inline">
+                    <span>{item.productName}</span>
+                    <span>{formatNumber(item.gramsNeeded)} g</span>
+                    <span>
+                      {item.packsNeeded}{" "}
+                      {item.packsNeeded === 1 ? "envase" : "envases"}
+                    </span>
+                    <span>{formatNumber(item.estimatedCost)} €</span>
+                  </span>
                 </li>
               ))}
             </ul>
