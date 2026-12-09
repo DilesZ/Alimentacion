@@ -65,6 +65,22 @@ describe("filas compactas del día [0026-C-d]", () => {
     );
   });
 
+  it("(a2) cada fila lleva su ventana horaria, también la de comer fuera [0037]", () => {
+    // La ventana es del hueco, no de la receta: la fila de la media
+    // mañana muestra «10:30–13:00» y cada una de las 5 su ventana; la
+    // cena Burger King del día 1 también lleva la suya («20:00–23:00»).
+    const rows = rowsOf(basePlan, 1);
+    assert.deepEqual(
+      rows.map((row) => row.timeWindow),
+      ["7:00–10:30", "10:30–13:00", "13:00–16:00", "17:00–19:30", "20:00–23:00"]
+    );
+    const bkRows = rowsOf(bkPlan, 1);
+    assert.equal(bkRows.length, 5);
+    assert.equal(bkRows[4].mealType, "cena");
+    assert.equal(bkRows[4].isEatOut, true);
+    assert.equal(bkRows[4].timeWindow, "20:00–23:00");
+  });
+
   it("(b) cada fila lleva la misma receta, kcal, macros, minutos y raciones que la tarjeta", () => {
     const day = basePlan.days[0];
     const rows = rowsOf(basePlan, 1);

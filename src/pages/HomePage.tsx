@@ -664,10 +664,17 @@ export default function HomePage() {
                 </p>
                 {row.isEatOut ? (
                   <p className="day-row__line2">
+                    {/* [0037] La ventana es del hueco, no de la receta: el
+                        día libre también se come a su hora. */}
+                    <span>{row.timeWindow}</span>
                     <span>Macros no estimados</span>
                   </p>
                 ) : (
                   <p className="day-row__line2">
+                    {/* [0037] Ventana horaria del hueco, primera en la
+                        línea: «10:30–13:00» en la media mañana y su
+                        ventana en cada una de las 5 filas. */}
+                    <span>{row.timeWindow}</span>
                     <span>
                       Proteína {formatNumber(row.proteinPerPerson)}{"\u00A0"}g
                     </span>

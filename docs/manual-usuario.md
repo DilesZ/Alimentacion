@@ -82,11 +82,11 @@ En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su
 En Inicio, el día se lee de un vistazo como un diario: una fila por comida (desayuno, media mañana, comida, merienda y cena) con una miniatura del plato a la izquierda.
 
 - **Primera línea**: el nombre de la receta, la ración («1 ración») y las kcal por persona a la derecha, en negrita.
-- **Segunda línea**: proteína, hidratos, grasas y minutos de preparación.
+- **Segunda línea**: ventana horaria («7:00–10:30», «10:30–13:00», «13:00–16:00», «17:00–19:30», «20:00–23:00»), proteína, hidratos, grasas y minutos de preparación.
 - **Distintivos**: solo aparecen si aplican («Comer fuera», «Cambiada a mano», «Vegetariano», «Sin gluten»). Todas las recetas se cocinan en airfryer, así que eso se dice una sola vez encima de las filas y no en cada una.
 - **Ver el detalle**: pulsa el nombre de la receta y se abre su detalle en Recetas (ingredientes, pasos con sus imágenes y, si lo tiene, vídeo). La dirección de la página lleva la receta (`?receta=...`), así que se puede compartir o recargar sin perderla.
 - **Cambiar receta**: el botón «Cambiar» de cada fila abre la lista de recetas de ese hueco; al elegir una candidata, antes de confirmar se ve cuánto cambia el día (kcal, proteína, hidratos, grasas, minutos y precio por ración) y los botones «Cambiar por esta» / «Cancelar». «Cancelar» cierra el selector sin cambiar nada. Al confirmar cambia solo esa comida y la marca como «Cambiada a mano» (con «Volver a la original» para deshacerla); los demás cambios manuales no se tocan. En el Calendario, el detalle del día tiene el mismo cambio con vista previa.
-- **Comer fuera**: en las filas de comida y cena hay un enlace «Comer fuera» que lleva al Calendario, donde se marca el día libre como siempre. Si la comida ya es comer fuera, la fila muestra sus kcal, «Macros no estimados» y el enlace para cambiarla o quitarla en el Calendario.
+- **Comer fuera**: en las filas de comida y cena hay un enlace «Comer fuera» que lleva al Calendario, donde se marca el día libre como siempre. Si la comida ya es comer fuera, la fila muestra su horario, sus kcal, «Macros no estimados» y el enlace para cambiarla o quitarla en el Calendario.
 - **Lo que no se ve en la fila**: la lista de ingredientes. Sigue estando en el detalle de la receta, a un clic del nombre. El anillo, los totales del día, la tira de días y el resto de la página no cambian.
 
 ## Lo que queda del día y qué toca ahora

@@ -14,6 +14,23 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0037] 2026-12-09 - corrección: el horario de cada comida se ve en su fila de Inicio
+
+### Contexto previo
+
+La [0036] quedó en main (head `25c7b375`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (250 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó lo esencial (5 comidas en Inicio y Calendario, anillo 2149/2150 kcal, 188 €, pan con tomate sin harina, porciones realistas, cero pescado, sin regresiones) con un solo defecto menor: el horario 10:30–13:00 de la media mañana NO se veía en su tarjeta de Inicio (solo «12 min»); no había tooltip al pasar el ratón sobre «MEDIA MAÑANA» ni aparecía al expandir «Configura tu plan». La lógica de «Ahora toca» sí usaba esa ventana (`nextMeal.ts`, `media_manana` startHour 10.5), pero no se mostraba escrita en ningún sitio. David aprobó arreglarlo el 2026-12-09 a las 22:30 CET. Base: main HEAD `25c7b375` ([0036]).
+
+### Diseño elegido
+
+- **Horario en las 5 filas, no solo en la media mañana** (`src/lib/nextMeal.ts`, `src/lib/dayRows.ts`, `src/pages/HomePage.tsx`): antes del cambio ninguna fila mostraba horario (verificado en las filas de Inicio y en las tarjetas de Calendario); ponerlo solo en la media mañana sería una excepción sin motivo visible en 5 filas simétricas. Las 5 ventanas ya existen en `MEAL_WINDOWS` (única fuente de verdad: desayuno 7:00–10:30, media mañana 10:30–13:00, comida 13:00–16:00, merienda 17:00–19:30, cena 20:00–23:00) y ya gobiernan «Ahora toca» para las 5; mostrarlas explica por qué toca cada comida. `formatHour` (decimal → «7:00» / «10:30») y `mealTimeWindow` (hueco → «10:30–13:00») derivan de `MEAL_WINDOWS`: si la ventana cambia, la fila cambia con ella, sin duplicar las horas en otro sitio.
+- **Presentación**: la ventana va como primer dato de la segunda línea de cada fila (`day-row__line2`, flex con wrap y gap: un span corto más, sin romper el diseño compacto), también en comer fuera (la ventana es del hueco, no de la receta: el día libre también se come a su hora). Calendario no se toca: sus tarjetas son otro layout y el defecto reportado era solo de Inicio.
+- **Corrección de un dato del registro [0036]**: su entrada listaba las ventanas de merienda/cena como 16:00–19:30 / 19:30–23:00, pero el código (`MEAL_WINDOWS`, sin tocar desde [0027]) tiene 17:00–19:30 / 20:00–23:00; manda el código y así queda en la entrada [0037].
+- No se toca: generador, catálogo, pesos, boosters, modos de vida, días libres, localStorage existente, onboarding, tachado, esqueletos, modo cocina, exportar, historial de Recetas, anillo, hero, copia de seguridad ni el resto de [0030]–[0036]. Sin dependencias nuevas.
+
+### Medido
+
+El plan NO se mueve respecto a [0036] (es el objetivo: solo presentación): Pasivo 2149,4 kcal (100,0 %, 30/30 días), 187,62 €; Poco activo 2371,4 kcal (99,6 %, 27/30), 208,17 €; Activo 2451 kcal (91,1 %, 7/30); Muy activo 2451 kcal (79,8 %, 0/30); vegano-Pasivo 2149,7 kcal (100 %, 30/30), 145,55 €; sin gluten-Pasivo 2148,2 kcal (99,9 %, 30/30), 180,88 €. BK día 1 intacto (día 1 en 2650 kcal, resto de comidas iguales al base) y al quitarlo el mes vuelve exacto día a día. Tests 253/253 en verde (250 + 3 nuevos: 2 de `mealTimeWindow`/`formatHour` en `test/nextMeal.test.ts`, 1 de la ventana en las filas en `test/dayRows.test.ts`, incluida la cena de comer fuera) y build OK. Medidas en `~/workspace/alimentacion-0037/medidas-0037.txt`.
+
 ## [0036] 2026-12-09 - realismo de recetas + sin pescado + omega-3 vegetal (media mañana activa)
 
 ### Contexto previo

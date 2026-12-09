@@ -16,7 +16,13 @@
 //   Para comer fuera, la bolsa para llevar de [0026-C-b].
 // - Primera línea: etiqueta del hueco, título (enlace al detalle en
 //   Recetas), ración y kcal por persona, estas últimas a la derecha.
-// - Segunda línea: proteína, hidratos, grasas y minutos de preparación.
+// - Segunda línea: ventana horaria del hueco, proteína, hidratos,
+//   grasas y minutos de preparación. [0037] La ventana («10:30–13:00»)
+//   va primera en la línea: es la misma que gobierna «Ahora toca»
+//   (MEAL_WINDOWS en nextMeal.ts, única fuente de verdad), para que se
+//   vea a qué hora va cada comida y por qué toca esa. También en comer
+//   fuera: la ventana es del hueco, no de la receta, y el día libre
+//   también se come a su hora.
 // - Distintivos solo de estado o dieta: «Comer fuera», «Cambiada a mano»,
 //   «Vegetariano», «Sin gluten». La pastilla «Airfryer» NO se repite en
 //   cada fila: las 68 recetas la llevan y el encabezado de la sección ya
@@ -34,6 +40,7 @@
 //   añade ninguna marca de siguiente comida ni de comida hecha.
 import { mealLabels } from "../data/catalog";
 import { isEatOutRecipe } from "./generator";
+import { mealTimeWindow } from "./nextMeal";
 import { getEatOutCardArt, getRecipeCardArt } from "./recipeArt";
 import type { DayPlan, MealType, Recipe } from "../types";
 
@@ -54,6 +61,9 @@ export interface DayRow {
   // Minutos de preparación; null en comer fuera (la receta sintética
   // tiene 0 minutos y la tarjeta antigua tampoco los mostraba).
   preparationMinutes: number | null;
+  // Ventana horaria del hueco («10:30–13:00», desde MEAL_WINDOWS en
+  // nextMeal.ts): se muestra en la segunda línea de la fila [0037].
+  timeWindow: string;
   isEatOut: boolean;
   isSwapped: boolean;
   isVegetarian: boolean;
@@ -97,6 +107,7 @@ export function buildDayRows(day: DayPlan, options: BuildDayRowsOptions): DayRow
       carbsPerPerson: meal.nutrients.carbs / people,
       fatPerPerson: meal.nutrients.fat / people,
       preparationMinutes: isEatOut ? null : meal.recipe.preparationMinutes,
+      timeWindow: mealTimeWindow(meal.mealType),
       isEatOut,
       isSwapped: Boolean(options.overrides[`${day.day}:${meal.mealType}`]),
       isVegetarian: tags.includes("vegano") || tags.includes("vegan") || tags.includes("vegetariano"),

@@ -8,7 +8,7 @@
 // quita sin tocar otras fechas).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { currentOrNextMeal, isMealDone, toggleDoneMeal, type DoneMealsMap } from "../src/lib/nextMeal";
+import { currentOrNextMeal, formatHour, isMealDone, mealTimeWindow, toggleDoneMeal, type DoneMealsMap } from "../src/lib/nextMeal";
 
 const at = (hour: number, minute = 0): Date => {
   const date = new Date(2026, 11, 9, hour, minute);
@@ -46,6 +46,27 @@ describe("currentOrNextMeal", () => {
 
   it("después de la cena no queda ninguna comida: el día ha terminado", () => {
     assert.equal(currentOrNextMeal(at(23, 30)), null);
+  });
+});
+
+describe("mealTimeWindow [0037]", () => {
+  it("las 5 ventanas son las documentadas en MEAL_WINDOWS", () => {
+    // La fila de Inicio muestra la ventana de cada comida; la media
+    // mañana era el defecto (no se veía su 10:30–13:00), pero se muestra
+    // en las 5 filas porque ninguna mostraba horario.
+    assert.equal(mealTimeWindow("desayuno"), "7:00–10:30");
+    assert.equal(mealTimeWindow("media_manana"), "10:30–13:00");
+    assert.equal(mealTimeWindow("comida"), "13:00–16:00");
+    assert.equal(mealTimeWindow("merienda"), "17:00–19:30");
+    assert.equal(mealTimeWindow("cena"), "20:00–23:00");
+  });
+
+  it("formatHour formatea horas enteras y medias", () => {
+    assert.equal(formatHour(7), "7:00");
+    assert.equal(formatHour(10.5), "10:30");
+    assert.equal(formatHour(13), "13:00");
+    assert.equal(formatHour(19.5), "19:30");
+    assert.equal(formatHour(23), "23:00");
   });
 });
 
