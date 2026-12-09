@@ -1,11 +1,13 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { usePageMeta } from "../app/usePageMeta";
 import { usePlanner } from "../app/PlannerProvider";
 import { usePersistentState } from "../lib/usePersistentState";
 import { applyOverridesToDays, buildShoppingFromDays } from "../lib/generator";
-import { formatWeekRange } from "../lib/dates";
+import { CHECKED_STORAGE_KEY, checkedCount, isChecked, resetChecked, sanitizeChecked, toggleChecked, type CheckedItems } from "../lib/checkedItems";
+import { formatLongDate, formatWeekRange } from "../lib/dates";
 import { getPageIllustration } from "../lib/media";
 import { formatNumber } from "../lib/nutrition";
+import { buildShoppingCsv, buildShoppingText, downloadText, shoppingExportFileName } from "../lib/shoppingExport";
 
 type CartState = Record<string, number>;
 
@@ -13,10 +15,19 @@ export default function ShoppingPage() {
   // [0026-C-a] Los cambios manuales viven en el proveedor (misma clave de
   // localStorage que antes) y startDate es el día 1 del plan: las semanas
   // de la compra muestran su rango de fechas reales.
-  const { plan, startDate, overrides } = usePlanner();
+  const { plan, startDate, planEndDate, overrides } = usePlanner();
   // El carrito y la semana elegida se guardan en localStorage y sobreviven entre sesiones.
   const [cart, setCart] = usePersistentState<CartState>("alimentacion:cart-v1", {});
   const [selectedWeek, setSelectedWeek] = usePersistentState<number>("alimentacion:shopping-week-v1", 1);
+  // [0030-B4] Tachado de «comprado»: independiente del carrito y de los
+  // totales (marcar no cambia ni el total mensual, ni el semanal, ni el
+  // carrito). La clave es por producto (foodId) y vale para todas las
+  // semanas: el mismo producto tachado en la semana 1 sigue tachado si
+  // aparece en la semana 3.
+  const [checked, setChecked] = usePersistentState<CheckedItems>(CHECKED_STORAGE_KEY, {});
+  const checkedClean = useMemo(() => sanitizeChecked(checked), [checked]);
+  // [0030-B7] Aviso tras exportar la lista (texto o CSV).
+  const [exportStatus, setExportStatus] = useState<string | null>(null);
   // La compra se deriva de los días efectivos (con los cambios manuales),
   // no del plan original.
   const hasOverrides = Object.keys(overrides).length > 0;
@@ -77,6 +88,43 @@ export default function ShoppingPage() {
   const totalSelected = cartItems.reduce((sum, item) => sum + item.selectedPacks, 0);
   const budgetPercentage = Math.round((perPersonTotal / monthlyBudget) * 100);
 
+  // [0030-B4] Comprados de la semana visible (para el «X de Y»): el
+  // tachado es global por producto, pero el recuento se enseña sobre la
+  // semana que se está mirando.
+  const weekCheckedCount = useMemo(
+    () =>
+      currentWeek
+        ? currentWeek.shoppingList.flatMap((group) => group.items).filter((item) => isChecked(checkedClean, item.foodId)).length
+        : 0,
+    [currentWeek, checkedClean]
+  );
+  const weekItemCount = currentWeek
+    ? currentWeek.shoppingList.reduce((sum, group) => sum + group.items.length, 0)
+    : 0;
+
+  // [0030-B7] Exportar la lista MENSUAL completa como texto plano o
+  // CSV (no la semana visible: la compra se hace con la lista del mes).
+  // Es la lista, no una copia de seguridad del plan (ver el texto de
+  // ayuda junto a los botones): no incluye el tachado ni el carrito.
+  const handleExport = (kind: "txt" | "csv") => {
+    try {
+      const text =
+        kind === "txt"
+          ? buildShoppingText(effectiveShopping.shoppingList, effectiveShopping.totalEstimatedCost, {
+              startDateLabel: formatLongDate(startDate),
+              endDateLabel: formatLongDate(planEndDate),
+              people: plan.input.people,
+              days: plan.input.days
+            })
+          : buildShoppingCsv(effectiveShopping.shoppingList);
+      const fileName = shoppingExportFileName(kind);
+      downloadText(text, fileName, kind === "txt" ? "text/plain" : "text/csv");
+      setExportStatus(`Lista descargada: ${fileName}.`);
+    } catch {
+      setExportStatus("No se pudo descargar la lista. Prueba de nuevo.");
+    }
+  };
+
   return (
     <div className="page">
       {/* HERO — qué hay que comprar este mes y cuánto cuesta */}
@@ -109,12 +157,28 @@ export default function ShoppingPage() {
           <button className="btn btn--primary" type="button" onClick={() => window.print()}>
             Imprimir lista de la compra
           </button>
+          {/* [0030-B7] Exportar la lista mensual como texto o CSV. */}
+          <button className="btn" type="button" onClick={() => handleExport("txt")}>
+            Exportar lista (.txt)
+          </button>
+          <button className="btn" type="button" onClick={() => handleExport("csv")}>
+            Exportar lista (.csv)
+          </button>
           {totalSelected > 0 ? (
             <button className="btn btn--ghost" type="button" onClick={() => setCart({})}>
               Vaciar carrito
             </button>
           ) : null}
         </div>
+        <p className="helper-text">
+          Esto exporta la lista de la compra del mes. No es una copia de seguridad del plan: para guardar tus datos
+          usa «Copia de seguridad» en el pie de la página.
+        </p>
+        {exportStatus ? (
+          <p className="notice" role="status">
+            {exportStatus}
+          </p>
+        ) : null}
       </section>
 
       {/* TOTALES — 4 tarjetas, sin tablas */}
@@ -209,6 +273,20 @@ export default function ShoppingPage() {
             </p>
           ) : null}
 
+          {/* [0030-B4] Recuento de comprados de la semana visible y
+              restablecer: desmarca todos los productos (de todas las
+              semanas), sin tocar el carrito ni los totales. */}
+          <div className="toolbar">
+            <span aria-live="polite">
+              {weekCheckedCount} de {weekItemCount} comprados esta semana
+            </span>
+            {checkedCount(checkedClean) > 0 ? (
+              <button className="btn btn--ghost" type="button" onClick={() => setChecked(resetChecked())}>
+                Restablecer comprados
+              </button>
+            ) : null}
+          </div>
+
           {currentWeek.shoppingList.map((group) => (
             <article key={`${group.chain}-${group.section}`} className="section-card">
               <h3>
@@ -239,7 +317,21 @@ export default function ShoppingPage() {
                     // textos, lógica ni aria: `cart-row__side` agrupa precio
                     // + stepper a la derecha y `cart-row__details` lleva
                     // disponibilidad/alternativas a ancho completo.
-                    <div key={item.foodId} className={`cart-row${qty > 0 ? " cart-row--selected" : ""}`}>
+                    // [0030-B4] Tachado de «comprado»: la casilla marca el
+                    // producto sin tocar el carrito ni los totales (la
+                    // clase .cart-row--done ya existía y tacha el nombre).
+                    <div
+                      key={item.foodId}
+                      className={`cart-row${qty > 0 ? " cart-row--selected" : ""}${isChecked(checkedClean, item.foodId) ? " cart-row--done" : ""}`}
+                    >
+                      <label className="cart-row__check">
+                        <input
+                          type="checkbox"
+                          checked={isChecked(checkedClean, item.foodId)}
+                          onChange={() => setChecked((prev) => toggleChecked(sanitizeChecked(prev), item.foodId))}
+                          aria-label={`Marcar ${item.productName} como comprado`}
+                        />
+                      </label>
                       <div className="cart-row__name">
                         <a className="cart-row__title" href={productUrl} target="_blank" rel="noopener noreferrer">
                           {item.productName}

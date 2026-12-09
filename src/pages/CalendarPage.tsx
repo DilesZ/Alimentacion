@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePageMeta } from "../app/usePageMeta";
 import { usePlanner } from "../app/PlannerProvider";
+import { SwapPreviewPanel } from "../components/SwapPreview";
 import { eatOutPresetLabel, getAllowedRecipesByMeal, isEatOutRecipe, sameGeneratorInput } from "../lib/generator";
 import { dateISOForDay, formatLongDate, formatShortDate, formatWeekRange, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
 import { getEatOutCardArt, getRecipeCardArt } from "../lib/recipeArt";
+import { describeSwap, type SwapMealValues } from "../lib/swapPreview";
 import { usePersistentState } from "../lib/usePersistentState";
 import { foodMap, mealLabels } from "../data/catalog";
 import { addNutrients, emptyNutrients, formatNumber, ingredientsToNutrients, percentage, round } from "../lib/nutrition";
@@ -34,6 +36,22 @@ export default function CalendarPage() {
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   // Hueco con la lista de recetas elegibles abierta ("Día:tipoComida").
   const [swapTarget, setSwapTarget] = useState<{ day: number; mealType: MealType } | null>(null);
+  // [0030-B2] Candidata elegida en «Cambiar receta»: primero se enseña
+  // la vista previa del efecto en el día y solo después se confirma.
+  const [previewCandidate, setPreviewCandidate] = useState<Recipe | null>(null);
+  // [0030-B5] Esqueleto breve al cambiar de semana (ver el efecto de
+  // weekIndex): sin él, la tira y el detalle aparecen de golpe.
+  const [weekLoading, setWeekLoading] = useState(false);
+  const firstWeekRef = useRef(true);
+  useEffect(() => {
+    if (firstWeekRef.current) {
+      firstWeekRef.current = false;
+      return;
+    }
+    setWeekLoading(true);
+    const timer = window.setTimeout(() => setWeekLoading(false), 150);
+    return () => window.clearTimeout(timer);
+  }, [weekIndex]);
   // Día libre [0024]: hueco con el formulario "Comer fuera" abierto
   // ("Día:comida/cena"), preset elegido y kcal a mano si es personalizado.
   const [eatOutTarget, setEatOutTarget] = useState<{ day: number; mealType: EatOutMealType } | null>(null);
@@ -132,6 +150,7 @@ export default function CalendarPage() {
     setSelectedDay(null);
     setSwapTarget(null);
     setEatOutTarget(null);
+    setPreviewCandidate(null);
   }, [weekIndex]);
 
   // Siempre hay un día seleccionado: el elegido; si aún no se ha elegido
@@ -399,7 +418,12 @@ export default function CalendarPage() {
 
       {/* TIRA SEMANAL: la navegación principal. Siete días, un vistazo por día. */}
       <section className="day-strip" aria-label="Días de la semana visible">
-        {visibleWeek.map((day) => {
+        {/* [0030-B5] Esqueleto breve al cambiar de semana. */}
+        {weekLoading ? (
+          [0, 1, 2, 3, 4, 5, 6].map((index) => (
+            <span key={index} className="skeleton skeleton--chip" aria-hidden="true" />
+          ))
+        ) : visibleWeek.map((day) => {
           // [0024] Cada día se compara con SU objetivo (reequilibrado):
           // tras un día libre los días restantes tienen un objetivo más
           // bajo. Sin días libres coincide con el del modo de vida.
@@ -489,7 +513,15 @@ export default function CalendarPage() {
       </nav>
 
       {/* DETALLE DEL DÍA: tarjetas de comida claras, título completo. */}
-      {selectedDayData && (
+      {selectedDayData && (weekLoading ? (
+        // [0030-B5] Esqueleto breve al cambiar de semana.
+        <section className="section-card" aria-hidden="true">
+          <span className="skeleton skeleton--line skeleton--line-wide" />
+          <span className="skeleton skeleton--line" />
+          <span className="skeleton skeleton--block" />
+          <span className="skeleton skeleton--block" />
+        </section>
+      ) : (
         <section className="section-card" aria-live="polite" aria-label={`Detalle del día ${selectedDayData.day}`}>
           <h2>
             Día {selectedDayData.day}
@@ -642,7 +674,10 @@ export default function CalendarPage() {
                           <button
                             className="btn btn--secondary"
                             type="button"
-                            onClick={() => setSwapTarget(isSwapOpen ? null : { day: selectedDayData.day, mealType: meal.mealType })}
+                            onClick={() => {
+                              setSwapTarget(isSwapOpen ? null : { day: selectedDayData.day, mealType: meal.mealType });
+                              setPreviewCandidate(null);
+                            }}
                             aria-expanded={isSwapOpen}
                             aria-controls={`swap-options-${selectedDayData.day}-${meal.mealType}`}
                           >
@@ -722,40 +757,102 @@ export default function CalendarPage() {
                         aria-label={`Recetas disponibles para ${mealLabels[meal.mealType]} del día ${selectedDayData.day}`}
                       >
                         <p>Elige una receta ({allowedRecipes.length} disponibles para este hueco):</p>
-                        <ul>
-                          {allowedRecipes.map((option) => {
-                            const isCurrent = option.id === meal.recipe.id;
-                            const optionNutrients = ingredientsToNutrients(
-                              scaleSwappedIngredients(option, plan.input.people, plan.input.restrictions.glutenFree)
+                        {previewCandidate ? (
+                          // [0030-B2] Vista previa del efecto en el día
+                          // antes de confirmar: el día pasaría de X a Y
+                          // kcal (y los macros, el precio y el tiempo).
+                          // «Cambiar por esta» aplica el cambio;
+                          // «Cancelar» vuelve a la lista sin cambiar nada.
+                          (() => {
+                            const candidateNutrients = ingredientsToNutrients(
+                              scaleSwappedIngredients(previewCandidate, plan.input.people, plan.input.restrictions.glutenFree)
+                            );
+                            const currentValues: SwapMealValues = {
+                              title: meal.recipe.title,
+                              caloriesPerPerson: meal.nutrients.calories / peopleCount,
+                              proteinPerPerson: meal.nutrients.protein / peopleCount,
+                              carbsPerPerson: meal.nutrients.carbs / peopleCount,
+                              fatPerPerson: meal.nutrients.fat / peopleCount,
+                              minutes: meal.recipe.preparationMinutes,
+                              costPerServing: meal.recipe.budget.costPerServing
+                            };
+                            const candidateValues: SwapMealValues = {
+                              title: previewCandidate.title,
+                              caloriesPerPerson: candidateNutrients.calories / peopleCount,
+                              proteinPerPerson: candidateNutrients.protein / peopleCount,
+                              carbsPerPerson: candidateNutrients.carbs / peopleCount,
+                              fatPerPerson: candidateNutrients.fat / peopleCount,
+                              minutes: previewCandidate.preparationMinutes,
+                              costPerServing: previewCandidate.budget.costPerServing
+                            };
+                            const preview = describeSwap(
+                              {
+                                calories: selectedDayData.totals.calories / peopleCount,
+                                protein: selectedDayData.totals.protein / peopleCount,
+                                carbs: selectedDayData.totals.carbs / peopleCount,
+                                fat: selectedDayData.totals.fat / peopleCount
+                              },
+                              currentValues,
+                              candidateValues,
+                              selectedDayTargetHousehold / peopleCount
                             );
                             return (
-                              <li key={option.id}>
-                                <button
-                                  type="button"
-                                  className="btn"
-                                  disabled={isCurrent}
-                                  aria-current={isCurrent ? true : undefined}
-                                  onClick={() => chooseRecipe(selectedDayData.day, meal.mealType, option.id)}
-                                >
-                                  {/* [0027-A8] Sin «·» en el texto. */}
-                                  <span className="meta-line meta-line--inline">
-                                    <span>{option.title}</span>
-                                    <span>
-                                      {option.preparationMinutes}
-                                      {"\u00A0"}min
-                                    </span>
-                                    <span>
-                                      {formatNumber(optionNutrients.calories)}
-                                      {"\u00A0"}kcal
-                                    </span>
-                                    {isCurrent ? <span>Receta actual</span> : null}
-                                  </span>
-                                </button>
-                              </li>
+                              <SwapPreviewPanel
+                                mealLabel={mealLabels[meal.mealType]}
+                                current={currentValues}
+                                candidate={candidateValues}
+                                preview={preview}
+                                onConfirm={() => {
+                                  chooseRecipe(selectedDayData.day, meal.mealType, previewCandidate.id);
+                                  setPreviewCandidate(null);
+                                }}
+                                onCancel={() => setPreviewCandidate(null)}
+                              />
                             );
-                          })}
-                        </ul>
-                        <button type="button" className="btn btn--ghost" onClick={() => setSwapTarget(null)}>
+                          })()
+                        ) : (
+                          <ul>
+                            {allowedRecipes.map((option) => {
+                              const isCurrent = option.id === meal.recipe.id;
+                              const optionNutrients = ingredientsToNutrients(
+                                scaleSwappedIngredients(option, plan.input.people, plan.input.restrictions.glutenFree)
+                              );
+                              return (
+                                <li key={option.id}>
+                                  <button
+                                    type="button"
+                                    className="btn"
+                                    disabled={isCurrent}
+                                    aria-current={isCurrent ? true : undefined}
+                                    onClick={() => setPreviewCandidate(option)}
+                                  >
+                                    {/* [0027-A8] Sin «·» en el texto. */}
+                                    <span className="meta-line meta-line--inline">
+                                      <span>{option.title}</span>
+                                      <span>
+                                        {option.preparationMinutes}
+                                        {"\u00A0"}min
+                                      </span>
+                                      <span>
+                                        {formatNumber(optionNutrients.calories)}
+                                        {"\u00A0"}kcal
+                                      </span>
+                                      {isCurrent ? <span>Receta actual</span> : null}
+                                    </span>
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn--ghost"
+                          onClick={() => {
+                            setSwapTarget(null);
+                            setPreviewCandidate(null);
+                          }}
+                        >
                           Cancelar
                         </button>
                       </div>
@@ -766,6 +863,7 @@ export default function CalendarPage() {
             })}
           </div>
         </section>
+        )
       )}
 
       {/* VERSIÓN PARA IMPRIMIR (PDF): solo visible en @media print */}

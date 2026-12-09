@@ -2174,3 +2174,122 @@ button.day-strip__day { font: inherit; cursor: pointer; }
   color: var(--color-ink-soft);
   padding: 0;
 }
+
+/* ==========================================================================
+   [0030] Nivel B — Flujo (propuesta [0026], nivel B: B1–B7)
+   Fragmento para AÑADIR AL FINAL de src/styles.css (gana por cascada).
+   NO toca la cabecera de styles.css ni :root y no cambia datos, precios,
+   nutrientes, generador, localStorage existente ni impresión. Solo
+   presentación y marcado (las clases nuevas las ponen las páginas y los
+   componentes nuevos).
+   ========================================================================== */
+
+/* --- B1: onboarding de primera visita ------------------------------------
+   Una sola tarjeta centrada (máx. 640 px): 3 preguntas, sin distracciones.
+   Las opciones de modo de vida son botones con dos líneas (etiqueta +
+   descripción); la activa lleva el borde de acento, como la tarjeta
+   seleccionada de Recetas. */
+.onboarding { max-width: 640px; margin: 0 auto; }
+.onboarding__options { display: grid; gap: 10px; }
+.onboarding__option {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  font: inherit;
+  color: var(--color-ink);
+}
+.onboarding__option span:first-child { font-weight: 700; }
+.onboarding__option span:last-child { font-size: 0.88rem; color: var(--color-muted); }
+.onboarding__option:hover { border-color: var(--color-accent); }
+.onboarding__option--active {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+/* --- B2: vista previa al cambiar una receta ------------------------------
+   Caja de acento suave con la diferencia del día: la frase principal
+   (de X a Y kcal) y la lista de deltas (etiqueta a la izquierda, valor
+   con signo a la derecha). Sin «·» entre datos. */
+.swap-preview {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #bfe3d8;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+}
+.swap-preview p { margin: 0; }
+.swap-preview__diff { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.swap-preview__diff li { display: flex; justify-content: space-between; gap: 12px; }
+.swap-preview__diff li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* --- B3: detalle de Recetas como panel lateral (escritorio) --------------
+   En escritorio (≥901 px) la lista y el detalle van lado a lado: la
+   lista es la primera columna y el detalle la segunda (400 px, fijo al
+   hacer scroll, con su propio scroll si es más alto que la ventana). En
+   móvil (≤900 px) apilan como hasta ahora: lista arriba, detalle
+   debajo, y la vista baja hasta el detalle al elegir una tarjeta. */
+@media (min-width: 901px) {
+  .recipes-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 16px;
+    align-items: start;
+  }
+  .recipe-detail {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+}
+
+/* --- B4: tachado de «comprado» en Compras ---------------------------------
+   La casilla va al inicio de la fila (22 px, color de acento). La clase
+   .cart-row--done ya existía (tacha el nombre): aquí solo se atenúan
+   además el precio y los detalles de la fila tachada. */
+.cart-row__check { flex: none; display: flex; }
+.cart-row__check input { width: 22px; height: 22px; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+.cart-row--done .cart-row__price,
+.cart-row--done .cart-row__details { opacity: 0.6; }
+
+/* --- B5: esqueletos de carga ----------------------------------------------
+   Bloques grises con brillo que se desplaza, para el cambio de día en
+   Inicio y de semana en Calendario (150 ms, ver las páginas): el
+   contenido no aparece de golpe. Sin animación con
+   prefers-reduced-motion. */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #eef0f2 25%, #e2e5e8 50%, #eef0f2 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s infinite;
+}
+@keyframes skeleton-shimmer {
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+.skeleton--thumb { flex: 0 0 56px; width: 56px; height: 56px; }
+.skeleton--line { height: 14px; width: 60%; }
+.skeleton--line-wide { width: 85%; }
+.skeleton--block { min-height: 120px; }
+.skeleton--chip { flex: 1; min-height: 64px; border-radius: var(--radius-md); }
+.skeleton-stack { flex: 1; display: grid; gap: 8px; align-content: start; }
+.day-row--skeleton { align-items: center; }
+
+/* --- B6: modo cocina -------------------------------------------------------
+   El paso actual en grande (1.4 rem), con su ilustración y el contador
+   «Paso X de N». La temperatura y el tiempo van en el texto del paso
+   (no hay campo estructurado de temperatura en el catálogo); el total
+   de minutos va en la línea de metadatos. */
+.cook-mode__counter { font-weight: 700; color: var(--color-accent-deep); }
+.cook-mode__media { max-width: 320px; margin-bottom: 12px; }
+.cook-mode__step { font-size: 1.4rem; line-height: 1.5; font-weight: 600; }

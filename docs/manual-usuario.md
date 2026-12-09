@@ -20,6 +20,8 @@ Crear un plan mensual de alimentacion saludable para una o varias personas, con 
 
 Las preferencias se cambian en `Configura tu plan`, al final de Inicio (o con el botón `Configurar plan` del hero, arriba del todo). Si generas un plan nuevo con cambios en la configuración y tienes recetas cambiadas a mano, la app te pregunta antes de generar: al aceptar, esos cambios se pierden (el plan nuevo los sustituye). Si generas sin cambiar nada, no se pierde nada y no se pregunta.
 
+La primera vez que abres la app en este navegador, antes del plan te hace 3 preguntas: cuántas personas, qué modo de vida y cuánto presupuesto. Al terminar, genera el plan con esos valores. Dice «Puedes cambiarlo luego en Configura tu plan»: todo se puede cambiar después, en «Configura tu plan» al final de Inicio. Si ya tienes un plan (porque ya usabas la app), no aparece: tu plan no se borra ni se regenera. También se puede saltar sin responder.
+
 ## Modo de vida
 
 El modo de vida ajusta el plan a tu nivel de actividad habitual. Cambia el objetivo diario por persona y el orden en que aparecen las recetas; no cambia la dieta, las alergias, el presupuesto ni el número de personas. Hay que pulsar `Generar plan` para aplicarlo.
@@ -72,6 +74,8 @@ En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su
 
 - **Vídeo**: de momento ninguna receta tiene vídeo. El catálogo traía un único vídeo de YouTube, pero se comprobó que es un vídeo privado y no se puede ver, así que no se muestra ningún reproductor ni ningún botón que no funcione. Cuando haya un vídeo público y adecuado, aparecerá en el detalle con un botón «Ver vídeo»: el vídeo solo se cargará al pulsarlo, no al abrir la receta.
 - **Llegar al detalle**: al pulsar una tarjeta de receta, la página baja sola hasta su detalle. Al entrar en Recetas o al usar los filtros no se mueve nada.
+- **Panel lateral**: en ordenador, al pulsar una tarjeta el detalle se abre a la derecha de la lista, sin bajar por la página; en móvil sigue bajando al detalle como siempre. El enlace profundo (`?receta=...`) sigue funcionando igual.
+- **Modo cocina**: en el detalle, el botón «Modo cocina» enseña los pasos uno a uno en grande, con la temperatura y el tiempo en el texto del paso, y los botones «Anterior», «Siguiente» y «Salir del modo cocina». Los pasos son los mismos de la receta, no cambian.
 
 ## El día en filas compactas
 
@@ -81,7 +85,7 @@ En Inicio, el día se lee de un vistazo como un diario: una fila por comida (des
 - **Segunda línea**: proteína, hidratos, grasas y minutos de preparación.
 - **Distintivos**: solo aparecen si aplican («Comer fuera», «Cambiada a mano», «Vegetariano», «Sin gluten»). Todas las recetas se cocinan en airfryer, así que eso se dice una sola vez encima de las filas y no en cada una.
 - **Ver el detalle**: pulsa el nombre de la receta y se abre su detalle en Recetas (ingredientes, pasos con sus imágenes y, si lo tiene, vídeo). La dirección de la página lleva la receta (`?receta=...`), así que se puede compartir o recargar sin perderla.
-- **Cambiar receta**: el botón «Cambiar» de cada fila abre la lista de recetas de ese hueco; elegir una cambia solo esa comida y la marca como «Cambiada a mano» (con «Volver a la original» para deshacerla).
+- **Cambiar receta**: el botón «Cambiar» de cada fila abre la lista de recetas de ese hueco; al elegir una candidata, antes de confirmar se ve cuánto cambia el día (kcal, proteína, hidratos, grasas, minutos y precio por ración) y los botones «Cambiar por esta» / «Cancelar». Al confirmar cambia solo esa comida y la marca como «Cambiada a mano» (con «Volver a la original» para deshacerla); los demás cambios manuales no se tocan. En el Calendario, el detalle del día tiene el mismo cambio con vista previa.
 - **Comer fuera**: en las filas de comida y cena hay un enlace «Comer fuera» que lleva al Calendario, donde se marca el día libre como siempre. Si la comida ya es comer fuera, la fila muestra sus kcal, «Macros no estimados» y el enlace para cambiarla o quitarla en el Calendario.
 - **Lo que no se ve en la fila**: la lista de ingredientes. Sigue estando en el detalle de la receta, a un clic del nombre. El anillo, los totales del día, la tira de días y el resto de la página no cambian.
 
@@ -92,6 +96,7 @@ En Inicio, el anillo ya no enseña lo consumido en grande, sino **lo que queda**
 - **Qué toca ahora**: si el día que miras es hoy, la siguiente comida por hora lleva el distintivo «Ahora toca» en su fila (desayuno hasta las 10:30, comida hasta las 16:00, merienda hasta las 19:30, cena hasta las 23:00) y un aviso encima de las filas dice cuál es. Después de la cena, el aviso dice que el día ha terminado.
 - **Marcar como hecha**: cada fila tiene el botón «Marcar como hecha». Es solo una marca tuya en este navegador (por fecha, así que mañana empieza limpia): no cambia el plan, ni los totales, ni la lista de la compra. La fila marcada se atenúa y lleva el distintivo «Hecha»; el mismo botón la desmarca.
 - **Tira de días por semanas**: en vez de 30 pastillas seguidas, Inicio enseña las semanas (Semana 1 a Semana 5) y los 7 días de la semana elegida, como en el Calendario. El botón «Hoy» vuelve siempre al día de hoy. El día y la semana que elijas se guardan al navegar: al volver a Inicio sigues donde estabas.
+- **Cambio de día sin salto brusco**: al cambiar de día en Inicio o de semana en el Calendario, la página enseña un momento unas líneas grises (un esqueleto) en lugar de cambiar el contenido de golpe.
 
 ## Cobertura de nutrientes: qué vigilar
 
@@ -109,6 +114,15 @@ En el pie de página (abajo del todo, en las 4 vistas) está `Copia de seguridad
 - **Si el archivo no vale**: la app lo rechaza con un mensaje claro (no es una copia de Alimentación, es de una versión más nueva, el JSON está roto o la fecha de inicio no es válida) y no cambia nada.
 - **Si la copia es de otra época**: lo que ya no existe (una receta o un alimento que ya no está en el catálogo, un día fuera del plan) se descarta y el resumen te avisa de cuántas cosas se descartaron. El resto se restaura tal cual.
 - **La configuración sobrevive a la recarga**: si generas un plan con 2 personas y 300 €, al recargar la página sigue siendo ese plan (antes volvía a los valores por defecto).
+
+## Compras: marcar comprados y exportar la lista
+
+En Compras, cada producto tiene una casilla a la izquierda: al marcarla, el producto queda tachado y atenuado, como «comprado». La marca se guarda en este navegador y sobrevive a la recarga.
+
+- **No cambia nada más**: marcar no cambia el total de la semana, ni el total del mes, ni el carrito (son cosas distintas: la casilla es solo para no perderte mientras compras).
+- **Restablecer comprados**: el botón desmarca todos los productos de todas las semanas, sin tocar el carrito ni los totales.
+- **La marca no entra en la copia de seguridad**: la copia (.json) del pie de página guarda el plan, los días libres, los cambios manuales y el carrito, pero no los comprados (el formato de la copia no cambia). Si restauras una copia en otro navegador, las marcas no vuelven.
+- **Exportar lista**: en Compras, arriba, los botones «Exportar lista (.txt)» y «Exportar lista (.csv)» descargan la lista de la compra del mes entero (productos con cantidades y precios, y el total), para llevarla fuera o abrirla en una hoja de cálculo. No es la copia de seguridad: no guarda el plan ni los cambios, solo la lista; la app lo dice junto a los botones.
 
 ## Que muestra la aplicacion
 

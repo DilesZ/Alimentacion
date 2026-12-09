@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { budgetStatusLabel, preferenceLabels, preferenceOptions, usePlanner } from "../app/PlannerProvider";
 import { usePageMeta } from "../app/usePageMeta";
+import { SwapPreviewPanel } from "../components/SwapPreview";
 import { mealLabels } from "../data/catalog";
 import { applyOverridesToDays, getAllowedRecipesByMeal } from "../lib/generator";
 import { buildDayRows } from "../lib/dayRows";
@@ -9,6 +10,7 @@ import { watchNutrients } from "../lib/coverage";
 import { currentOrNextMeal, DONE_MEALS_STORAGE_KEY, isMealDone, toggleDoneMeal, type DoneMealsMap } from "../lib/nextMeal";
 import { regenerateConfirmMessage } from "../lib/regenerate";
 import { dayRemaining } from "../lib/remaining";
+import { describeSwap, type SwapMealValues } from "../lib/swapPreview";
 import { usePersistentState } from "../lib/usePersistentState";
 import { recipeDetailUrl } from "../lib/recipeLinks";
 import { dateISOForDay, formatLongDate, formatShortDate, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
@@ -75,11 +77,33 @@ export default function HomePage() {
     setStoredDay(day);
     setSwapTarget(null);
     setSwapMessage("");
+    setPreviewCandidate(null);
   };
+  // [0030-B5] Esqueleto breve al cambiar de día: el contenido del día
+  // es síncrono, así que sin esqueleto el cambio es un salto brusco
+  // (las 4 filas aparecen de golpe). 150 ms de esqueleto amortiguan el
+  // salto sin hacerse notar como espera. En la primera visita no hay
+  // cambio que amortiguar: no se enseña.
+  const [dayLoading, setDayLoading] = useState(false);
+  const firstDayRef = useRef(true);
+  useEffect(() => {
+    if (firstDayRef.current) {
+      firstDayRef.current = false;
+      return;
+    }
+    setDayLoading(true);
+    const timer = window.setTimeout(() => setDayLoading(false), 150);
+    return () => window.clearTimeout(timer);
+  }, [selectedDay]);
   // [0027-A2] Marcas de «hecha» por comida, por fecha del día (ver
   // src/lib/nextMeal.ts): solo estado local, no tocan el plan.
   const [doneMeals, setDoneMeals] = usePersistentState<DoneMealsMap>(DONE_MEALS_STORAGE_KEY, {});
   const [swapTarget, setSwapTarget] = useState<MealType | null>(null);
+  // [0030-B2] Candidata elegida en «Cambiar»: primero se enseña la
+  // vista previa del efecto en el día y solo después se confirma. Sin
+  // candidata no hay vista previa; al cerrar el panel o cambiar de día
+  // se descarta.
+  const [previewCandidate, setPreviewCandidate] = useState<Recipe | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [coverageOpen, setCoverageOpen] = useState(false);
   const [swapMessage, setSwapMessage] = useState("");
@@ -571,6 +595,21 @@ export default function HomePage() {
           </p>
         ) : null}
 
+        {/* [0030-B5] Esqueleto breve al cambiar de día (ver dayLoading):
+            las 4 filas aparecen de golpe sin él. */}
+        {dayLoading ? (
+          <ul className="day-rows" aria-hidden="true">
+            {[0, 1, 2, 3].map((index) => (
+              <li key={index} className="day-row day-row--skeleton">
+                <span className="skeleton skeleton--thumb" />
+                <span className="skeleton-stack">
+                  <span className="skeleton skeleton--line skeleton--line-wide" />
+                  <span className="skeleton skeleton--line" />
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
         <ul className="day-rows">
         {dayRows.map((row) => {
           const swapOpen = !row.isEatOut && swapTarget === row.mealType;
@@ -673,7 +712,10 @@ export default function HomePage() {
                     <button
                       className="btn btn--secondary"
                       type="button"
-                      onClick={() => setSwapTarget(swapOpen ? null : row.mealType)}
+                      onClick={() => {
+                        setSwapTarget(swapOpen ? null : row.mealType);
+                        setPreviewCandidate(null);
+                      }}
                       aria-expanded={swapOpen}
                       aria-controls={`swap-${row.mealType}`}
                     >
@@ -703,6 +745,63 @@ export default function HomePage() {
                       <div className="empty-state">
                         <p>No hay más recetas disponibles para este hueco con tus restricciones.</p>
                       </div>
+                    ) : previewCandidate ? (
+                      // [0030-B2] Vista previa del efecto en el día antes
+                      // de confirmar: el día pasaría de X a Y kcal (y los
+                      // macros, el precio y el tiempo). «Cambiar por
+                      // esta» aplica el cambio; «Cancelar» vuelve a la
+                      // lista sin cambiar nada.
+                      (() => {
+                        const currentMeal = currentDay.meals.find((meal) => meal.mealType === row.mealType);
+                        const scaled = scaleSwappedIngredients(
+                          previewCandidate,
+                          plan.input.people,
+                          plan.input.restrictions.glutenFree
+                        );
+                        const candidateNutrients = ingredientsToNutrients(scaled);
+                        const currentValues: SwapMealValues = {
+                          title: row.title,
+                          caloriesPerPerson: row.caloriesPerPerson,
+                          proteinPerPerson: row.proteinPerPerson,
+                          carbsPerPerson: row.carbsPerPerson,
+                          fatPerPerson: row.fatPerPerson,
+                          minutes: row.preparationMinutes ?? currentMeal?.recipe.preparationMinutes ?? 0,
+                          costPerServing: currentMeal?.recipe.budget.costPerServing ?? 0
+                        };
+                        const candidateValues: SwapMealValues = {
+                          title: previewCandidate.title,
+                          caloriesPerPerson: candidateNutrients.calories / peopleCount,
+                          proteinPerPerson: candidateNutrients.protein / peopleCount,
+                          carbsPerPerson: candidateNutrients.carbs / peopleCount,
+                          fatPerPerson: candidateNutrients.fat / peopleCount,
+                          minutes: previewCandidate.preparationMinutes,
+                          costPerServing: previewCandidate.budget.costPerServing
+                        };
+                        const preview = describeSwap(
+                          {
+                            calories: dayPerPerson.calories,
+                            protein: dayPerPerson.protein,
+                            carbs: dayPerPerson.carbs,
+                            fat: dayPerPerson.fat
+                          },
+                          currentValues,
+                          candidateValues,
+                          dayTarget.calories
+                        );
+                        return (
+                          <SwapPreviewPanel
+                            mealLabel={mealLabels[row.mealType]}
+                            current={currentValues}
+                            candidate={candidateValues}
+                            preview={preview}
+                            onConfirm={() => {
+                              chooseRecipe(row.mealType, previewCandidate.id);
+                              setPreviewCandidate(null);
+                            }}
+                            onCancel={() => setPreviewCandidate(null)}
+                          />
+                        );
+                      })()
                     ) : (
                       <ul>
                         {candidates.map((candidate) => {
@@ -717,7 +816,7 @@ export default function HomePage() {
                               <button
                                 className="recipe-card"
                                 type="button"
-                                onClick={() => chooseRecipe(row.mealType, candidate.id)}
+                                onClick={() => setPreviewCandidate(candidate)}
                               >
                                 <span>{candidate.title}</span>{" "}
                                 {/* Sin «·» entre datos (igual que en las
@@ -746,6 +845,7 @@ export default function HomePage() {
           );
         })}
         </ul>
+        )}
       </section>
 
       {/* COBERTURA DE NUTRIENTES — [0027-A7] con contenido real: los 3

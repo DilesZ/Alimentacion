@@ -91,6 +91,11 @@ export default function RecipesPage() {
   // usuario pide ver el vídeo (click-to-load): sin autoplay y sin
   // peticiones a YouTube al abrir el detalle.
   const [videoOpen, setVideoOpen] = useState(false);
+  // [0030-B6] Modo cocina: los pasos uno a uno en grande (paso actual,
+  // «Siguiente» / «Anterior», «Salir»). Sin cambiar el contenido de
+  // los pasos: el texto del paso ya lleva la temperatura y el tiempo.
+  const [cookMode, setCookMode] = useState(false);
+  const [cookStep, setCookStep] = useState(0);
 
   usePageMeta({
     title: "Recetas | Planificador Nutricional Saludable",
@@ -147,8 +152,11 @@ export default function RecipesPage() {
     if (selectedRecipe) {
       setServings(selectedRecipe.servings);
       // Al cambiar de receta se cierra el reproductor: el vídeo es de
-      // la receta anterior y no debe seguir cargado.
+      // la receta anterior y no debe seguir cargado. También se sale del
+      // modo cocina: los pasos son de la receta anterior.
       setVideoOpen(false);
+      setCookMode(false);
+      setCookStep(0);
     }
   }, [selectedRecipe]);
 
@@ -157,7 +165,13 @@ export default function RecipesPage() {
   useEffect(() => {
     if (userPickedRef.current) {
       userPickedRef.current = false;
-      detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // [0030-B3] En escritorio el detalle es un panel lateral visible
+      // junto a la lista: no hace falta bajar. En móvil (≤900 px) el
+      // detalle sigue debajo de la lista y hay que bajar hasta él, como
+      // hasta ahora.
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
   }, [selectedRecipeId]);
 
@@ -249,7 +263,11 @@ export default function RecipesPage() {
       <p aria-live="polite">Todas las recetas ({filteredRecipes.length})</p>
 
       {selectedRecipe && recipeNutrition ? (
-        <>
+        // [0030-B3] Panel lateral en escritorio: la lista y el detalle
+        // van lado a lado (la rejilla es la primera columna y el detalle
+        // la segunda, fijo al hacer scroll). En móvil (≤900 px) apilan
+        // como hasta ahora: lista arriba, detalle debajo.
+        <div className="recipes-layout">
           {/* GALERÍA: tarjetas grandes, una decisión por tarjeta. */}
           <section aria-label="Lista de recetas">
             <div className="recipes-grid">
@@ -314,7 +332,7 @@ export default function RecipesPage() {
           {/* DETALLE: progressive disclosure. Solo aparece la receta elegida,
               con lo necesario para cocinarla: nada más. */}
           <section
-            className="section-card"
+            className="section-card recipe-detail"
             id="recipe-detail"
             ref={detailRef}
             aria-live="polite"
@@ -365,6 +383,75 @@ export default function RecipesPage() {
               </div>
             </div>
 
+            {/* [0030-B6] Modo cocina: los pasos uno a uno en grande,
+                pensado para cocinar con el móvil en la cocina y no para
+                el sofá. La temperatura y el tiempo van en el texto de
+                cada paso (no hay campo estructurado de temperatura en el
+                catálogo); el total de minutos va en la cabecera. */}
+            {!cookMode ? (
+              <div className="toolbar">
+                <button
+                  className="btn btn--secondary"
+                  type="button"
+                  onClick={() => {
+                    setCookMode(true);
+                    setCookStep(0);
+                  }}
+                >
+                  Modo cocina
+                </button>
+              </div>
+            ) : null}
+
+            {cookMode ? (
+              <div className="section-card cook-mode" aria-live="polite" aria-label={`Modo cocina: paso ${cookStep + 1} de ${selectedRecipe.steps.length}`}>
+                <p className="cook-mode__counter">
+                  Paso {cookStep + 1} de {selectedRecipe.steps.length}
+                </p>
+                {selectedRecipe.gallery[cookStep] ? (
+                  <img
+                    className="recipe-step__media cook-mode__media"
+                    src={selectedRecipe.gallery[cookStep].image}
+                    alt={selectedRecipe.gallery[cookStep].alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : null}
+                <p className="cook-mode__step">{selectedRecipe.steps[cookStep]}</p>
+                {/* [0027-A8] Sin «·» en el texto: flex con gap. */}
+                <p className="meta-line">
+                  <span>
+                    {selectedRecipe.preparationMinutes}
+                    {"\u00A0"}min en total
+                  </span>
+                  <span>
+                    {formatNumber(recipeNutrition.calories)}
+                    {"\u00A0"}kcal
+                  </span>
+                </p>
+                <div className="toolbar">
+                  <button
+                    className="btn"
+                    type="button"
+                    disabled={cookStep === 0}
+                    onClick={() => setCookStep((step) => Math.max(0, step - 1))}
+                  >
+                    Anterior
+                  </button>
+                  <button
+                    className="btn btn--primary"
+                    type="button"
+                    disabled={cookStep >= selectedRecipe.steps.length - 1}
+                    onClick={() => setCookStep((step) => Math.min(selectedRecipe.steps.length - 1, step + 1))}
+                  >
+                    Siguiente
+                  </button>
+                  <button className="btn btn--ghost" type="button" onClick={() => setCookMode(false)}>
+                    Salir del modo cocina
+                  </button>
+                </div>
+              </div>
+            ) : (
             <div>
               <div className="section-card">
                 <h3>Ingredientes</h3>
@@ -466,8 +553,9 @@ export default function RecipesPage() {
                 </div>
               ) : null}
             </div>
+            )}
           </section>
-        </>
+        </div>
       ) : (
         <section className="empty-state" aria-live="polite">
           <h2>Sin resultados</h2>

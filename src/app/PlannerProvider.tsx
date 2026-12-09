@@ -82,6 +82,12 @@ type PlannerContextValue = {
   plan: MonthlyPlan;
   error: string;
   generatePlan: () => void;
+  // [0030-B1] Generar el plan con una configuración dada (la del
+  // onboarding): igual que generatePlan, pero sin pasar por el
+  // formulario. También sincroniza el formulario con esa configuración,
+  // para que «Configura tu plan» enseñe los valores elegidos y no los
+  // de por defecto. El anclaje de fechas no se mueve.
+  generatePlanFromInput: (input: GeneratorInput) => void;
   // [0027-A4] Qué se perdería al pulsar «Generar nuevo plan» con el
   // formulario actual (ver src/lib/regenerate.ts): la página pregunta
   // antes de generar si hay algo que perder. No genera nada por sí
@@ -220,29 +226,23 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const planEndDate = useMemo(() => planEndISODate(startDate, plan.input.days), [startDate, plan.input.days]);
   const planEnded = todayDay === null && todayISODate() > planEndDate;
 
-  const generatePlanFromState = () => {
+  // [0030-B1] Generar el plan con una configuración dada. Es el cuerpo
+  // que antes vivía dentro de generatePlanFromState: el onboarding lo
+  // usa con sus respuestas (sin pasar por el formulario) y «Generar
+  // nuevo plan» lo usa con el formulario. En ambos casos:
+  // [0026-C-a] Regenerar NUNCA mueve el anclaje: el ciclo sigue
+  // empezando el mismo día. Y los cambios manuales solo se limpian si
+  // la configuración CAMBIÓ de verdad (comparación por contenido, no
+  // por identidad de objeto): antes, regenerar con el formulario sin
+  // cambios creaba un input nuevo y las páginas borraban los cambios
+  // en silencio (hallazgo H4). Los días libres se conservan siempre:
+  // ya se pasan a generateMonthlyPlan, como en applyEatOuts.
+  const generatePlanFromInput = (nextInput: GeneratorInput) => {
     try {
-      const nextInput: GeneratorInput = {
-        ...formState,
-        restrictions: {
-          ...formState.restrictions,
-          allergies: allergyInput
-            .split(",")
-            .map((item) => item.trim())
-            .filter(Boolean)
-        }
-      };
-
-      // [0026-C-a] Regenerar NUNCA mueve el anclaje: el ciclo sigue
-      // empezando el mismo día. Y los cambios manuales solo se limpian si
-      // el formulario CAMBIÓ de verdad (comparación por contenido, no por
-      // identidad de objeto): antes, regenerar con el formulario sin
-      // cambios creaba un input nuevo y las páginas borraban los cambios
-      // en silencio (hallazgo H4). Los días libres se conservan siempre:
-      // ya se pasan a generateMonthlyPlan, como en applyEatOuts.
       const inputChanged = !sameGeneratorInput(nextInput, plan.input);
       const nextPlan = generateMonthlyPlan(nextInput, eatOuts);
       setPlan(nextPlan);
+      setFormState(nextInput);
       // [0026-C-e] La configuración generada se guarda: es la que el
       // arranque reutiliza (y la que exporta la copia de seguridad).
       try {
@@ -257,6 +257,20 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     } catch (generationError) {
       setError(generationError instanceof Error ? generationError.message : "No se pudo generar el plan.");
     }
+  };
+
+  const generatePlanFromState = () => {
+    const nextInput: GeneratorInput = {
+      ...formState,
+      restrictions: {
+        ...formState.restrictions,
+        allergies: allergyInput
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
+      }
+    };
+    generatePlanFromInput(nextInput);
   };
 
   // Aplica unos días libres y regenera el plan con el input ACTUAL (no con
@@ -352,6 +366,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       plan,
       error,
       generatePlan: generatePlanFromState,
+      generatePlanFromInput,
       regeneratePreview,
       eatOuts,
       applyEatOuts,

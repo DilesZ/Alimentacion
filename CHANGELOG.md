@@ -14,6 +14,27 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0030] 2026-12-09 - feat: nivel B, flujo (onboarding, cambiar con vista previa, panel lateral de Recetas, tachado en Compras, esqueletos, modo cocina, exportar)
+
+### Contexto previo
+
+El nivel A quedó completo y verificado en vivo el 2026-12-09 ([0027] pulido, [0028] corrección del «·» y las píldoras, [0029] botón «Generar nuevo plan»; head de main `81a23c95`, 174 tests). David pidió seguir el 2026-12-09 a las 11:15 CET; el siguiente paso recomendado en la propuesta [0026] es el nivel B: el flujo de uso diario, sin tocar el generador, las recetas, los precios, los modos de vida ni los días libres. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `81a23c95` ([0029]).
+
+### Diseño elegido
+
+- **B1 — Onboarding** (`src/lib/onboarding.ts`, `src/components/Onboarding.tsx`, `src/App.tsx`, `src/app/PlannerProvider.tsx`): asistente de 3 pasos (personas 1–8, modo de vida, presupuesto ≥80 €) con el texto «Puedes cambiarlo luego en Configura tu plan» y «Saltar». Solo aparece en una instalación nueva: si ya existe un plan (cualquiera de las 5 claves de plan en localStorage) no aparece y el plan actual no se borra ni se regenera. Al terminar genera el plan con esos valores (30 días, sin restricciones, preferencias Mediterránea y Rápido) mediante `generatePlanFromInput`, extraída de `generatePlanFromState` sin cambiar su comportamiento.
+- **B2 — «Cambiar receta» con vista previa** (`src/lib/swapPreview.ts`, `src/components/SwapPreview.tsx`, `src/pages/HomePage.tsx`, `src/pages/CalendarPage.tsx`): al elegir una candidata se muestra cuánto cambia el día (kcal, proteína, hidratos, grasas, minutos y precio por ración, con el porcentaje del objetivo antes y después) antes de confirmar, con «Cambiar por esta» / «Cancelar». Cambiar una receta no borra los demás cambios.
+- **B3 — Panel lateral de Recetas** (`src/pages/RecipesPage.tsx`, `src/styles.css`): en escritorio (≥901 px) el detalle se abre a la derecha de la lista, fijo al hacer scroll; en móvil (≤900 px) sigue bajando al detalle como hasta ahora (la vista móvil no se puede verificar: ventana fija en 1920 px). El enlace profundo `?receta=<id>` sigue funcionando.
+- **B4 — Tachado en Compras** (`src/lib/checkedItems.ts`, `src/pages/ShoppingPage.tsx`, `src/styles.css`): casilla por producto (clave nueva `alimentacion:checked-v1`, por `foodId`, vale para todas las semanas), tachado + atenuado, botón «Restablecer comprados». No cambia los totales ni el carrito y no entra en la copia de seguridad de C-e (formato v1 intacto), documentado en el manual y en el código.
+- **B5 — Esqueletos de carga** (`src/pages/HomePage.tsx`, `src/pages/CalendarPage.tsx`, `src/styles.css`): al cambiar de día en Inicio y de semana en Calendario, esqueletos breves (150 ms) en lugar de un salto brusco. Solo presentación; sin animación con `prefers-reduced-motion`. Contrapartida: el retardo es artificial (el cambio es instantáneo sin él).
+- **B6 — Modo cocina** (`src/pages/RecipesPage.tsx`, `src/styles.css`): en el detalle, botón «Modo cocina» con los pasos uno a uno en grande (contador «Paso X de N», «Anterior» / «Siguiente» / «Salir»). La temperatura y el tiempo van en el texto del paso (no hay campo estructurado de temperatura en el catálogo); el contenido de los pasos no cambia.
+- **B7 — Exportar** (`src/lib/shoppingExport.ts`, `src/pages/ShoppingPage.tsx`): botones «Exportar lista (.txt)» y «Exportar lista (.csv)» en Compras que descargan la lista mensual completa (grupos, cantidades, precios y total). La UI dice que no es una copia de seguridad del plan (esa es la de C-e, en el pie).
+- No se toca: generador, catálogo, precios, modos de vida, días libres, localStorage existente (salvo las claves nuevas de B1/B4), anillo de [0027-A1] (el texto «100% del objetivo» pegado al borde inferior del círculo sigue fuera, salvo que cupiera sin riesgo: no se tocó) ni el nivel A.
+
+### Medido
+
+Sin días libres el plan no se mueve respecto a [0029] (Pasivo 2150,7 kcal, 206,03 €; resto de modos y vegano-Pasivo idénticos). BK día 1 intacto (día 1 en 2622 kcal, resto de comidas iguales al base) y al quitarlo el mes vuelve exacto día a día. Onboarding: con plan existente no aparece; en instalación nueva sí. Tests 207/207 en verde (174 + 33 nuevos) y build OK. Medidas en `~/workspace/alimentacion-0030/medidas-0030.txt`.
+
 ## [0029] 2026-12-09 - fix: el botón «Generar nuevo plan» de «Configura tu plan» ya no se estira a lo alto de su celda
 
 ### Contexto previo

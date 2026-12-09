@@ -54,6 +54,118 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0030] 2026-12-09 - feat: nivel B, flujo (onboarding, cambiar con vista previa, panel lateral de Recetas, tachado en Compras, esqueletos, modo cocina, exportar)
+
+### Contexto previo
+
+El nivel A quedó completo y verificado en vivo el 2026-12-09 ([0027] pulido, [0028] corrección del «·» y las píldoras, [0029] botón «Generar nuevo plan»; head de main `81a23c95`, 174 tests). David pidió seguir el 2026-12-09 a las 11:15 CET; el siguiente paso recomendado en la propuesta [0026] es el nivel B: el flujo de uso diario (B1–B7), sin tocar el generador, las recetas, los precios, los modos de vida ni los días libres. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `81a23c95` ([0029]).
+
+### Cambios realizados
+
+- Archivo: `src/lib/onboarding.ts` (nuevo)
+- Tipo de cambio: creacion
+- Detalle tecnico: `ONBOARDING_STORAGE_KEY = "alimentacion:onboarding-v1"`; `shouldShowOnboarding(storage)` (verdadero solo si no hay clave de onboarding «done»/«skipped» y no existe ninguna de las 5 claves de plan: `plan-input-v1`, `plan-start-v1`, `eat-out-v1`, `calendar-overrides-v1`, `cart-v1`); `markOnboardingSeen`; `buildOnboardingInput` (personas 1–8, presupuesto mínimo 80 €, 30 días, sin restricciones, preferencias `["mediterranea","rapido"]`).
+
+- Archivo: `src/lib/swapPreview.ts` (nuevo)
+- Tipo de cambio: creacion
+- Detalle tecnico: `describeSwap(dayBefore, current, candidate, dayTargetCalories)` (día después = día antes − comida actual + candidata, por persona; deltas de kcal/macros/minutos/precio por ración; porcentajes del objetivo antes/después) y `formatDelta` (con signo).
+
+- Archivo: `src/lib/checkedItems.ts` (nuevo)
+- Tipo de cambio: creacion
+- Detalle tecnico: `CHECKED_STORAGE_KEY = "alimentacion:checked-v1"`; `isChecked` / `toggleChecked` / `checkedCount` / `resetChecked` / `sanitizeChecked` (mapa `foodId -> true`, solo se guardan los marcados).
+
+- Archivo: `src/lib/shoppingExport.ts` (nuevo)
+- Tipo de cambio: creacion
+- Detalle tecnico: `buildShoppingText` (lista mensual con grupos, cantidades y precios, total, cabecera con fechas, personas y días), `buildShoppingCsv` (separador `;`, coma decimal, entrecomillado de campos con `;`/comillas/salto), `shoppingExportFileName` (`lista-compra-AAAA-MM-DD.txt/.csv`), `downloadText` (mismo patrón que `downloadBackupText`).
+
+- Archivo: `src/components/Onboarding.tsx` (nuevo)
+- Tipo de cambio: creacion
+- Detalle tecnico: flujo de 3 pasos con chips 1–8 personas, 4 modos de vida con descripción, presupuesto; botones Atrás/Continuar/«Crear mi plan»/«Saltar»; `OnboardingGate`, puerta que solo monta el onboarding en instalación nueva.
+
+- Archivo: `src/components/SwapPreview.tsx` (nuevo)
+- Tipo de cambio: creacion
+- Detalle tecnico: `SwapPreviewPanel` («El día pasaría de X a Y kcal (P% → Q% del objetivo)», lista de deltas, «Cambiar por esta» / «Cancelar»).
+
+- Archivo: `src/app/PlannerProvider.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: `generatePlanFromInput(input)` en el contexto, extraída de `generatePlanFromState` (genera el plan, sincroniza `formState`, guarda `PLAN_INPUT_STORAGE_KEY`, limpia overrides solo si la configuración cambió por contenido; el anclaje no se mueve). `generatePlanFromState` ahora delega en ella; el plan inicial al importar el módulo no cambia.
+
+- Archivo: `src/App.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: rutas envueltas en `<OnboardingGate>` dentro de `PlannerProvider` y fuera del router.
+
+- Archivo: `src/pages/HomePage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: B2 (estado `previewCandidate`, clic en candidata abre la vista previa con `describeSwap` usando `dayPerPerson` y `dayTarget`; confirmar aplica `chooseRecipe`, cancelar vuelve a la lista; la vista previa se descarta al cerrar el panel o cambiar de día) y B5 (esqueleto de 150 ms al cambiar `selectedDay`, saltando el primer montaje, con `dayLoading` + `firstDayRef` + `setTimeout`).
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: B2 (misma vista previa en el panel de cambio del detalle del día, con totales por persona derivados de `selectedDayData.totals` y `selectedDayTargetHousehold`) y B5 (esqueleto de 150 ms al cambiar `weekIndex`: 7 chips esqueleto en la tira y bloque esqueleto en el detalle).
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: B3 (layout `.recipes-layout` envolviendo lista + detalle; detalle con clase `recipe-detail`; `scrollIntoView` ahora solo si `matchMedia("(max-width: 900px)")`) y B6 (estados `cookMode`/`cookStep`, reseteo al cambiar de receta, botón «Modo cocina», vista de pasos uno a uno con contador, imagen del paso, texto grande, línea de minutos totales y kcal, botones Anterior/Siguiente/Salir).
+
+- Archivo: `src/pages/ShoppingPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: B4 (estado `checked` en `CHECKED_STORAGE_KEY` con `checkedClean` saneado; casilla al inicio de cada fila de la semana visible con `cart-row--done`; recuento «X de Y comprados esta semana» y botón «Restablecer comprados») y B7 (botones «Exportar lista (.txt)» / «(.csv)» con `handleExport`, texto de ayuda «No es una copia de seguridad del plan» y aviso de descarga con `role="status"`).
+
+- Archivo: `src/styles.css`
+- Tipo de cambio: edicion
+- Detalle tecnico: sección [0030] al final (gana por cascada): `.onboarding` / `.onboarding__options` / `.onboarding__option` (+ `--active`); `.swap-preview` / `.swap-preview__diff`; `.recipes-layout` + `.recipe-detail` sticky en ≥901 px; `.cart-row__check` (22 px, `accent-color`) y atenuado de precio/detalles en `.cart-row--done`; `.skeleton` con shimmer y `prefers-reduced-motion` (+ `--thumb`, `--line`, `--block`, `--chip`, `.skeleton-stack`); `.cook-mode__counter` / `.cook-mode__media` / `.cook-mode__step` (1.4 rem).
+
+- Archivo: `test/onboarding.test.ts`, `test/swapPreview.test.ts`, `test/checkedItems.test.ts`, `test/shoppingExport.test.ts`, `test/flowUi.test.ts` (nuevos)
+- Tipo de cambio: creacion
+- Detalle tecnico: 33 tests nuevos (10 + 6 + 5 + 6 + 6). `flowUi.test.ts` vigila marcado y CSS sin DOM (patrón de `metaLine.test.ts`): panel lateral en escritorio y apilado en móvil, casilla de comprado, esqueletos con `prefers-reduced-motion`, modo cocina, puerta de onboarding, exportar sin tocar la copia.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0030] en los 5 docs con cada cambio B1–B7, qué problema resuelve y qué se deja para después; la técnica añade la sección del nivel B; el README resume B1–B7 en un punto; el manual añade el onboarding en «Pasos de uso», la vista previa en «Cambiar receta», el panel lateral y el modo cocina en «Galería por pasos y vídeo», los esqueletos en «Lo que queda del día» y la sección nueva «Compras: marcar comprados y exportar la lista».
+
+### Razones del cambio
+
+- B1: la primera apertura de una instalación nueva mostraba directamente el plan por defecto (1 persona, Pasivo, 250 €) sin preguntar nada; el asistente de 3 pasos recoge lo esencial antes de generar y deja claro que se puede cambiar luego.
+- B2: «Cambiar» sustituía la receta a ciegas: la vista previa enseña cuánto se mueve el día antes de confirmar, y coordinar con A4 (no se pierden los demás cambios) era la fricción que quedaba del cambio manual.
+- B3: en escritorio el detalle quedaba debajo de las 68 tarjetas y había que bajar toda la página; el panel lateral lo deja al lado, sin tocar el móvil.
+- B4: al comprar no había forma de marcar lo ya cogido sin tocar el carrito (que es otra cosa: cantidades para el total). El tachado es solo una marca visual con su propio estado.
+- B5: al cambiar de día o de semana el contenido saltaba de golpe; el esqueleto breve suaviza la transición sin tocar los datos.
+- B6: cocinar con la receta abierta obligaba a desplazarse entre pasos; el modo cocina enseña un paso a la vez en grande.
+- B7: la lista de la compra no se podía sacar de la app salvo imprimiendo o con la copia de seguridad (que es el estado, no la lista); el exportar .txt/.csv es la forma gratuita de llevarla fuera.
+
+### Problemas resueltos
+
+- Primera apertura sin preguntar (B1), cambio de receta a ciegas (B2), detalle de Recetas debajo de 68 tarjetas en escritorio (B3), sin marca de «comprado» en Compras (B4), salto brusco al cambiar de día/semana (B5), cocinar con pasos pequeños y juntos (B6), lista de la compra sin exportar (B7).
+
+### Decisiones tecnicas tomadas
+
+- El onboarding no retrasa la generación inicial del plan (ocurre al importar el módulo, comportamiento existente); la puerta solo decide qué se enseña.
+- El tachado no entra en el backup v1 (no se rompe el formato) y es global por producto entre semanas.
+- La exportación es la lista mensual completa (no la semana visible) y no incluye tachado ni carrito.
+- La temperatura en modo cocina viene del texto del paso (no hay campo estructurado de temperatura en el catálogo).
+- El esqueleto B5 usa un retardo artificial de 150 ms (contrapartida documentada).
+- El panel lateral usa breakpoint 900 px; no se ordenan las candidatas por cercanía en kcal ni se añade búsqueda en la lista de cambio (no exigido en el encargo de la [0030]).
+- El anillo de [0027-A1] no se toca: el texto «100% del objetivo» pegado al borde inferior del círculo queda fuera de la [0030] como estaba previsto.
+- La vista móvil sigue sin verificarse (ventana fija en 1920 px): el comportamiento móvil se deja como estaba (detalle bajo la lista, `scrollIntoView` solo en ≤900 px) y se documenta.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Dos claves nuevas de localStorage, documentadas: `alimentacion:onboarding-v1` (B1) y `alimentacion:checked-v1` (B4). Ninguna clave existente cambia de formato.
+
+### Proximos pasos pendientes
+
+- Subir la [0030] en un solo envío (una tarjeta) cuando David lo apruebe, verificar despliegue y archivos servidos (incluidos los chunks lazy: `SwapPreview`, `RecipesPage`, `ShoppingPage`, `CalendarPage`, `HomePage`), y hacer la comprobación visual en escritorio (onboarding en instalación nueva —probar en una ventana con localStorage vacío—, vista previa al cambiar, panel lateral, tachado, esqueletos, modo cocina, exportar).
+- Después de validar la [0030], quedan pendientes los defectos antiguos sin corregir (miniaturas de paso de C-c idénticas y genéricas con microtexto ilegible; pictogramas de C-b mejorables; desayunos de 220–233 kcal en la biblioteca aunque el plan los sirve en ~150–200) y la vista móvil sin verificar.
+
+### Estado del proyecto
+
+- La [0030] está lista en local, probada y medida, sin subir. El plan no se mueve respecto a [0029].
+
+---
+
 ## [0029] 2026-12-09 - fix: el botón «Generar nuevo plan» de «Configura tu plan» ya no se estira a lo alto de su celda
 
 ### Contexto previo
