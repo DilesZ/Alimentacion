@@ -89,6 +89,10 @@ En Inicio, el día se lee de un vistazo como un diario: una fila por comida (des
 - **Comer fuera**: en las filas de comida y cena hay un enlace «Comer fuera» que lleva al Calendario, donde se marca el día libre como siempre. Si la comida ya es comer fuera, la fila muestra su horario, sus kcal, «Macros no estimados» y el enlace para cambiarla o quitarla en el Calendario.
 - **Lo que no se ve en la fila**: la lista de ingredientes. Sigue estando en el detalle de la receta, a un clic del nombre. El anillo, los totales del día, la tira de días y el resto de la página no cambian.
 
+## En el móvil
+
+En el móvil (hasta 640 px de ancho) la navegación principal es la barra inferior fija, con los 4 botones siempre visibles: Inicio, Recetas, Calendario y Compras. La página cabe a lo ancho sin desplazarse de lado: la fecha del plan en el pie y en el Calendario parte en dos líneas en vez de cortarse, y los botones de la copia de seguridad se apilan si no caben en una fila. La tira de días (Inicio y Calendario) y los filtros de Recetas se desplazan de lado a propósito, deslizando el dedo, sin que la página se ensanche. En pantallas más anchas la navegación vuelve a la cabecera superior.
+
 ## Lo que queda del día y qué toca ahora
 
 En Inicio, el anillo ya no enseña lo consumido en grande, sino **lo que queda**: el número grande son las kcal que te quedan del día (y, en cada macro, los gramos que te quedan), y lo consumido va en pequeño debajo («2.158 / 2.150 kcal · 100 %»). Es la pregunta que se hace al mirar el plan: «¿puedo comer algo más?». Si el día va por encima del objetivo, el anillo lo dice tal cual («+8 kcal por encima del objetivo»): pasarse un día es un dato, no un fracaso, y no se marca en rojo. El texto del anillo cabe dentro del círculo con margen (anillo algo más grande y texto algo más compacto), y la pastilla superior separa la fecha de «Tu plan mensual» con una divisoria.

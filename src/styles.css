@@ -2367,3 +2367,34 @@ button.day-strip__day { font: inherit; cursor: pointer; }
    .recipe-step__media, así que se veía diminuta con texto ilegible. */
 .cook-mode__media { width: 100%; max-width: 360px; flex: none; margin-bottom: 12px; }
 .cook-mode__step { font-size: 1.4rem; line-height: 1.5; font-weight: 600; }
+
+/* ==========================================================================
+   [0038] Vista móvil a 390 px: frases largas en .meta-line que no
+   pueden partirse (auditoría móvil 2026-12-09 con Playwright y
+   emulación iPhone 13, sobre main 0ff1c8db)
+   ========================================================================== */
+
+/* Causa raíz: `.meta-line > *` lleva `white-space: nowrap` (regla de
+   [0027-A8], pensada para datos cortos: «30 días», «5 semanas»,
+   «Pasivo / Sedentario»). Dos frases largas iban dentro de un span de
+   `.meta-line` y no podían partirse, así que su min-content ensanchaba
+   toda la página: el viewport de layout se expandía a 504 px en
+   Inicio/Recetas (nota del pie, 488 px) y a 546 px en Calendario
+   (fecha del héroe), y la barra inferior fija (left: 0; right: 0, tan
+   ancha como el viewport) dejaba «Compras» fuera de la pantalla a
+   390 px. La barra en sí no era el problema: es víctima, no culpable,
+   y no se toca. Las tiras de días/chips (day-strip) son desplazables
+   por diseño y tampoco se tocan; el <p class="visually-hidden"> es
+   solo para lectores de pantalla (falso positivo de la auditoría).
+   Solo presentación: sin tocar generador, catálogo, pesos, boosters
+   ni lógica. Las dos reglas ganan por cascada (van al final) y por
+   especificidad a `.meta-line > *`. */
+.app-footer__note.meta-line > span { white-space: normal; }
+.page-hero .meta-line > span { white-space: normal; }
+
+/* Defensa: los hijos del pie y del héroe pueden encoger por debajo
+   de su min-content (el texto envuelve dentro); un contenido largo
+   futuro no vuelve a ensanchar la página. No recorta nada: solo deja
+   que el texto parta. */
+.app-footer > * { min-width: 0; }
+.page-hero > * { min-width: 0; }

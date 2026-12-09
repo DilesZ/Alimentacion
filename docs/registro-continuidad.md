@@ -138,6 +138,66 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
+## [0038] 2026-12-09 - corrección: la vista móvil a 390 px ya cabe (barra inferior, pie y héroe del Calendario)
+
+### Contexto previo
+
+La [0037] quedó en main (head `0ff1c8db`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (253 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó las 5 filas con su horario, el anillo 2149/2150 kcal (100 %), 188 € y el plan sin moverse, sin regresiones. La vista móvil seguía sin verificar: el navegador en la nube tiene la ventana fija en 1920 px y no se puede redimensionar. David preguntó el 2026-12-09 a las 23:15 CET por qué no se podía comprobar y pidió buscar una manera: se instaló Playwright con emulación de dispositivo (`~/workspace/verificacion-movil/`, script `mobile-audit.js` reutilizable). La primera auditoría móvil (2026-12-09, 23:40 CET, emulación iPhone 13 a 390×844, commit `0ff1c8db`, informe en `~/workspace/verificacion-movil/informe-movil.json`) encontró 3 defectos reales a 390 px: la barra inferior perdía «Compras» (fuera de la pantalla, no se podía pulsar), el pie de página desbordaba y cortaba el texto de la copia de seguridad a mitad de palabra, y el héroe del Calendario cortaba la fecha y el botón «Restablecer cambios». A 886 px estaba limpio, sin desbordamiento, y las 5 filas con horario se veían perfectas a 390 px. El onboarding en instalación nueva no apareció en contexto limpio y sigue sin verse en móvil. David aprobó arreglar los 3 defectos el 2026-12-09 a las 23:45 CET («Sí, arregla el móvil»). Base: main HEAD `0ff1c8db` ([0037]).
+
+### Cambios realizados
+
+- Archivo: `src/styles.css`
+- Tipo de cambio: edicion
+- Detalle tecnico: sección [0038] al final del archivo (gana por cascada y por especificidad a `.meta-line > *`). Dos excepciones con ámbito: `.app-footer__note.meta-line > span { white-space: normal; }` (la nota del pie: «Plan del miércoles, 9 de diciembre de 2026 al jueves, 7 de enero de 2027») y `.page-hero .meta-line > span { white-space: normal; }` (la fecha del héroe del Calendario y, de paso, los héroes de Inicio, Recetas y Compras, donde los datos son cortos y no parten en la práctica). La regla base `.meta-line > * { white-space: nowrap; }` sigue para los datos cortos. Defensa: `.app-footer > * { min-width: 0; }` y `.page-hero > * { min-width: 0; }`: los hijos del pie y del héroe pueden encoger por debajo de su min-content (el texto envuelve dentro); un contenido largo futuro no vuelve a ensanchar la página. No recorta nada: solo deja que el texto parta. La barra inferior no se toca (era víctima, no culpable): sigue fija a todo el ancho con sus 4 botones solo en móvil (≤640 px). Las tiras de días/chips (day-strip) no se tocan (desplazables por diseño) y el `<p class="visually-hidden">` tampoco (solo lectores de pantalla, falso positivo de la auditoría).
+
+- Archivo: `test/mobileOverflow.test.ts`
+- Tipo de cambio: creacion
+- Detalle tecnico: 6 tests nuevos en el describe `mobileOverflow [0038]` (patrón de `metaLine.test.ts`: asserts sobre el texto del CSS y del marcado, sin DOM): las dos excepciones existen con `white-space: normal`; la regla base `.meta-line > *` con nowrap sigue; la barra inferior sigue oculta en escritorio, aparece como grid en ≤640 px, reparte 4 columnas `repeat(4, minmax(0, 1fr))` y está fijada con left: 0; right: 0; las acciones de copia envuelven (`flex-wrap: wrap`) y sus botones se estiran a lo ancho en móvil (`flex: 1 1 auto`); el marcado sigue poniendo la nota del pie (`app-footer__note meta-line` en `MainLayout.tsx`) y la fecha del héroe (`Del {formatLongDate(startDate)} al {formatLongDate(planEndDate)}` en `CalendarPage.tsx`) en `.meta-line`, para que la excepción CSS tenga a quién aplicarse.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/tecnica.md`, `docs/manual-usuario.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0038] en los 5 docs con la causa raíz; la técnica añade la sección [0038] (y deja constancia de que la vista móvil ya se verifica con Playwright); el manual añade la sección «En el móvil» (barra inferior con 4 botones, fecha que parte en dos líneas, botones de copia que se apilan, tiras que se desplazan de lado a propósito); el README actualiza la línea de validación a 259 tests.
+
+### Razones del cambio
+
+- Causa raíz, no síntoma: los 3 defectos tenían la misma causa (dos frases largas en un span con nowrap que ensanchaban toda la página y expandían el viewport de layout). Arreglar solo la barra (por ejemplo, con un ancho fijo) habría dejado el pie y el héroe cortados; arreglar solo el pie habría dejado el Calendario en 546 px. Las dos excepciones con ámbito corrigen los 3 a la vez.
+- No quitar el nowrap de `.meta-line`: la regla existe para que los datos cortos no se partan a mitad ([0027-A8]); quitarla haría que «Pasivo / Sedentario» o «30 días» pudieran romperse. La excepción solo cubre las dos frases que son texto corrido, no datos.
+- No tocar la barra inferior: es `position: fixed; left: 0; right: 0` con 4 columnas iguales; con el viewport ya a 390 px mide 390 px y sus 4 botones caben (medido: Compras 289–382). Cambiarla sería tocar lo que funciona.
+- No tocar las tiras de días/chips: su desplazamiento horizontal es el diseño elegido (Yazio: una fila, un día protagonista); sus hijos fuera del viewport no son desbordamiento, son contenido desplazable. La auditoría los lista como «overflowing» porque mide rectángulos, no intención.
+- Verificación con la misma herramienta que encontró los defectos: `~/workspace/verificacion-movil/mobile-audit-local.js` (copia de `mobile-audit.js` contra el build local en `http://127.0.0.1:4173`, sin proxy: el proxy local solo hace falta para salir a internet) + `verify-0038.js` (medición dirigida de los 3 defectos: rectángulos de los 4 botones, scrollWidth/clientWidth de las notas del pie, rectángulos de la fecha y del botón «Restablecer»). Capturas en `~/workspace/verificacion-movil/local-iphone13-*.png` (reproducen el defecto en la base: 492 px en Inicio/Recetas, 532 px en Calendario; en local la fuente de Google no carga y la tipografía de reserva es algo más estrecha que en vivo: 504/546 px).
+
+### Problemas resueltos
+
+- La barra inferior perdía «Compras» a 390 px: fuera de la pantalla, no se podía pulsar.
+- El pie de página desbordaba a 504 px en Inicio y Recetas: el texto de la copia de seguridad se cortaba a mitad de palabra y el botón «Copiar…» quedaba cortado.
+- El héroe del Calendario no cabía a 546 px: la fecha se cortaba y el botón «Restablecer cambios manuales» quedaba cortado.
+
+### Decisiones tecnicas tomadas
+
+- Excepciones con ámbito en CSS, sin tocar el marcado: las dos frases siguen en `.meta-line` (el patrón de datos con gap) y solo su `white-space` cambia a `normal`. Si mañana una frase larga aparece en otro `.meta-line` del pie o de un héroe, la misma regla la cubre; si aparece fuera de esos dos ámbitos, la auditoría la cazará y habrá que ampliar el ámbito, no quitar el nowrap.
+- Defensa `min-width: 0` en los hijos del pie y del héroe: estándar para que un grid/flex hijo pueda encoger; aquí solo afecta a texto que envuelve, no a botones ni tarjetas.
+- La verificación móvil queda como herramienta reutilizable (`~/workspace/verificacion-movil/`): la auditoría se re-ejecuta contra el build local antes de subir y, tras la subida, contra la web en vivo (con el proxy local en marcha).
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna en la app. En `~/workspace/verificacion-movil/` (fuera del repo): Playwright + Chrome for Testing 159, instalados para la auditoría móvil; no forman parte de la app ni del envío.
+
+### Configuraciones alteradas
+
+- Ninguna. Incidencia de entorno: `node_modules` de `work/` no existía (se eliminó al copiar la base de la [0037] sin `node_modules`/`dist`); reparado con `npm ci` (mismas versiones del lockfile, sin dependencias nuevas). El primer intento de verificar la base contra main falló por el formato de `get_file_contents` (el contenido va en `content[1].resource.text`, no en `content[0].text`); reintentado con el decodificador correcto: los 6 archivos tocados son idénticos a main `0ff1c8db`.
+
+### Proximos pasos pendientes
+
+- Aprobación de subida de David (pieza pequeña, el plan NO se mueve).
+- Verificación tras la subida: archivos servidos con el CSS nuevo y auditoría móvil contra la web en vivo (390 px exactos en Inicio, Calendario y Recetas; 886 px limpios), más comprobación visual en escritorio sin regresiones.
+- El onboarding en instalación nueva sigue sin verse en móvil (no apareció en contexto limpio ni en la auditoría original ni en la de [0038]).
+
+### Estado del proyecto
+
+- Pieza [0038] lista en local, pendiente de subir con la aprobación de David. El plan NO se mueve respecto a [0037] (es el objetivo: solo presentación): Pasivo 2149,4 kcal (100,0 %, 30/30 días), 187,62 €; Poco activo 2371,4 kcal (99,6 %, 27/30), 208,17 €; Activo 2451 kcal (91,1 %, 7/30); Muy activo 2451 kcal (79,8 %, 0/30); vegano-Pasivo 2149,7 kcal (100 %, 30/30), 145,55 €; sin gluten-Pasivo 2148,2 kcal (99,9 %, 30/30), 180,88 €. BK día 1 intacto (día 1 en 2650 kcal) y al quitarlo el mes vuelve exacto día a día. Tests 259/259 en verde (253 + 6 nuevos) y build OK. Medidas en `~/workspace/alimentacion-0038/medidas-0038.txt`. Auditoría móvil: 390 px exactos en Inicio, Calendario y Recetas; 886 px exactos a 886; barra inferior con sus 4 botones visibles (Compras 289–382); pie sin texto cortado; fecha del héroe completa y «Restablecer cambios manuales» visible.
+
+---
+
 ## [0037] 2026-12-09 - corrección: el horario de cada comida se ve en su fila de Inicio
 
 ### Contexto previo
