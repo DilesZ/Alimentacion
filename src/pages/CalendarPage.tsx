@@ -762,7 +762,8 @@ export default function CalendarPage() {
                           // antes de confirmar: el día pasaría de X a Y
                           // kcal (y los macros, el precio y el tiempo).
                           // «Cambiar por esta» aplica el cambio;
-                          // «Cancelar» vuelve a la lista sin cambiar nada.
+                          // «Cancelar» cierra el selector sin cambiar
+                          // nada [0031].
                           (() => {
                             const candidateNutrients = ingredientsToNutrients(
                               scaleSwappedIngredients(previewCandidate, plan.input.people, plan.input.restrictions.glutenFree)
@@ -806,7 +807,10 @@ export default function CalendarPage() {
                                   chooseRecipe(selectedDayData.day, meal.mealType, previewCandidate.id);
                                   setPreviewCandidate(null);
                                 }}
-                                onCancel={() => setPreviewCandidate(null)}
+                                onCancel={() => {
+                                  setPreviewCandidate(null);
+                                  setSwapTarget(null);
+                                }}
                               />
                             );
                           })()
@@ -845,16 +849,21 @@ export default function CalendarPage() {
                             })}
                           </ul>
                         )}
-                        <button
-                          type="button"
-                          className="btn btn--ghost"
-                          onClick={() => {
-                            setSwapTarget(null);
-                            setPreviewCandidate(null);
-                          }}
-                        >
-                          Cancelar
-                        </button>
+                        {/* [0031] Mientras se ve la vista previa, su
+                            propio «Cancelar» ya cierra el selector: no
+                            duplicarlo aquí debajo. */}
+                        {previewCandidate ? null : (
+                          <button
+                            type="button"
+                            className="btn btn--ghost"
+                            onClick={() => {
+                              setSwapTarget(null);
+                              setPreviewCandidate(null);
+                            }}
+                          >
+                            Cancelar
+                          </button>
+                        )}
                       </div>
                     ) : null}
                   </div>

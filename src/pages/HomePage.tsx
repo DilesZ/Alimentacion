@@ -749,8 +749,8 @@ export default function HomePage() {
                       // [0030-B2] Vista previa del efecto en el día antes
                       // de confirmar: el día pasaría de X a Y kcal (y los
                       // macros, el precio y el tiempo). «Cambiar por
-                      // esta» aplica el cambio; «Cancelar» vuelve a la
-                      // lista sin cambiar nada.
+                      // esta» aplica el cambio; «Cancelar» cierra el
+                      // selector sin cambiar nada [0031].
                       (() => {
                         const currentMeal = currentDay.meals.find((meal) => meal.mealType === row.mealType);
                         const scaled = scaleSwappedIngredients(
@@ -798,7 +798,10 @@ export default function HomePage() {
                               chooseRecipe(row.mealType, previewCandidate.id);
                               setPreviewCandidate(null);
                             }}
-                            onCancel={() => setPreviewCandidate(null)}
+                            onCancel={() => {
+                              setPreviewCandidate(null);
+                              setSwapTarget(null);
+                            }}
                           />
                         );
                       })()

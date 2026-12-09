@@ -54,6 +54,74 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0031] 2026-12-09 - fix: el enlace profundo ?receta= sigue a la URL también después del montaje; «Cancelar» en la vista previa cierra el selector
+
+### Contexto previo
+
+El nivel B quedó en main (head `cdf20677`, UN solo envío grande por espejo) y en vivo el 2026-12-09 ([0030], 207 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó casi todo (sin onboarding con el plan actual; vista previa con la diferencia completa y cancelación segura; panel lateral; modo cocina; tachado; esqueletos en Calendario; exportación .txt con contenido verificado), pero dejó 2 defectos: (1) el enlace profundo `?receta=` no funciona al cargar/recargar — abrir `/recetas?receta=breakfast-yogurt` abría el detalle de breakfast-milk aunque la URL dijera breakfast-yogurt (regresión de la C-d, donde funcionaba); (2) «Cancelar» en la vista previa no cierra el selector, vuelve a la lista de candidatas y hay que pulsar «Cerrar» aparte. David aprobó corregirlos como [0031] el 2026-12-09 a las 11:41 CET. Base: main HEAD `cdf20677` ([0030]).
+
+### Cambios realizados
+
+- Archivo: `src/lib/recipeLinks.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: `reconcileRecipeSelection({ urlId, lastUrlId, urlParam, selectedId })` pura, con `RecipeSelectionReconciliation` (`{ action: "select"; id }` / `{ action: "write-url"; id }` / `{ action: "none" }`): si el id válido de la URL difiere del último visto, manda la URL (select); si no, y la URL no refleja la selección, manda el estado (write-url); si coinciden, nada. Un id desconocido o ausente (urlId null) no cambia la selección: la URL se corrige con la receta elegida, como antes.
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: el efecto de sincronización URL↔estado (antes solo estado→URL) ahora aplica `reconcileRecipeSelection` con `lastUrlIdRef` (inicializado con el id del enlace profundo). Al navegar dentro de la SPA a otro `?receta=` (Atrás/Adelante, o un enlace desde Inicio estando ya en `/recetas`), el detalle sigue a la URL; en móvil baja hasta él (`userPickedRef`), como al entrar con enlace profundo (C-d). La URL solo se escribe con `replace` cuando difiere, para no entrar en bucle ni ensuciar el historial.
+
+- Archivo: `src/pages/HomePage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: el `onCancel` del `SwapPreviewPanel` ahora limpia la vista previa y cierra el selector (`setPreviewCandidate(null)` + `setSwapTarget(null)`), igual que «Cerrar». Comentario actualizado.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: el `onCancel` del `SwapPreviewPanel` ahora limpia la vista previa y cierra el selector (`setPreviewCandidate(null)` + `setSwapTarget(null)`). El «Cancelar» de debajo del selector se oculta mientras se ve la vista previa (`{previewCandidate ? null : (...)}`): su propio «Cancelar» ya cierra el selector y no se duplica. Comentario actualizado.
+
+- Archivo: `test/recipeLinks.test.ts`, `test/swapCancel.test.ts` (nuevos)
+- Tipo de cambio: creacion
+- Detalle tecnico: 14 tests nuevos (11 + 3). `recipeLinks.test.ts`: `recipeDetailIdFromSearchParams` (válido, desconocido, ausente) y `reconcileRecipeSelection` (montaje sin cambios, navegación SPA a otro `?receta=`, Atrás, clic en tarjeta, cambio de filtro, id desconocido, sin parámetro, sin cambios). `swapCancel.test.ts`: vigila en el código (patrón de `metaLine.test.ts`) que el `onCancel` del panel en Inicio y Calendario cierra el selector y que el «Cancelar» de debajo no se duplica en Calendario.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0031] en los 5 docs con la causa raíz de cada defecto; la técnica corrige el párrafo del enlace profundo (ahora reconciliación en los dos sentidos) y el de B2 («Cancelar» cierra el selector); el manual aclara en «Cambiar receta» que «Cancelar» cierra el selector sin cambiar nada.
+
+### Razones del cambio
+
+- El enlace profundo es la forma de compartir una receta y de volver a ella desde Inicio: si la página ya estaba montada, la URL dejaba de mandar y el detalle mentía respecto a la dirección. La reconciliación en un solo efecto deja una única fuente de verdad por caso (navegación → URL; clic/filtro → estado) sin bucles.
+- «Cancelar» que no cancela de verdad obligaba a un segundo clic («Cerrar») para salir del cambio: ahora un solo gesto sale del selector sin cambiar nada, como espera quien lo pulsa.
+
+### Problemas resueltos
+
+- Enlace profundo `?receta=` ignorado al navegar dentro de la SPA con la página ya montada (y la URL reescrita con la selección vieja).
+- «Cancelar» en la vista previa que solo volvía a la lista de candidatas.
+
+### Decisiones tecnicas tomadas
+
+- La decisión de reconciliar es una función pura en `src/lib/recipeLinks.ts` (probada sin DOM) en lugar de lógica repartida en efectos: el efecto solo la aplica y actualiza el ref.
+- No se toca el montaje inicial (ya funcionaba: el estado inicial se lee de la URL) ni el comportamiento con id desconocido o ausente (se abre la primera receta y la URL se corrige, como en la C-d).
+- No se toca: generador, catálogo, precios, modos de vida, días libres, localStorage existente, onboarding, tachado, esqueletos, modo cocina, exportar ni el anillo (el «100% del objetivo» recortado por abajo sigue fuera, como estaba previsto).
+- La vista móvil sigue sin verificarse (ventana fija en 1920 px); la comprobación visual en escritorio queda para después de la subida (enlace profundo al cargar/recargar y al navegar dentro de la SPA, «Cancelar» cerrando el selector).
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Verificación visual tras la subida (enlace profundo y «Cancelar»).
+- El onboarding en instalación nueva, los esqueletos en Inicio y la descarga .csv siguen sin verificar visualmente (falta de contexto separado / ventana fija en 1920 px).
+
+### Estado del proyecto
+
+- Pieza [0031] lista en local, pendiente de subir con la aprobación de David. El plan no se mueve respecto a [0030] (Pasivo 2150,7 kcal, 206,03 €). Tests 221/221 en verde (207 + 14 nuevos) y build OK. Medidas en `~/workspace/alimentacion-0031/medidas-0031.txt`.
+
+---
+
 ## [0030] 2026-12-09 - feat: nivel B, flujo (onboarding, cambiar con vista previa, panel lateral de Recetas, tachado en Compras, esqueletos, modo cocina, exportar)
 
 ### Contexto previo

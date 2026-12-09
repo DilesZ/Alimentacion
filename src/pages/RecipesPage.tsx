@@ -6,7 +6,8 @@ import { formatNumber, ingredientsToNutrients } from "../lib/nutrition";
 import { getRecipeCardArt } from "../lib/recipeArt";
 import {
   RECIPE_DETAIL_PARAM,
-  recipeDetailIdFromSearchParams
+  recipeDetailIdFromSearchParams,
+  reconcileRecipeSelection
 } from "../lib/recipeLinks";
 import { getVerifiedVideoId, youtubePrivacyEmbedUrl } from "../lib/recipeMedia";
 
@@ -175,14 +176,37 @@ export default function RecipesPage() {
     }
   }, [selectedRecipeId]);
 
-  // [0026-C-d] La URL sigue a la receta elegida (replace: no ensucia el
-  // historial), así que el detalle es compartible y recargar no lo
-  // pierde. Solo se escribe cuando difiere, para no entrar en bucle.
+  // [0031] La URL y la selección se reconcilian en un solo efecto, en
+  // los dos sentidos (ver reconcileRecipeSelection en
+  // src/lib/recipeLinks.ts). La C-d solo leía ?receta= al montar y solo
+  // escribía la URL desde el estado, así que al navegar dentro de la
+  // SPA a otro ?receta= la página ya estaba montada y el detalle se
+  // quedaba en la receta anterior. El ref recuerda el último id visto
+  // en la URL para no confundir una navegación con un cambio propio; la
+  // URL solo se escribe con replace cuando difiere, para no entrar en
+  // bucle ni ensuciar el historial. Un id desconocido o ausente no
+  // cambia la selección: la URL vuelve a reflejar la receta elegida,
+  // como antes.
+  const lastUrlIdRef = useRef<string | null>(deepLinkedId);
   useEffect(() => {
-    if (searchParams.get(RECIPE_DETAIL_PARAM) !== selectedRecipeId) {
-      setSearchParams({ [RECIPE_DETAIL_PARAM]: selectedRecipeId }, { replace: true });
+    const urlId = recipeDetailIdFromSearchParams(searchParams, recipeIds);
+    const decision = reconcileRecipeSelection({
+      urlId,
+      lastUrlId: lastUrlIdRef.current,
+      urlParam: searchParams.get(RECIPE_DETAIL_PARAM),
+      selectedId: selectedRecipeId
+    });
+    lastUrlIdRef.current = urlId;
+    if (decision.action === "select") {
+      // En móvil el detalle queda debajo de la lista: bajar hasta él,
+      // como al entrar con enlace profundo (C-d).
+      userPickedRef.current = true;
+      setSelectedRecipeId(decision.id);
+    } else if (decision.action === "write-url") {
+      lastUrlIdRef.current = decision.id;
+      setSearchParams({ [RECIPE_DETAIL_PARAM]: decision.id }, { replace: true });
     }
-  }, [selectedRecipeId, searchParams, setSearchParams]);
+  }, [searchParams, selectedRecipeId, recipeIds, setSearchParams]);
 
   // [0026-C-c] Solo se muestra vídeo si el ID está verificado
   // (src/lib/recipeMedia.ts). Hoy ningún ID lo está (el único del

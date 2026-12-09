@@ -14,6 +14,22 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0031] 2026-12-09 - fix: el enlace profundo ?receta= sigue a la URL también después del montaje; «Cancelar» en la vista previa cierra el selector
+
+### Contexto previo
+
+La comprobación visual en escritorio (1920 px) tras la subida de la [0030] (head de main `cdf20677`, 207 tests) confirmó casi todo el nivel B, pero dejó 2 defectos: (1) el enlace profundo `?receta=` no funciona al cargar/recargar — abrir `/recetas?receta=breakfast-yogurt` abría el detalle de breakfast-milk aunque la URL dijera breakfast-yogurt (regresión de la C-d, donde funcionaba); (2) «Cancelar» en la vista previa no cierra el selector, vuelve a la lista de candidatas y hay que pulsar «Cerrar» aparte. David aprobó corregirlos como [0031] el 2026-12-09 a las 11:41 CET. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `cdf20677` ([0030]).
+
+### Diseño elegido
+
+- **Enlace profundo en los dos sentidos** (`src/lib/recipeLinks.ts`, `src/pages/RecipesPage.tsx`): la decisión de reconciliar URL y selección es una función pura, `reconcileRecipeSelection` (`select` / `write-url` / `none`), aplicada por un solo efecto con `lastUrlIdRef`. Causa raíz: la C-d solo leía `?receta=` al montar (estado inicial) y solo escribía la URL desde el estado; al navegar dentro de la SPA a otro `?receta=` con la página ya montada, el detalle se quedaba en la receta anterior y la URL se reescribía con la selección vieja. La carga nueva ya funcionaba (reproducida con jsdom en la verificación local: montaje y App completa muestran breakfast-yogurt); el defecto estaba en la navegación con la página montada, reproducido también con jsdom (el detalle se quedaba en breakfast-milk). Un id desconocido o ausente no cambia la selección y la URL se corrige con la receta elegida, como en la C-d.
+- **«Cancelar» cierra el selector** (`src/pages/HomePage.tsx`, `src/pages/CalendarPage.tsx`): el `onCancel` del panel de vista previa ahora limpia la candidata y cierra el selector (`setSwapTarget(null)`), igual que «Cerrar». En Calendario, el «Cancelar» de debajo del selector se oculta mientras se ve la vista previa, para no duplicarlo. Sin cambiar el comportamiento de «Cambiar por esta».
+- No se toca: generador, catálogo, precios, modos de vida, días libres, localStorage existente, onboarding, tachado, esqueletos, modo cocina, exportar ni el anillo (el «100% del objetivo» recortado por abajo sigue fuera).
+
+### Medido
+
+Sin días libres el plan no se mueve respecto a [0030] (Pasivo 2150,7 kcal, 206,03 €; resto de modos y vegano-Pasivo idénticos). BK día 1 intacto (día 1 en 2622 kcal, resto de comidas iguales al base) y al quitarlo el mes vuelve exacto día a día. Tests 221/221 en verde (207 + 14 nuevos: 11 en `recipeLinks.test.ts` y 3 en `swapCancel.test.ts`) y build OK. Medidas en `~/workspace/alimentacion-0031/medidas-0031.txt`.
+
 ## [0030] 2026-12-09 - feat: nivel B, flujo (onboarding, cambiar con vista previa, panel lateral de Recetas, tachado en Compras, esqueletos, modo cocina, exportar)
 
 ### Contexto previo
