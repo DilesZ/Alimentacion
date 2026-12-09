@@ -54,6 +54,65 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0028] 2026-12-09 - fix: el «·» ya no encabeza la segunda línea en los heroes y las tarjetas de Recetas; las píldoras de preferencias de «Configura tu plan» vuelven a tamaño normal
+
+### Contexto previo
+
+La comprobación visual en escritorio (1920 px) tras la subida de la [0027] (head de main `75ef17c8`, 168 tests) confirmó casi todo el nivel A, pero dejó 2 defectos: (1) el «·» seguía encabezando la segunda línea en el hero de Inicio («· Mediterránea · Rápido»), en las tarjetas de Recetas («· 0,42 € por porción») y en el hero de Calendario («· Hoy es el día 1»); (2) en el panel «Configura tu plan» las 4 píldoras de preferencias se veían enormes, solapadas y con las etiquetas cortadas («Rá…», «Veg…»), con el botón «Generar nuevo plan» desproporcionado. David aprobó corregirlos como [0028] el 2026-12-09 a las 10:48 CET. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `75ef17c8` ([0027]).
+
+### Cambios realizados
+
+- Archivo: `src/styles.css`
+- Tipo de cambio: edicion
+- Detalle tecnico: Defecto 1: se quitan las dos reglas `::before` con `content: "·\00A0"` (`.meta-line > * + *::before` y `.hero-kicker > * + *::before`) y se actualizan sus comentarios. La separación de las líneas de metadatos la hace solo el `gap` (10 px en `.meta-line`, 6 px en `.hero-kicker`), como ya hacían las filas de Inicio. Defecto 2: la regla de tamaño de los campos del formulario excluye casillas y radios (`.form-group input:not([type="checkbox"]):not([type="radio"])`, igual en `.field input`); y `.form-grid > .btn { justify-self: start; }` para que el botón «Generar nuevo plan» mida su contenido en vez de estirarse a toda su celda de rejilla.
+
+- Archivo: `test/metaLine.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: el test que exigía el `::before` con «·» ahora exige lo contrario (que no exista en `.meta-line` ni en `.hero-kicker`) y se añade un test que prohíbe cualquier `::before` con «·» en el CSS. Total del archivo: 4 tests.
+
+- Archivo: `test/configForm.test.ts` (nuevo)
+- Tipo de cambio: alta
+- Detalle tecnico: 4 tests nuevos: la regla de tamaño del formulario excluye casillas y radios; `.form-grid > .btn` con `justify-self: start`; preferencias y restricciones comparten la misma píldora (`.chip`); `.chip` no fija ancho ni recorta el texto.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0028] con las dos causas raíz, el diseño elegido y las medidas; la técnica corrige el párrafo A8 y añade la sección de la [0028]; el README dice ahora que las líneas de metadatos se separan solo con el espacio del CSS, sin glifo «·».
+
+### Razones del cambio
+
+- Defecto 1: el separador `::before` con «·» de la A8 viajaba pegado al dato siguiente, así que al partir la línea el «·» encabezaba la segunda. La A8 lo puso «solo entre elementos» creyendo que eso bastaba, pero en CSS no hay forma de que un separador pegado a un dato desaparezca justo cuando ese dato abre una línea nueva: la única separación que no cuelga es el `gap`.
+- Defecto 2: la regla `.form-group input` (width 100%, min-height 44 px, padding) alcanzaba a los checkbox dentro de las etiquetas `.chip` del fieldset de preferencias (el fieldset lleva clase `form-group`) y la casilla se hinchaba hasta hacer la píldora enorme. Las píldoras de restricciones no lo sufrían porque están en la `.toolbar`, fuera de cualquier `.form-group`. El botón se estiraba porque es hijo directo de la rejilla `.form-grid`.
+
+### Problemas resueltos
+
+- El «·» encabezando la segunda línea en los heroes de Inicio y Calendario y en las tarjetas de Recetas.
+- Las píldoras de preferencias enormes, solapadas y con etiquetas cortadas en «Configura tu plan», y el botón «Generar nuevo plan» desproporcionado.
+
+### Decisiones tecnicas tomadas
+
+- Las líneas de metadatos pierden el glifo «·» entre datos y quedan separadas solo por el espacio del gap. Es un cambio visible (las líneas ya no llevan «·» entre datos), aceptado como contrapartida de que ninguna línea pueda empezar ni terminar con un separador suelto; es el mismo patrón que ya usan las filas de Inicio y que David ya vio en vivo.
+- El arreglo es solo CSS: no se toca el marcado de las páginas (los spans de `.meta-line` y `.hero-kicker` siguen igual) ni el formulario (el fieldset y las etiquetas `.chip` siguen igual).
+- El «·» que queda en el código es solo prosa de avisos, etiquetas de `<option>` y el `groupLabel` de Compras (que se calcula pero no se renderiza): se revisaron y se dejan como están.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subir la [0028] en un solo envío (una tarjeta) cuando David lo apruebe, verificar despliegue y archivos servidos, y hacer la comprobación visual en escritorio (heroes, tarjetas de Recetas, panel «Configura tu plan»).
+- Después de validar la [0028], el nivel B (flujo) sigue pendiente.
+
+### Estado del proyecto
+
+- La [0028] está lista en local, probada y medida, sin subir. El plan no se mueve respecto a [0027].
+
+---
+
 ## [0027] 2026-12-09 - feat: nivel A, pulido de intuición y profesionalidad (anillo con lo que queda, «qué toca ahora», tira por semanas, confirmación al regenerar, preferencias, cobertura con contenido, «·» definitivo, huecos de escritorio, pie y accesibilidad)
 
 ### Contexto previo

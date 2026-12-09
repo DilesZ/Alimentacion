@@ -1,13 +1,20 @@
 // Tests de las líneas de metadatos sin «·» suelto (src/styles.css,
-// src/pages/*.tsx) [0027-A8].
+// src/pages/*.tsx) [0027-A8] [0028].
 //
 // El defecto H11 (el «·» colgando al final de línea o encabezando la
 // siguiente) se corrigió en [0023] con .meta-item y nowrap, pero el
 // separador seguía en el texto y podía encabezar la segunda línea. En
-// [0027] el separador lo pone el CSS (::before solo entre elementos) y
-// el texto ya no lleva «·». Como es marcado + CSS y no hay DOM en estos
-// tests, la regresión se vigila en el código: el patrón viejo no puede
-// volver a aparecer y el nuevo existe en el CSS.
+// [0027] el separador lo ponía el CSS (::before solo entre elementos)
+// y el texto ya no llevaba «·», pero el separador viajaba pegado al
+// dato siguiente y al partir la línea encabezaba la segunda («·
+// Mediterránea · Rápido» en el hero de Inicio, «· 0,42 € por porción»
+// en las tarjetas de Recetas y «· Hoy es el día 1» en el hero de
+// Calendario, visto en la comprobación visual de [0027] a 1920 px).
+// En [0028] no hay separador con glifo en .meta-line ni en
+// .hero-kicker: la separación la hace el gap, como en las filas de
+// Inicio. Como es marcado + CSS y no hay DOM en estos tests, la
+// regresión se vigila en el código: el patrón viejo no puede volver a
+// aparecer.
 //
 // Lo que SÍ puede llevar «·»: comentarios del código, las etiquetas de
 // los <option> de «Comer fuera» (un option no admite marcado) y la
@@ -41,10 +48,30 @@ describe("metaLine", () => {
     assert.doesNotMatch(read("src/styles.css"), /\.meta-item\s*\{/, "styles.css aún define .meta-item");
   });
 
-  it("el CSS define .meta-line con separador ::before solo entre elementos", () => {
+  it("el CSS define .meta-line con flex y gap, sin separador ::before con «·»", () => {
     const css = read("src/styles.css");
     assert.match(css, /\.meta-line\s*\{[^}]*display:\s*flex/, "falta .meta-line con display flex");
-    assert.match(css, /\.meta-line\s*>\s*\*\s*\+\s*\*\s*::before\s*\{[^}]*content:\s*"·/, "falta el ::before con «·» entre elementos");
+    assert.match(css, /\.meta-line\s*\{[^}]*gap:/, "falta el gap de .meta-line");
+    // [0028] El ::before con «·» viajaba pegado al dato siguiente y
+    // encabezaba la segunda línea al partir: no puede volver.
+    assert.doesNotMatch(
+      css,
+      /\.meta-line\s*>\s*\*\s*\+\s*\*\s*::before\s*\{[^}]*content:\s*"·/,
+      ".meta-line aún pone el «·» con ::before"
+    );
+    assert.doesNotMatch(
+      css,
+      /\.hero-kicker\s*>\s*\*\s*\+\s*\*\s*::before\s*\{[^}]*content:\s*"·/,
+      ".hero-kicker aún pone el «·» con ::before"
+    );
+  });
+
+  it("ninguna línea de metadatos usa separador con glifo en el CSS", () => {
+    const css = stripComments(read("src/styles.css"));
+    // Los únicos ::before con «·» que existían eran los de .meta-line
+    // y .hero-kicker: si aparece otro, es el mismo defecto en otro
+    // sitio y hay que quitarlo, no añadirlo.
+    assert.doesNotMatch(css, /::before\s*\{[^}]*content:\s*"·/, "hay un ::before con «·» en el CSS");
   });
 
   it("en el marcado de las páginas el «·» solo queda en <option> y en prosa de avisos", () => {

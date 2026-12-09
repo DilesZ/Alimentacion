@@ -14,6 +14,22 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0028] 2026-12-09 - fix: el «·» ya no encabeza la segunda línea en los heroes y las tarjetas de Recetas; las píldoras de preferencias de «Configura tu plan» vuelven a tamaño normal
+
+### Contexto previo
+
+La comprobación visual en escritorio (1920 px) tras la subida de la [0027] (head de main `75ef17c8`, 168 tests) confirmó casi todo el nivel A, pero dejó 2 defectos: (1) el «·» seguía encabezando la segunda línea en el hero de Inicio («· Mediterránea · Rápido»), en las tarjetas de Recetas («· 0,42 € por porción») y en el hero de Calendario («· Hoy es el día 1»); (2) en el panel «Configura tu plan» las 4 píldoras de preferencias se veían enormes, solapadas y con las etiquetas cortadas («Rá…», «Veg…»), con el botón «Generar nuevo plan» desproporcionado. David aprobó corregirlos como [0028] el 2026-12-09 a las 10:48 CET. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `75ef17c8` ([0027]).
+
+### Diseño elegido
+
+- **Defecto 1 — «·» al partir la línea** (`src/styles.css`): se quita el separador `::before` con «·» de `.meta-line` y de `.hero-kicker`. Causa raíz: el separador viajaba pegado al dato siguiente, así que al partir la línea el «·» encabezaba la segunda; la A8 lo puso «solo entre elementos» creyendo que eso bastaba, pero en CSS no hay forma de que un separador pegado a un dato desaparezca justo cuando ese dato abre una línea nueva. La única separación que no cuelga es el `gap`: es el mismo patrón que ya usan las filas de Inicio ([0026-C-d], sin glifo entre datos). Las líneas de metadatos pierden el glifo «·» entre datos y quedan separadas solo por el espacio del gap. El cambio es solo CSS y arregla de una vez todos los sitios que usan `.meta-line` y `.hero-kicker` (heroes de Inicio y Calendario, tarjetas de Recetas, candidatas de «Cambiar», Compras, pie). Revisado: el «·» que queda en el código es solo prosa de avisos, etiquetas de `<option>` y el `groupLabel` de Compras (que se calcula pero no se renderiza).
+- **Defecto 2 — píldoras de preferencias enormes** (`src/styles.css`): la regla de tamaño de los campos del formulario (`.form-group input`: `width: 100%`, `min-height: 44px`, `padding`) alcanzaba también a los checkbox dentro de las etiquetas `.chip` del fieldset de preferencias (el fieldset lleva clase `form-group`), así que la casilla se hinchaba y la píldora crecía con ella. Las píldoras de restricciones no lo sufrían porque no están dentro de ningún `.form-group`. Ahora la regla excluye casillas y radios (`input:not([type="checkbox"]):not([type="radio"])`) y la casilla vuelve a su tamaño nativo: la píldora mide su contenido, igual que las de restricciones. Además, el botón «Generar nuevo plan» es hijo directo de la rejilla `.form-grid` y se estiraba a todo el ancho de su celda; ahora lleva `justify-self: start` y mide su contenido.
+- No se toca: generador, catálogo, precios, modos de vida, días libres, localStorage existente, resto de la [0027] ni el nivel B.
+
+### Medido
+
+Sin días libres el plan no se mueve respecto a [0027] (Pasivo 2150,7 kcal, 206,03 €; resto de modos y vegano-Pasivo idénticos). BK día 1 intacto (día 1 en 2622 kcal, resto de comidas iguales al base) y al quitarlo el mes vuelve exacto día a día. Tests 173/173 en verde (168 + 5 nuevos: 1 en `metaLine.test.ts` y 4 en `configForm.test.ts`) y build OK. Medidas en `~/workspace/alimentacion-0028/medidas-0028.txt`.
+
 ## [0027] 2026-12-09 - feat: nivel A, pulido de intuición y profesionalidad (anillo con lo que queda, «qué toca ahora», tira por semanas, confirmación al regenerar, preferencias, cobertura con contenido, «·» definitivo, huecos de escritorio, pie y accesibilidad)
 
 ### Contexto previo

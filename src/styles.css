@@ -431,16 +431,22 @@ ul, ol { overflow-wrap: break-word; }
   color: var(--color-muted);
 }
 /* [0027-A8] Líneas de metadatos: cada dato en su span, sin «·» en el
-   texto. El separador lo pone ::before solo ENTRE elementos (el primero
-   no lleva), así que la línea solo parte entre datos completos y el «·»
-   nunca queda colgando al final de línea ni encabezando la siguiente.
+   texto. [0028] SIN separador con glifo: el ::before con «·» solo entre
+   elementos (el primero no lleva) parecía arreglarlo, pero el separador
+   viaja pegado al dato siguiente, así que al partir la línea el «·»
+   encabezaba la segunda («· Mediterránea · Rápido» en el hero de
+   Inicio, «· 0,42 € por porción» en las tarjetas de Recetas y «· Hoy es
+   el día 1» en el hero de Calendario, visto en la comprobación visual
+   de [0027] a 1920 px). En CSS no hay forma de que un separador pegado
+   a un dato desaparezca justo cuando ese dato abre una línea nueva: la
+   única separación que no cuelga es el gap. Es el mismo patrón que ya
+   usan las filas de Inicio ([0026-C-d], sin glifo entre datos).
    Sustituye al .meta-item con nowrap de [0023], que solo movió el
    problema a la segunda línea. Variante --inline para metadatos dentro
    de otro texto (títulos, enlaces, pastillas): no rompe el flujo. */
 .meta-line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .meta-line--inline { display: inline-flex; }
 .meta-line > * { white-space: nowrap; }
-.meta-line > * + *::before { content: "·\00A0"; color: var(--color-muted); }
 .meal-card__actions, .recipe-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .meal-grid, .recipes-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 /* [0011] auto-fill con mínimo 280px: a 1280px de ancho caben 4 columnas y
@@ -622,10 +628,25 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   gap: 16px;
 }
 .form-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+/* [0028] El botón del formulario es hijo directo de la rejilla y, como
+   todo ítem de grid, se estiraba a todo el ancho de su celda
+   («Generar nuevo plan» como bloque desproporcionado a 1920 px, visto
+   en la comprobación visual de [0027]). Con justify-self: start mide
+   su contenido, como un botón normal. */
+.form-grid > .btn { justify-self: start; }
 .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .form-group label, .field label { font-size: 0.88rem; font-weight: 600; color: var(--color-ink-soft); }
-.form-group input, .form-group select,
-.field input, .field select,
+/* [0028] Las casillas y los radios NO llevan el tamaño de campo de
+   texto: la regla les daba width: 100%, min-height: 44px y padding,
+   y dentro de las píldoras de preferencias del fieldset.form-group el
+   checkbox se hinchaba hasta hacer la píldora enorme, solapada y con
+   la etiqueta cortada («Rá…», «Veg…» a 1920 px, visto en la
+   comprobación visual de [0027]). Las píldoras de restricciones no lo
+   sufrían porque no están dentro de ningún .form-group. Con :not() la
+   casilla vuelve a su tamaño nativo y la píldora mide su contenido,
+   igual que las de restricciones. */
+.form-group input:not([type="checkbox"]):not([type="radio"]), .form-group select,
+.field input:not([type="checkbox"]):not([type="radio"]), .field select,
 .input, .select {
   width: 100%;
   min-width: 0;
@@ -2063,13 +2084,14 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
    ========================================================================== */
 
 /* --- A8: la pastilla del hero también envuelve entre datos --------------
-   .hero-kicker ya es inline-flex con gap: aquí solo se le deja envolver
-   y se le da el mismo separador ::before entre datos que a .meta-line.
-   Sin esto, «HOY · MARTES, 8 DE DICIEMBRE DE 2026 · TU PLAN MENSUAL»
-   podía partir tras un «·» en móvil. */
+   .hero-kicker ya es inline-flex con gap: aquí solo se le deja envolver.
+   [0028] SIN separador ::before con «·»: igual que en .meta-line, el
+   separador viajaba pegado al dato siguiente y encabezaba la segunda
+   línea al partir («· Hoy es el día 1» en el hero de Calendario, visto
+   en la comprobación visual de [0027] a 1920 px). La separación la hace
+   el gap, como en las filas de Inicio. */
 .hero-kicker { flex-wrap: wrap; }
 .hero-kicker > * { white-space: nowrap; }
-.hero-kicker > * + *::before { content: "·\00A0"; }
 
 /* --- A8: el detalle de gramos de Compras es flex aunque su regla base
    (.cart-row__name small) lo ponga en block: sin flex, el ::before

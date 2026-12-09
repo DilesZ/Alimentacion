@@ -115,6 +115,7 @@ En el pie de página (abajo del todo, en las 4 vistas) está `Copia de seguridad
 - Resumen economico del mes (coste total estimado).
 - Cobertura nutricional media del plan, con los 3 nutrientes a vigilar visibles sin desplegar.
 - Detalle del dia seleccionado, con sus 4 comidas (desayuno, comida, merienda y cena) y sus recetas, y su fecha real («martes, 8 de diciembre de 2026»).
+- Las líneas de datos (días, personas, coste, preferencias, minutos, kcal, precio) separan los datos solo con espacios: ninguna línea empieza ni termina con un separador suelto al partir en dos líneas.
 - El pie de página dice de qué plan se trata (del primer al último día del ciclo) y enlaza a la configuración.
 - Todas las recetas se cocinan en airfryer: cada paso indica la temperatura en °C y los minutos. El desayuno es ligero (unas 150-200 kcal), pensado para quien apenas toma nada por la mañana.
 - Cobertura por nutriente con barras simples y porcentajes frente al objetivo (no son graficos de recharts ni hay una tabla de validacion como tal).
