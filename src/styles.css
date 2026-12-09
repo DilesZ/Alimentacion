@@ -244,7 +244,18 @@ ul, ol { overflow-wrap: break-word; }
    ========================================================================== */
 
 .ring {
-  --ring-size: 180px;
+  /* [0033] 192px (antes 180px): el texto del anillo tiene 4 líneas
+     («+8» + la etiqueta, que parte en 2 + «2158 / 2150 kcal» + «100%
+     del objetivo», ~86px de alto en una caja de 124px de ancho) y el
+     círculo interior del trazo solo dejaba ~62px de alto a ese ancho,
+     así que las esquinas de la última línea caían sobre el trazo y el
+     «100% del objetivo» se veía pegado/cortado por el borde inferior
+     (comprobaciones visuales de [0029] y [0032] a 1920 px). Con 192px
+     el radio interior pasa de 69,3px a 73,9px y, con la tipografía
+     ajustada de abajo, la esquina de la última línea queda ~5,7px
+     dentro del trazo (modelo de anchura 0,5em por carácter, ver
+     test/ringHero.test.ts). Solo tamaño: el cálculo no cambia. */
+  --ring-size: 192px;
   width: var(--ring-size);
   height: var(--ring-size);
   border-radius: 50%;
@@ -254,9 +265,15 @@ ul, ol { overflow-wrap: break-word; }
 /* [0012] SVG y texto comparten la misma celda de la rejilla: antes el grid los
    ponía en dos filas dentro de 180 px y "131%" se solapaba con "2808/2150 kcal". */
 .ring svg { grid-area: 1 / 1; width: 100%; height: 100%; display: block; }
-.ring__value { grid-area: 1 / 1; margin: 0; max-width: 124px; text-align: center; line-height: 1.15; }
-.ring__value strong { display: block; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; }
-.ring__value span { display: block; font-size: 0.85rem; color: var(--color-muted); font-weight: 600; }
+/* [0033] Tipografía ajustada para que el bloque quepa dentro del
+   círculo con margen: el número grande baja de 1,9rem a 1,7rem, las
+   líneas pequeñas de 0,85rem a 0,8rem (la última, «% del objetivo», a
+   0,78rem, que es la que tocaba el trazo) y el interlineado de 1,15
+   a 1,1. El texto no cambia y el cálculo del anillo tampoco. */
+.ring__value { grid-area: 1 / 1; margin: 0; max-width: 124px; text-align: center; line-height: 1.1; }
+.ring__value strong { display: block; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; }
+.ring__value span { display: block; font-size: 0.8rem; color: var(--color-muted); font-weight: 600; }
+.ring__value span:last-child { font-size: 0.78rem; }
 
 .macro-bar { display: grid; gap: 6px; }
 .macro-bar__label {
@@ -852,7 +869,7 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   .stat-grid, .meal-grid, .recipes-grid, .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .section-card, .form-card { padding: 16px; }
-  .ring { --ring-size: 160px; }
+  .ring { --ring-size: 180px; } /* [0033] antes 160px: mismo motivo que en escritorio (el bloque de 4 líneas no cabía en el círculo interior de 61,6px de radio); con 180px el radio interior es 69,3px y la última línea queda dentro con ~1px de margen en el modelo conservador (~3px con anchuras reales). */
   .cart-row { flex-wrap: wrap; gap: 8px 12px; }
   /* [0011] Toolbar en móvil: controles a ancho completo, nunca diminutos;
      buscador y selects mantienen 48px de alto. */
@@ -1038,8 +1055,8 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
 
 /* --- Móvil (<=640px) ------------------------------------------------------
    La tarjeta del día se apila: anillo centrado arriba, macros debajo a
-   ancho completo. El anillo ya baja a 160px por la regla existente
-   `.ring { --ring-size: 160px; }` de este breakpoint. La tira de días
+   ancho completo. El anillo ya baja a 180px por la regla existente
+   `.ring { --ring-size: 180px; }` de este breakpoint ([0033], antes 160px). La tira de días
    sigue siendo flex con scroll horizontal; sus chips conservan
    min-width: 44px y centrado por la regla existente. */
 @media (max-width: 640px) {
@@ -2100,6 +2117,24 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
    el gap, como en las filas de Inicio. */
 .hero-kicker { flex-wrap: wrap; }
 .hero-kicker > * { white-space: nowrap; }
+
+/* --- [0033] Separador visible entre la fecha y «Tu plan mensual» -----
+   En el hero de Inicio la pastilla se leía junta («HOY MIÉRCOLES, 9 DE
+   DICIEMBRE DE 2026 TU PLAN MENSUAL», comprobación visual de [0032] a
+   1920 px): los 3 spans llevan el mismo estilo y solo los separaba el
+   gap de 6px, así que la fecha y la etiqueta parecían una sola frase.
+   La última span (la etiqueta) lleva ahora una divisoria a su
+   izquierda con su propio padding: el separador viaja pegado a la
+   etiqueta (es su borde, no un glifo ::before), así que nunca puede
+   quedar suelto al principio de una línea (lección de [0028]).
+   Solo afecta al hero de página (.page-hero): la pastilla de
+   Onboarding («Empezamos tu plan» / «Paso X de 3», dentro de
+   .section-card.onboarding) no se toca, y las pastillas de texto
+   plano de Calendario, Recetas y Compras no tienen spans. */
+.page-hero .hero-kicker > span:last-child {
+  border-left: 1px solid var(--color-border-strong);
+  padding-left: 8px;
+}
 
 /* --- A8: el detalle de gramos de Compras es flex aunque su regla base
    (.cart-row__name small) lo ponga en block: sin flex, el ::before

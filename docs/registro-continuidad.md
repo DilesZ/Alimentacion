@@ -114,6 +114,30 @@ La [0031] quedó en main (head `c7d5ea98`, UN solo envío grande por espejo) y e
 
 ---
 
+## [0033] 2026-12-09 - fix: el «100% del objetivo» ya no se corta por el anillo y la pastilla del hero separa la fecha de «Tu plan mensual»
+
+### Contexto previo
+
+La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (228 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó la secuencia completa del historial, sin regresiones y con el plan sin moverse, pero dejó 2 defectos menores: el texto «100% del objetivo» dentro del anillo queda pegado al borde inferior del círculo y se ve cortado por el trazo (ya observado en la comprobación de [0029]), y la pastilla superior del hero de Inicio se lee junta («HOY MIÉRCOLES, 9 DE DICIEMBRE DE 2026 TU PLAN MENSUAL», sin separador visible entre la fecha y «TU PLAN MENSUAL»). David pidió seguir el 2026-12-09 a las 12:19 CET. Base: main HEAD `b49cde26` ([0032]).
+
+### Cambios realizados
+
+- Archivo: `src/styles.css`
+- Tipo de cambio: edicion
+- Detalle tecnico: anillo de `--ring-size: 180px` a `192px` (y de `160px` a `180px` en el `@media (max-width: 640px)`), con el comentario del `@media` actualizado. Tipografía del valor ajustada: `.ring__value` con `line-height: 1,1` (antes 1,15), `strong` con `font-size: 1,7rem` (antes 1,9rem), `span` con `0,8rem` (antes 0,85rem) y `span:last-child` con `0,78rem`. Causa raíz: el bloque de texto tiene 4 líneas (~86px de alto en una caja de 124px de ancho) y el círculo interior del trazo (radio 77 en viewBox 200, trazo 14) solo dejaba ~62px de alto a ese ancho con el anillo de 180px, así que las esquinas de la última línea caían sobre el trazo. Con el modelo conservador (0,5em por carácter), la esquina más alejada queda a 68,2px del centro: 5,7px dentro del trazo en escritorio y 1,1px en móvil. El texto y el cálculo del anillo no cambian.
+
+- Archivo: `src/styles.css`
+- Tipo de cambio: edicion
+- Detalle tecnico: regla nueva `.page-hero .hero-kicker > span:last-child` con `border-left: 1px solid var(--color-border-strong)` y `padding-left: 8px`. Causa raíz: los 3 spans del hero de Inicio llevaban el mismo estilo y solo los separaba el gap de 6px, así que la fecha y la etiqueta parecían una sola frase. El separador es el borde de la propia span, así que viaja pegado a la etiqueta y nunca puede quedar suelto al principio de una línea (lección de [0028]: nada de `::before` con «·»). El ámbito `.page-hero` deja fuera la pastilla de Onboarding (dentro de `.section-card.onboarding`) y las pastillas de texto plano de Calendario, Recetas y Compras no tienen spans.
+
+- Archivo: `test/ringHero.test.ts`
+- Tipo de cambio: nuevo
+- Detalle tecnico: 7 tests nuevos en dos describes. «ring [0033]»: el anillo es 192px en escritorio y 180px en móvil; la tipografía es más compacta (número ≤ 1,75rem, líneas ≤ 0,8rem, última más pequeña, interlineado ≤ 1,1); la geometría del bloque (valores leídos del CSS real, líneas reales del día 1 Pasivo por encima del objetivo, modelo de 0,5em por carácter con greedy por palabras) deja las esquinas dentro del trazo en los dos tamaños con ≥ 1px de margen; el texto del anillo no cambia. «hero kicker [0033]»: la regla de la divisoria existe con `border-left` y `padding-left`, aparece una sola vez y con ámbito `.page-hero`, no hay `::before` con «·» en el kicker y el hero de Inicio sigue teniendo sus 3 datos con la etiqueta al final.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
+
 ## [0031] 2026-12-09 - fix: el enlace profundo ?receta= sigue a la URL también después del montaje; «Cancelar» en la vista previa cierra el selector
 
 ### Contexto previo

@@ -14,6 +14,22 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0033] 2026-12-09 - fix: el «100% del objetivo» ya no se corta por el anillo y la pastilla del hero separa la fecha de «Tu plan mensual»
+
+### Contexto previo
+
+La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (228 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó la secuencia completa del historial (yogur → avena con clic → Atrás al yogur → Adelante a la avena → recarga en avena sigue en avena), sin regresiones y con el plan sin moverse, pero dejó 2 defectos menores: el texto «100% del objetivo» dentro del anillo queda pegado al borde inferior del círculo y se ve cortado por el trazo (ya observado en la comprobación de [0029]), y la pastilla superior del hero de Inicio se lee junta («HOY MIÉRCOLES, 9 DE DICIEMBRE DE 2026 TU PLAN MENSUAL», sin separador visible entre la fecha y «TU PLAN MENSUAL»). David pidió seguir el 2026-12-09 a las 12:19 CET. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `b49cde26` ([0032]).
+
+### Diseño elegido
+
+- **Anillo** (`src/styles.css`): el texto del anillo tiene 4 líneas («+8» + la etiqueta, que parte en 2 + «2158 / 2150 kcal» + «100% del objetivo», ~86px de alto en una caja de 124px de ancho) y el círculo interior del trazo (radio 77 en un viewBox de 200, trazo de 14) solo dejaba ~62px de alto a ese ancho con el anillo de 180px, así que las esquinas de la última línea caían sobre el trazo. Arreglo solo CSS: anillo de 192px en escritorio (180px en móvil, antes 160px) y tipografía ajustada (número grande de 1,9rem a 1,7rem, líneas de 0,85rem a 0,8rem, última línea a 0,78rem, interlineado de 1,15 a 1,1). Con el modelo conservador de anchura (0,5em por carácter, ver `test/ringHero.test.ts`), la esquina más alejada queda a 68,2px del centro: 5,7px dentro del trazo en escritorio (radio interior 73,9px) y 1,1px en móvil (radio interior 69,3px). El texto y el cálculo del anillo no cambian.
+- **Pastilla del hero** (`src/styles.css`): los 3 spans del hero de Inicio llevaban el mismo estilo y solo los separaba el gap de 6px, así que la fecha y la etiqueta parecían una sola frase. Arreglo solo presentación: la última span («Tu plan mensual») lleva una divisoria a su izquierda (`border-left` con `var(--color-border-strong)` y `padding-left: 8px`), con ámbito `.page-hero` para no tocar la pastilla de Onboarding («Empezamos tu plan» / «Paso X de 3»). El separador viaja pegado a la etiqueta (es su borde, no un glifo `::before`), así que nunca puede quedar suelto al principio de una línea (lección de [0028]).
+- No se toca: generador, catálogo, precios, modos de vida, días libres, localStorage existente, onboarding, tachado, esqueletos, modo cocina, exportar, historial de Recetas ni el resto de [0030]/[0031]/[0032].
+
+### Medido
+
+Sin días libres el plan no se mueve respecto a [0032] (Pasivo 2150,7 kcal, 206,03 €; resto de modos y vegano-Pasivo idénticos). BK día 1 intacto (día 1 en 2622 kcal, resto de comidas iguales al base) y al quitarlo el mes vuelve exacto día a día. Tests 235/235 en verde (228 + 7 nuevos en `test/ringHero.test.ts`: geometría del anillo y divisoria del hero) y build OK. Medidas en `~/workspace/alimentacion-0033/medidas-0033.txt`.
+
 ## [0032] 2026-12-09 - fix: el botón Atrás en Recetas vuelve a la receta anterior (el clic en una tarjeta crea entrada de historial con push)
 
 ### Contexto previo
