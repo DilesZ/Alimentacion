@@ -1,12 +1,13 @@
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { budgetStatusLabel, usePlanner } from "../app/PlannerProvider";
 import { usePageMeta } from "../app/usePageMeta";
-import { foodMap, mealLabels } from "../data/catalog";
-import { applyOverridesToDays, getAllowedRecipesByMeal, isEatOutRecipe } from "../lib/generator";
+import { mealLabels } from "../data/catalog";
+import { applyOverridesToDays, getAllowedRecipesByMeal } from "../lib/generator";
+import { buildDayRows } from "../lib/dayRows";
+import { recipeDetailUrl } from "../lib/recipeLinks";
 import { dateISOForDay, formatLongDate, formatShortDate, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
 import { getPageIllustration } from "../lib/media";
-import { getEatOutCardArt, getRecipeCardArt } from "../lib/recipeArt";
 import {
   formatNumber,
   ingredientsToNutrients,
@@ -137,6 +138,18 @@ export default function HomePage() {
   // al plan: <= 20 min, <= 5 ingredientes, <= 3,5 €/ración).
   const allowedByMeal = useMemo(() => getAllowedRecipesByMeal(plan.input), [plan.input]);
 
+  // [0026-C-d] Filas compactas del día: el modelo de cada fila
+  // (src/lib/dayRows.ts) se construye sobre el día efectivo, el mismo
+  // que usan el anillo y los totales, así que la fila no puede
+  // desincronizarse de ellos.
+  const dayRows = useMemo(
+    () =>
+      currentDay
+        ? buildDayRows(currentDay, { people: peopleCount, overrides, allowedByMeal })
+        : [],
+    [currentDay, peopleCount, overrides, allowedByMeal]
+  );
+
   const chooseRecipe = (mealType: MealType, recipeId: string) => {
     if (!currentDay) return;
     setOverrides((prev) => ({ ...prev, [`${currentDay.day}:${mealType}`]: recipeId }));
@@ -191,7 +204,8 @@ export default function HomePage() {
     );
   }
 
-  const dayMeals = currentDay.meals;
+  // [0026-C-d] Las comidas del día se leen a través de dayRows
+  // (modelo en src/lib/dayRows.ts), no directamente de currentDay.meals.
 
   return (
     <div className="page">
@@ -363,13 +377,23 @@ export default function HomePage() {
         ))}
       </nav>
 
-      {/* PLAN DEL DÍA — una tarjeta por comida, con su botón Cambiar */}
+      {/* PLAN DEL DÍA — [0026-C-d] filas compactas estilo diario
+          (MyFitnessPal) en vez de 4 tarjetas grandes: una fila por hueco
+          con «nombre · ración · kcal» en primera línea y macros en
+          segunda, con la miniatura de la ilustración de [0026-C-b]. El
+          anillo y los totales del día no cambian; tampoco el plan. La
+          pastilla «Airfryer» no se repite en cada fila (las 68 recetas la
+          llevan): va una sola vez en el subtítulo de la sección. Sin el
+          glifo «·» entre datos: la separación la hace el CSS (flex con
+          gap), así que nada puede quedar colgando al final de línea ni
+          encabezando la siguiente (H11). */}
       <section aria-labelledby="day-plan-title" aria-live="polite">
         <h2 id="day-plan-title">
           {selectedDay === todayDay
             ? "Tu plan de hoy"
             : `Plan del día ${selectedDay} · ${formatShortDate(dateISOForDay(startDate, selectedDay))}`}
         </h2>
+        <p>Todas se cocinan en airfryer. Pulsa el nombre de una receta para ver su detalle.</p>
         {hasOverrides ? (
           <p className="notice" role="status">
             Has cambiado recetas a mano: esos cambios se guardan en este navegador y ya están incluidos en la lista
@@ -382,99 +406,72 @@ export default function HomePage() {
           </p>
         ) : null}
 
-        {/* 4 comidas: rejilla 2x2 (grid-2 existente) para que ninguna quede huérfana en una última fila sola. */}
-        <div className="grid-2">
-        {dayMeals.map((meal) => {
-          const tags = meal.recipe.tags.join(" ").toLowerCase();
-          const isVeg = tags.includes("vegano") || tags.includes("vegan") || tags.includes("vegetariano");
-          const isGlutenFree = tags.includes("sin gluten") || tags.includes("sin_gluten") || tags.includes("gluten-free");
-          const isSwapped = Boolean(overrides[`${currentDay.day}:${meal.mealType}`]);
-          // [0024] Día libre: esta comida es comer fuera (receta sintética).
-          const isEatOut = isEatOutRecipe(meal.recipe);
-          const swapOpen = !isEatOut && swapTarget === meal.mealType;
-          const candidates = (allowedByMeal[meal.mealType] ?? []).filter(
-            (recipe) => recipe.id !== meal.recipe.id
+        <ul className="day-rows">
+        {dayRows.map((row) => {
+          const swapOpen = !row.isEatOut && swapTarget === row.mealType;
+          const hasBadges =
+            row.isVegetarian || row.isGlutenFree || row.isSwapped || row.isEatOut;
+          const candidates = (allowedByMeal[row.mealType] ?? []).filter(
+            (recipe) => recipe.id !== row.recipeId
           );
-          // Nombres de ingredientes visibles (máx. 4): se calculan aquí
-          // para renderizarlos como .meta-item en vez de unirlos con
-          // " · " ([0023], mismo "·" colgando que la línea de metadatos).
-          const ingredientNames = meal.scaledIngredients
-            .slice(0, 4)
-            .map((ing) => foodMap[ing.foodId]?.name)
-            .filter((name): name is string => Boolean(name));
-          const extraIngredients = meal.scaledIngredients.length - 4;
           return (
-            <article key={`${currentDay.day}-${meal.mealType}`} className="meal-card">
-              {/* [0026-C-b] Ilustración de plato: la imagen es decorativa
-                  (el título está justo debajo, así que alt vacío); la de
-                  comer fuera es una bolsa para llevar, no un plato. */}
-              <div className="meal-card__media">
-                <img
-                  src={isEatOut ? getEatOutCardArt(meal.mealType) : getRecipeCardArt(meal.recipe)}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="meal-card__body">
-                {/* [0023] La pastilla "Airfryer" no salía aquí: los badges
-                    se construyen a mano desde booleanos derivados (vegano,
-                    sin gluten) y nunca se renderiza recipe.tags, donde vive
-                    "airfryer". Recetas sí lo muestra porque renderiza los
-                    tags con visibleTags. Se añade una sola vez, si la
-                    receta lleva el tag (las 68 lo llevan). */}
-                <p>
-                  <span className="badge">{mealLabels[meal.mealType]}</span>{" "}
-                  {meal.recipe.tags.includes("airfryer") ? <span className="badge">Airfryer</span> : null}{" "}
-                  {isVeg ? <span className="badge badge--veg">Vegetariano</span> : null}{" "}
-                  {isGlutenFree ? <span className="badge badge--gf">Sin gluten</span> : null}{" "}
-                  {isSwapped ? <span className="badge">Cambiada a mano</span> : null}{" "}
-                  {isEatOut ? <span className="badge">Comer fuera</span> : null}
+            <li key={`${currentDay.day}-${row.mealType}`} className="day-row">
+              {/* Miniatura de la ilustración de plato de [0026-C-b]
+                  (decorativa: el título está justo al lado, alt vacío);
+                  en comer fuera es la bolsa para llevar. */}
+              <img
+                className="day-row__thumb"
+                src={row.art}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="day-row__main">
+                <p className="day-row__line1">
+                  <span className="day-row__slot">{row.slotLabel}</span>{" "}
+                  <Link
+                    className="day-row__title"
+                    to={recipeDetailUrl(row.recipeId)}
+                    aria-label={`Ver el detalle de ${row.title}`}
+                  >
+                    {row.title}
+                  </Link>{" "}
+                  <span className="day-row__serving">{row.servingLabel}</span>{" "}
+                  <span className="day-row__kcal">
+                    {formatNumber(row.caloriesPerPerson)}{"\u00A0"}kcal por persona
+                  </span>
                 </p>
-                <h3>{meal.recipe.title}</h3>
-                {/* [0023] Metadatos en .meta-item (nowrap) con el "·" por
-                    delante de cada dato salvo el primero: en texto corrido
-                    el salto podía caer justo tras un "·" ("15 min · 162
-                    kcal ·"). La línea solo parte ENTRE datos. */}
-                {/* [0024] Comer fuera: sin minutos ni macros (no se
-                    estiman), solo las kcal por persona. */}
-                {isEatOut ? (
-                  <p>
-                    <span className="meta-item">{formatNumber(meal.nutrients.calories / peopleCount)}{"\u00A0"}kcal por persona</span>{" "}
-                    <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>Macros no estimados</span>
+                {row.isEatOut ? (
+                  <p className="day-row__line2">
+                    <span>Macros no estimados</span>
                   </p>
                 ) : (
-                  <p>
-                    <span className="meta-item">{meal.recipe.preparationMinutes}{"\u00A0"}min</span>{" "}
-                    <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.calories / peopleCount)}{"\u00A0"}kcal por persona</span>{" "}
-                    <span className="meta-item"><span aria-hidden="true">·{"\u00A0"}</span>{formatNumber(meal.nutrients.protein / peopleCount)}{"\u00A0"}g de proteína</span>
+                  <p className="day-row__line2">
+                    <span>
+                      Proteína {formatNumber(row.proteinPerPerson)}{"\u00A0"}g
+                    </span>
+                    <span>
+                      Hidratos {formatNumber(row.carbsPerPerson)}{"\u00A0"}g
+                    </span>
+                    <span>
+                      Grasas {formatNumber(row.fatPerPerson)}{"\u00A0"}g
+                    </span>
+                    <span>{row.preparationMinutes}{"\u00A0"}min</span>
                   </p>
                 )}
-                {isEatOut ? (
-                  <p>Sin ingredientes del plan: esta comida no se compra.</p>
-                ) : (
-                  <p>
-                    {ingredientNames.map((name, index) => (
-                      <Fragment key={`${meal.recipe.id}-${index}`}>
-                        {index > 0 ? " " : null}
-                        <span className="meta-item">
-                          {index > 0 ? <span aria-hidden="true">·{"\u00A0"}</span> : null}
-                          {name}
-                        </span>
-                      </Fragment>
-                    ))}
-                    {extraIngredients > 0 ? (
-                      <>
-                        {" "}
-                        <span className="meta-item">
-                          <span aria-hidden="true">·{"\u00A0"}</span>+{extraIngredients} más
-                        </span>
-                      </>
-                    ) : null}
+                {row.isEatOut ? (
+                  <p className="day-row__note">Sin ingredientes del plan: esta comida no se compra.</p>
+                ) : null}
+                {hasBadges ? (
+                  <p className="day-row__badges">
+                    {row.isVegetarian ? <span className="badge badge--veg">Vegetariano</span> : null}{" "}
+                    {row.isGlutenFree ? <span className="badge badge--gf">Sin gluten</span> : null}{" "}
+                    {row.isSwapped ? <span className="badge">Cambiada a mano</span> : null}{" "}
+                    {row.isEatOut ? <span className="badge">Comer fuera</span> : null}
                   </p>
-                )}
-                {isEatOut ? (
+                ) : null}
+                {row.isEatOut ? (
                   <div className="toolbar">
                     <Link className="btn btn--ghost" to="/calendario">
                       Cambiar o quitar en el calendario
@@ -482,29 +479,37 @@ export default function HomePage() {
                   </div>
                 ) : (
                   <div className="toolbar">
-                    {/* [0013 lote A] «Cambiar» usa btn--secondary (definida en
-                        css-fragmento-a.css): caja con borde y contraste
-                        suficiente; btn--ghost quedaba en gris muy claro. */}
+                    {/* [0013 lote A] «Cambiar» usa btn--secondary: caja
+                        con borde y contraste suficiente; btn--ghost
+                        quedaba en gris muy claro. */}
                     <button
                       className="btn btn--secondary"
                       type="button"
-                      onClick={() => setSwapTarget(swapOpen ? null : meal.mealType)}
+                      onClick={() => setSwapTarget(swapOpen ? null : row.mealType)}
                       aria-expanded={swapOpen}
-                      aria-controls={`swap-${meal.mealType}`}
+                      aria-controls={`swap-${row.mealType}`}
                     >
                       {swapOpen ? "Cerrar" : "Cambiar"}
                     </button>
-                    {isSwapped ? (
-                      <button className="btn btn--ghost" type="button" onClick={() => restoreOriginal(meal.mealType)}>
+                    {row.isSwapped ? (
+                      <button className="btn btn--ghost" type="button" onClick={() => restoreOriginal(row.mealType)}>
                         Volver a la original
                       </button>
+                    ) : null}
+                    {/* Comer fuera se sigue marcando en el Calendario
+                        (B3 es nivel B, no esta pieza): desde la fila se
+                        llega al mismo sitio que antes. */}
+                    {row.canEatOut ? (
+                      <Link className="btn btn--ghost" to="/calendario">
+                        Comer fuera
+                      </Link>
                     ) : null}
                   </div>
                 )}
 
                 {swapOpen ? (
-                  <div id={`swap-${meal.mealType}`}>
-                    <h4>Elige otra receta de {mealLabels[meal.mealType].toLowerCase()}</h4>
+                  <div id={`swap-${row.mealType}`}>
+                    <h4>Elige otra receta de {mealLabels[row.mealType].toLowerCase()}</h4>
                     {candidates.length === 0 ? (
                       <div className="empty-state">
                         <p>No hay más recetas disponibles para este hueco con tus restricciones.</p>
@@ -523,13 +528,21 @@ export default function HomePage() {
                               <button
                                 className="recipe-card"
                                 type="button"
-                                onClick={() => chooseRecipe(meal.mealType, candidate.id)}
+                                onClick={() => chooseRecipe(row.mealType, candidate.id)}
                               >
                                 <span>{candidate.title}</span>{" "}
-                                <span>
-                                  {candidate.preparationMinutes}
-                                  {"\u00A0"}min · {formatNumber(nutrients.calories / peopleCount)}
-                                  {"\u00A0"}kcal por persona
+                                {/* Sin «·» entre datos (igual que en las
+                                    filas): flex con gap, la línea solo
+                                    parte entre datos completos. */}
+                                <span className="day-row__swap-meta">
+                                  <span>
+                                    {candidate.preparationMinutes}
+                                    {"\u00A0"}min
+                                  </span>
+                                  <span>
+                                    {formatNumber(nutrients.calories / peopleCount)}
+                                    {"\u00A0"}kcal por persona
+                                  </span>
                                 </span>
                               </button>
                             </li>
@@ -540,10 +553,10 @@ export default function HomePage() {
                   </div>
                 ) : null}
               </div>
-            </article>
+            </li>
           );
         })}
-        </div>
+        </ul>
       </section>
 
       {/* COBERTURA DE NUTRIENTES — detalle bajo demanda, no una tabla densa */}

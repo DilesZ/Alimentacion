@@ -54,6 +54,92 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0026-C-d] 2026-12-09 - feat: filas compactas del día en Inicio (nivel C, pieza C-d de la propuesta [0026])
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, §2.1 «Diario por huecos de comida» y pieza C-d) propone compactar las 4 tarjetas grandes de Inicio en filas estilo MyFitnessPal. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); la C-a (fechas reales) y la C-b (ilustraciones de plato) ya están en main y en vivo, la C-c (galería por pasos y vídeo) ya está en main (HEAD `af13a187`) y en vivo, y esta es la cuarta pieza, C-d. Base: main HEAD `af13a187` ([0026-C-c], 105 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 116/116 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo + 11 nuevos de filas), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-d/medidas-0026-c-d.txt` (entrada `medidas-cd.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-d/work/test/dayRows.test.ts`.
+
+### Cambios realizados
+
+- Archivo: `src/lib/dayRows.ts`
+- Lineas afectadas: archivo nuevo completo (~90 líneas, con comentarios [0026-C-d])
+- Tipo de cambio: creacion
+- Detalle tecnico: `buildDayRows(día, { people, overrides, allowedByMeal })` devuelve una fila por hueco (desayuno, comida, merienda, cena) con `mealType`, `slotLabel`, `recipeId`, `title`, `servings` / `servingLabel` («1 ración» / «N raciones»), kcal y macros por persona (nutrientes del hogar / personas), `preparationMinutes` (`null` en comer fuera), `isEatOut`, `isSwapped`, `isVegetarian`, `isGlutenFree`, `art` (mismo data URI que la tarjeta), `canEatOut` (solo comida/cena), `swapCandidateIds` y `swapAvailable`. Se construye sobre el día efectivo (`applyOverridesToDays`), el mismo que usan el anillo y los totales. Ninguna cadena del modelo lleva el glifo «·».
+
+- Archivo: `src/lib/recipeLinks.ts`
+- Lineas afectadas: archivo nuevo completo (~30 líneas, con comentarios [0026-C-d])
+- Tipo de cambio: creacion
+- Detalle tecnico: `RECIPE_DETAIL_PARAM = "receta"`, `recipeDetailUrl(id)` → `/recetas?receta=<id>` (con `encodeURIComponent`) y `recipeDetailIdFromSearchParams(params, validIds)` → id válido o `null` (sin importar el catálogo: recibe los ids válidos).
+
+- Archivo: `src/pages/HomePage.tsx`
+- Lineas afectadas: imports (sale `foodMap`, `Fragment`, `isEatOutRecipe`, `getEatOutCardArt`/`getRecipeCardArt`; entran `buildDayRows`, `recipeDetailUrl`); `dayRows` con `useMemo` sobre el día efectivo; sección «Plan del día» completa (rejilla 2×2 de `.meal-card` → `<ul className="day-rows">`); subtítulo «Todas se cocinan en airfryer. Pulsa el nombre de una receta para ver su detalle.»
+- Tipo de cambio: edicion
+- Detalle tecnico: cada fila es `<li className="day-row">` con miniatura `<img className="day-row__thumb">` (decorativa, `alt=""`, `aria-hidden`, `loading="lazy"`), primera línea (etiqueta del hueco, título como `<Link>` al detalle con `aria-label="Ver el detalle de …"`, ración, kcal a la derecha), segunda línea de macros (o «Macros no estimados» en comer fuera), nota «Sin ingredientes del plan» en comer fuera, distintivos solo si aplican (el `<p>` no se renderiza si no hay ninguno) y acciones: «Cambiar» (mismo panel de candidatas que la tarjeta, con `aria-expanded`/`aria-controls`), «Volver a la original» si está cambiada, enlace «Comer fuera» al Calendario en comida/cena no libres, enlace «Cambiar o quitar en el calendario» en comer fuera. Los metadatos de cada candidata son dos spans con flex y gap, sin «·». El resto de la página no se toca (hero, anillo, resumen, tira de días, cobertura, configuración).
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: import de `useSearchParams` y de `recipeLinks`; `deepLinkedId` y `selectedRecipeId` inicial; `userPickedRef` inicial; efecto de sincronización de la URL
+- Tipo de cambio: edicion
+- Detalle tecnico: al montar se lee `?receta=` (id desconocido → primera receta, como antes); si viene por enlace, `userPickedRef` empieza a true y el efecto existente baja al detalle; un efecto nuevo escribe `?receta=<id>` con `replace: true` solo cuando difiere de la URL (sin bucle). La URL sigue a la receta elegida también al pulsar tarjetas o filtrar.
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: bloque nuevo `[0026-C-d]` al final del archivo (clases `.day-row*`); bloque `@media (max-width: 640px)` al final del bloque
+- Tipo de cambio: edicion
+- Detalle tecnico: `.day-rows` (rejilla, gap 12 px), `.day-row` (flex, miniatura + contenido, borde, radio y sombra de tarjeta), `.day-row__thumb` (56×56, `object-fit: cover`), `.day-row__main` (rejilla, gap 4 px), `.day-row__line1` (flex wrap, gap 4px 10px; etiqueta en versales gris, título en negrita, ración gris nowrap, kcal `margin-left: auto` 800 nowrap), `.day-row__line2` (flex wrap, gap 4px 14px, gris, spans nowrap), `.day-row__badges`, `.day-row__swap-meta` (flex wrap, gap 4px 10px, spans nowrap) y el panel de cambio dentro de la fila. En móvil ≤640 px: miniatura 48 px, padding 10 px. `.meal-card` no se toca (el Calendario la sigue usando).
+
+- Archivo: `test/dayRows.test.ts`
+- Lineas afectadas: archivo nuevo completo (11 tests, 2 describes)
+- Tipo de cambio: creacion
+- Detalle tecnico: (a) 4 filas en orden desayuno/comida/merienda/cena con sus etiquetas; (b) cada fila con la misma receta, kcal, macros, minutos y raciones que la tarjeta y la misma miniatura; (c) la suma de las 4 filas es el total del día los 30 días (tolerancia 0,01 por el polvo de coma flotante al sumar divisiones: 2157.8500000000004 frente a 2157.85); (d) con 2 personas las cifras por persona son la mitad; (e) cambiar receta desde la fila (cambia, marca «Cambiada a mano», candidatas sin la actual y permitidas, resto de filas intactas); (f) comer fuera Burger King día 1 (1100 kcal, macros 0, sin minutos, resto intacto); (g) «1 ración» y plural, 68/68 recetas de 1 ración; (h) cadenas del modelo sin «·»; (i) miniaturas SVG en línea sin URLs externas; (j)(k) enlace profundo de ida y vuelta e id desconocido/vacío/ausente ignorado. El plan se genera una sola vez por archivo (base y con Burger King) para no multiplicar el coste de generación.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Lineas afectadas: `README.md` (ilustración de Inicio como miniatura de fila, validación 105 → 116 tests, punto [0026-C-d] nuevo), `CHANGELOG.md` (entrada [0026-C-d] con diseño, medidas y trade-offs), `docs/manual-usuario.md` (sección «El día en filas compactas»), `docs/tecnica.md` (sección «Filas compactas del día en Inicio», con el enlace profundo y la decisión sobre el «·»), `docs/registro-continuidad.md` (esta entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: las cifras [0026-C-b]/[0026-C-c] no cambian: sin días libres el plan es idéntico.
+
+### Razones del cambio
+
+- El diario por huecos es el patrón de la categoría (MyFitnessPal, Yazio, Lose It!): la vista principal se lee de un vistazo — qué toca, cuántas kcal, qué macros — sin bajar por 4 tarjetas grandes con foto 16/9 cada una. Es el cambio de layout mayor de la serie C y por eso va en pieza propia, tras A+B y tras fechas (C-a), fotos (C-b) y galería (C-c).
+- La fila no pierde información: el modelo puro existe para poder probarlo (misma receta, mismas kcal, mismos macros, 30/30 días) en vez de fiarse del ojo. Lo único que sale de Inicio son los ingredientes (a un clic en el detalle) y la pastilla «Airfryer» repetida (una vez en el encabezado).
+- Sin «·»: el defecto H11 llevaba tres correcciones ([0022] nowrap, [0023] separador por delante) y seguía pudiendo colgar. La solución en su causa es no usar un glifo separador donde la línea puede partir: flex con gap y datos nowrap. En las filas no hay nada que pueda colgar porque no hay separador.
+- El enlace profundo `?receta=` existe porque «ver el detalle» desde Inicio no existía como acción: el detalle solo se alcanzaba buscando la receta entre las 68 tarjetas. La URL que sigue a la selección lo hace compartible y resistente a recargas.
+
+### Problemas resueltos
+
+- Inicio mostraba el día en 4 tarjetas grandes 2×2 que ocupaban toda la pantalla para 4 datos por comida. Ahora son 4 filas compactas con miniatura, título, ración, kcal y macros.
+- El «·» de los metadatos ya no puede quedar colgando ni encabezando línea en las filas de Inicio (ni en el panel «Cambiar»): no hay glifo «·» entre datos. Las demás vistas conservan su `.meta-item` preexistente; el Calendario no se toca.
+- El detalle de una receta no era alcanzable desde Inicio: ahora el título de cada fila enlaza a `/recetas?receta=<id>` y Recetas baja al detalle al entrar por enlace.
+
+### Decisiones tecnicas tomadas
+
+- **Miniatura de 56 px, mismo arte de [0026-C-b]**: reutilizar el data URI evita bytes nuevos, URLs externas y trabajo de diseño; a 56 px el pictograma se sigue entendiendo. En móvil baja a 48 px.
+- **Sin ingredientes en la fila**: la fila compacta no admite una tercera línea de ingredientes sin dejar de ser compacta. Se documenta en el manual («Lo que no se ve en la fila») para no sorprender.
+- **Sin pastilla «Airfryer» por fila**: repetir 4 veces un dato igual en las 68 recetas es ruido; va una vez en el encabezado de la sección. En Calendario y Recetas sigue por tarjeta.
+- **«Comer fuera» sigue marcándose en el Calendario**: es B3 (nivel B), no esta pieza. El enlace desde la fila es el mismo destino que ya tenía la tarjeta de comer fuera; el flujo y el reequilibrio no cambian.
+- **«Qué toca ahora» no se añade**: es A2 del nivel A, fuera de esta pieza a propósito.
+- **No se toca nada más**: generador, catálogo, precios, modos de vida, días libres con fechas reales ([0026-C-a]), ilustraciones ([0026-C-b]), galería y vídeo ([0026-C-c]), presets y suelo 1500 quedan como están. El Calendario conserva sus tarjetas `.meal-card` intactas.
+
+### Dependencias anadidas o eliminadas
+
+- ninguna.
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Comprobación visual en navegador (escritorio 1920 px y móvil ~886 px) de las 4 rutas tras la subida: 4 filas con miniatura, título, ración y kcal; macros en segunda línea; cambiar receta y comer fuera desde las filas; detalle alcanzable con `?receta=`; sin «·» suelto; sin desbordamiento ni texto cortado; y sin regresiones (plan, fechas reales [0026-C-a], ilustraciones [0026-C-b], galería [0026-C-c], día libre con reequilibrio). La hace el agente principal tras la aprobación de subida de David. La vista móvil (~886 px) sigue sin verificar en este chat (ventana fija en 1920 px). La comprobación visual en este subagente no fue posible (sin navegador en vivo).
+- El workflow de CI (`.github/workflows/ci.yml`) sigue pendiente porque la app de GitHub no tiene permiso workflows; el archivo está preparado en `workspace/alimentacion-0008/ci.yml` para añadirlo manualmente desde la web de GitHub.
+- Siguiente pieza del nivel C: C-e (copia de seguridad exportar/importar, versión gratuita sin cuentas ni backend; las cuentas y la sincronización quedan fuera por costes). Trabajo futuro aparte: si David echa en falta la pastilla «Airfryer» por fila o los ingredientes en la fila, ambas son una línea cada una; y el `.meta-item` con «·» de Calendario/Recetas sigue pendiente de la misma corrección en su causa (A8).
+
+### Estado del proyecto
+
+- La [0026-C-d] está preparada en local (`~/workspace/alimentacion-0026-c-d/work/`, con `stage/` y `upload.py`) y NO subida: a la espera de la aprobación de subida de David. `npm test` 116/116 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo + 11 nuevos de filas), `npm run build` OK. Medidas: sin días libres el plan no se mueve respecto a [0026-C-b] (Pasivo 2150,7 kcal, 206,03 €; resto de modos idénticos); escenario visual [0025] (Burger King día 1) intacto: base 2158/2104/2135/2155/2159/2153/2146, con día libre 2622/2104/2135/2091/2117/2135/2131, al quitarlo base exacto; filas 120 (4/día × 30 días) con misma receta, kcal y macros que las entradas del día 30/30 días; «Cambiar» disponible en las 4 filas 30/30 días; miniaturas 68/68 SVG en línea sin URLs externas; enlace profundo de ida y vuelta OK.
+- Base de esta pieza: main HEAD `af13a187` ([0026-C-c], 105 tests), tras rebasar sobre la C-c ya en main. Se preparó sobre main `640951da` ([0026-C-b]) MÁS la C-c aplicada encima; el rebase se hizo antes de subir (verificación de fusión archivo por archivo en el informe de listo-para-subir) y el `upload.py` lleva `BASE=af13a187` en un solo envío por espejo.
+
+---
+
 ## [0026-C-c] 2026-12-09 - feat: galería por pasos y vídeo en el detalle de receta (nivel C, pieza C-c de la propuesta [0026])
 
 ### Contexto previo

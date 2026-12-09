@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { usePageMeta } from "../app/usePageMeta";
 import { foodMap, mealLabels, recipes } from "../data/catalog";
 import { formatNumber, ingredientsToNutrients } from "../lib/nutrition";
 import { getRecipeCardArt } from "../lib/recipeArt";
+import {
+  RECIPE_DETAIL_PARAM,
+  recipeDetailIdFromSearchParams
+} from "../lib/recipeLinks";
 import { getVerifiedVideoId, youtubePrivacyEmbedUrl } from "../lib/recipeMedia";
 
 const allMealTypes = ["todas", "desayuno", "media_manana", "comida", "merienda", "cena"] as const;
@@ -65,7 +70,13 @@ export default function RecipesPage() {
   const [search, setSearch] = useState("");
   const [mealTypeFilter, setMealTypeFilter] = useState<(typeof allMealTypes)[number]>("todas");
   const [dietFilter, setDietFilter] = useState("todas");
-  const [selectedRecipeId, setSelectedRecipeId] = useState<string>(recipes[0].id);
+  // [0026-C-d] Enlace profundo al detalle: las filas de Inicio enlazan
+  // con ?receta=<id>. Un id desconocido se ignora y se abre la primera
+  // receta, como antes.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const recipeIds = useMemo(() => recipes.map((recipe) => recipe.id), []);
+  const deepLinkedId = recipeDetailIdFromSearchParams(searchParams, recipeIds);
+  const [selectedRecipeId, setSelectedRecipeId] = useState<string>(deepLinkedId ?? recipes[0].id);
   const [servings, setServings] = useState(1);
   // [0026-C-c] El detalle vive debajo de las 68 tarjetas: al elegir
   // una tarjeta la vista NO bajaba hasta él (comprobación visual de
@@ -73,7 +84,9 @@ export default function RecipesPage() {
   // desplaza la vista al detalle; al filtrar o al entrar en la página
   // no se desplaza nada (la selección inicial no es del usuario).
   const detailRef = useRef<HTMLElement | null>(null);
-  const userPickedRef = useRef(false);
+  // [0026-C-d] Con enlace profundo la elección ya es del usuario: al
+  // entrar se baja al detalle, igual que al pulsar una tarjeta.
+  const userPickedRef = useRef(deepLinkedId !== null);
   // [0026-C-c] El reproductor de YouTube no se carga hasta que el
   // usuario pide ver el vídeo (click-to-load): sin autoplay y sin
   // peticiones a YouTube al abrir el detalle.
@@ -147,6 +160,15 @@ export default function RecipesPage() {
       detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [selectedRecipeId]);
+
+  // [0026-C-d] La URL sigue a la receta elegida (replace: no ensucia el
+  // historial), así que el detalle es compartible y recargar no lo
+  // pierde. Solo se escribe cuando difiere, para no entrar en bucle.
+  useEffect(() => {
+    if (searchParams.get(RECIPE_DETAIL_PARAM) !== selectedRecipeId) {
+      setSearchParams({ [RECIPE_DETAIL_PARAM]: selectedRecipeId }, { replace: true });
+    }
+  }, [selectedRecipeId, searchParams, setSearchParams]);
 
   // [0026-C-c] Solo se muestra vídeo si el ID está verificado
   // (src/lib/recipeMedia.ts). Hoy ningún ID lo está (el único del

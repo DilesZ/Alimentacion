@@ -72,6 +72,18 @@ En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su
 - **Vídeo**: de momento ninguna receta tiene vídeo. El catálogo traía un único vídeo de YouTube, pero se comprobó que es un vídeo privado y no se puede ver, así que no se muestra ningún reproductor ni ningún botón que no funcione. Cuando haya un vídeo público y adecuado, aparecerá en el detalle con un botón «Ver vídeo»: el vídeo solo se cargará al pulsarlo, no al abrir la receta.
 - **Llegar al detalle**: al pulsar una tarjeta de receta, la página baja sola hasta su detalle. Al entrar en Recetas o al usar los filtros no se mueve nada.
 
+## El día en filas compactas
+
+En Inicio, el día se lee de un vistazo como un diario: una fila por comida (desayuno, comida, merienda y cena) con una miniatura del plato a la izquierda.
+
+- **Primera línea**: el nombre de la receta, la ración («1 ración») y las kcal por persona a la derecha, en negrita.
+- **Segunda línea**: proteína, hidratos, grasas y minutos de preparación.
+- **Distintivos**: solo aparecen si aplican («Comer fuera», «Cambiada a mano», «Vegetariano», «Sin gluten»). Todas las recetas se cocinan en airfryer, así que eso se dice una sola vez encima de las filas y no en cada una.
+- **Ver el detalle**: pulsa el nombre de la receta y se abre su detalle en Recetas (ingredientes, pasos con sus imágenes y, si lo tiene, vídeo). La dirección de la página lleva la receta (`?receta=...`), así que se puede compartir o recargar sin perderla.
+- **Cambiar receta**: el botón «Cambiar» de cada fila abre la lista de recetas de ese hueco; elegir una cambia solo esa comida y la marca como «Cambiada a mano» (con «Volver a la original» para deshacerla).
+- **Comer fuera**: en las filas de comida y cena hay un enlace «Comer fuera» que lleva al Calendario, donde se marca el día libre como siempre. Si la comida ya es comer fuera, la fila muestra sus kcal, «Macros no estimados» y el enlace para cambiarla o quitarla en el Calendario.
+- **Lo que no se ve en la fila**: la lista de ingredientes. Sigue estando en el detalle de la receta, a un clic del nombre. El anillo, los totales del día, la tira de días y el resto de la página no cambian.
+
 ## Que muestra la aplicacion
 
 - Resumen economico del mes (coste total estimado).

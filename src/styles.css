@@ -1867,3 +1867,140 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   .recipe-step { flex-direction: column; }
   .recipe-step__media { flex-basis: auto; width: 100%; max-width: 320px; }
 }
+
+/* ==========================================================================
+   [0026-C-d] Filas compactas del día en Inicio (diario estilo MyFitnessPal)
+   --------------------------------------------------------------------------
+   Sustituye las 4 tarjetas grandes (.meal-card en rejilla 2x2) por una
+   lista de 4 filas: miniatura de 56 px + primera línea «nombre · ración ·
+   kcal» + segunda línea de macros. SOLO Inicio usa estas clases: el
+   Calendario sigue usando .meal-card y su CSS no se toca.
+
+   Separadores: NO hay glifo «·» entre datos en las filas. Cada línea es
+   flex con wrap y gap, y cada dato es un span con white-space: nowrap:
+   la línea solo parte ENTRE datos completos, así que el separador no
+   puede quedar colgando al final de línea ni encabezando la siguiente
+   (H11; el .meta-item con nowrap de [0023] solo movió el problema).
+   La kcal va a la derecha (margin-left: auto) y en negrita: es el dato
+   que se consulta de un vistazo, como en MyFitnessPal.
+
+   Accesibilidad: las filas son <li> con botones y enlaces reales
+   dentro (nada de div role="button"); el título es el enlace al
+   detalle y lleva :focus-visible global (línea 99) más subrayado al
+   enfocar; los botones «Cambiar» conservan aria-expanded/controls.
+   ========================================================================== */
+
+.day-rows {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.day-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 12px;
+  min-width: 0;
+}
+.day-row__thumb {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--radius-sm);
+}
+.day-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.day-row__main p { margin: 0; }
+.day-row__line1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.day-row__slot {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.day-row__title {
+  min-width: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.day-row__title:hover,
+.day-row__title:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.day-row__serving {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+.day-row__kcal {
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.day-row__line2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+.day-row__line2 > span { white-space: nowrap; }
+.day-row__note {
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+.day-row__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* El panel «Cambiar» hereda el ancho de la fila: la lista de candidatas
+   usa los mismos botones .recipe-card que la tarjeta antigua. */
+.day-row__main > div[id^="swap-"] { margin-top: 8px; }
+.day-row__main > div[id^="swap-"] ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.day-row__main > div[id^="swap-"] h4 { margin: 0; }
+/* Metadatos de la candidata («15 min» / «162 kcal»): sin «·», flex con
+   gap; la línea solo parte entre datos completos. */
+.day-row__swap-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.day-row__swap-meta > span { white-space: nowrap; }
+
+/* [0026-C-d] Móvil ≤640 px: miniatura de 48 px; el resto fluye igual
+   (la primera línea parte entre datos, nunca dentro de uno). */
+@media (max-width: 640px) {
+  .day-row { padding: 10px; gap: 10px; }
+  .day-row__thumb { flex-basis: 48px; width: 48px; height: 48px; }
+}
