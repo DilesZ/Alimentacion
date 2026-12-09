@@ -11,17 +11,13 @@ import { foodMap, mealLabels } from "../data/catalog";
 import { addNutrients, emptyNutrients, formatNumber, ingredientsToNutrients, percentage, round } from "../lib/nutrition";
 import { EAT_OUT_MAX_KCAL, EAT_OUT_MIN_KCAL, EAT_OUT_PRESETS, LIFESTYLE_MODES, EatOutMealType, EatOutPresetId, MealType, Recipe } from "../types";
 
-// Mismo escalado que el generador (src/lib/generator.ts): gramos por persona
-// y sustitución sin gluten, para que una receta cambiada a mano tenga los
-// mismos nutrientes que si la hubiera elegido el generador.
-const scaleSwappedIngredients = (recipe: Recipe, people: number, glutenFree: boolean) =>
-  recipe.ingredients.map((ingredient) => {
-    let foodId = ingredient.foodId;
-    if (glutenFree && foodId === "whole_bread") foodId = "gluten_free_bread";
-    // [0022] Sin sustitución de pasta: ninguna receta usa pasta y
-    // "gluten_free_pasta" no existe en el catálogo.
-    return { ...ingredient, foodId, grams: round(ingredient.grams * people) };
-  });
+// Mismo escalado que el generador (src/lib/generator.ts): gramos por persona,
+// para que una receta cambiada a mano tenga los mismos nutrientes que si la
+// hubiera elegido el generador. [0036] Sin sustitución sin gluten: era
+// código muerto (ver scaleRecipeIngredients en el generador) y
+// "gluten_free_bread" ya no existe en el catálogo.
+const scaleSwappedIngredients = (recipe: Recipe, people: number, _glutenFree: boolean) =>
+  recipe.ingredients.map((ingredient) => ({ ...ingredient, grams: round(ingredient.grams * people) }));
 
 export default function CalendarPage() {
   // Fechas reales [0026-C-a]: startDate es el día 1; todayDay es el día

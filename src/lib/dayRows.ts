@@ -1,7 +1,7 @@
 // Filas compactas del día en Inicio [0026-C-d].
 //
 // El diario estilo MyFitnessPal: una fila por hueco de comida
-// (desayuno, comida, merienda, cena) con «nombre · ración · kcal» en la
+// (desayuno, media mañana, comida, merienda, cena) con «nombre · ración · kcal» en la
 // primera línea y macros en la segunda, en vez de las 4 tarjetas grandes
 // de .meal-card. Este módulo es el modelo puro de la fila: a partir de la
 // entrada del día (ya con los cambios manuales aplicados, como la usa

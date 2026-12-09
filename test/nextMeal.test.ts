@@ -24,8 +24,12 @@ describe("currentOrNextMeal", () => {
     assert.equal(currentOrNextMeal(at(9, 0)), "desayuno");
   });
 
-  it("entre desayuno y comida toca comida", () => {
-    assert.equal(currentOrNextMeal(at(11, 0)), "comida");
+  it("a media mañana toca media mañana, no la comida", () => {
+    // [0036] La media mañana tiene ventana propia (10:30-13:00) al
+    // activarse el hueco en el generador: antes, a las 11:00, tocaba
+    // la comida aunque la media mañana aún no hubiera pasado.
+    assert.equal(currentOrNextMeal(at(11, 0)), "media_manana");
+    assert.equal(currentOrNextMeal(at(12, 30)), "media_manana");
   });
 
   it("dentro de la ventana de la comida toca comida", () => {

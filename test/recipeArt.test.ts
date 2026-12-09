@@ -105,8 +105,11 @@ describe("ilustraciones de plato [0026-C-b]", () => {
     assert.ok(getRecipeCardArt(unknown).startsWith("data:image/svg+xml"));
 
     assert.equal(recipePictogramForFood("no_existe"), "generico");
-    // Alias: pavo usa el pictograma de pollo y salmón el de pescado.
-    assert.equal(recipePictogramForFood("turkey"), "pollo");
-    assert.equal(recipePictogramForFood("salmon"), "pescado");
+    // Alimentos eliminados del catálogo en [0036] (pavo, salmón, pescado,
+    // sardinas, harina, pan sin gluten) ya no tienen pictograma propio:
+    // caen en el genérico, como cualquier id desconocido.
+    assert.equal(recipePictogramForFood("turkey"), "generico");
+    assert.equal(recipePictogramForFood("salmon"), "generico");
+    assert.equal(recipePictogramForFood("fish"), "generico");
   });
 });

@@ -26,16 +26,12 @@ import {
 import { LIFESTYLE_MODES, type LifestyleMode, type MealType, type Recipe } from "../types";
 
 // Mismo escalado que el generador y que CalendarPage (src/pages/CalendarPage.tsx):
-// gramos por persona y sustitución sin gluten, para que una receta cambiada
-// a mano tenga los mismos nutrientes que si la hubiera elegido el generador.
-const scaleSwappedIngredients = (recipe: Recipe, people: number, glutenFree: boolean) =>
-  recipe.ingredients.map((ingredient) => {
-    let foodId = ingredient.foodId;
-    if (glutenFree && foodId === "whole_bread") foodId = "gluten_free_bread";
-    // [0022] Sin sustitución de pasta: ninguna receta usa pasta y
-    // "gluten_free_pasta" no existe en el catálogo.
-    return { ...ingredient, foodId, grams: round(ingredient.grams * people) };
-  });
+// gramos por persona, para que una receta cambiada a mano tenga los mismos
+// nutrientes que si la hubiera elegido el generador. [0036] Sin sustitución
+// sin gluten: era código muerto (ver scaleRecipeIngredients en el
+// generador) y "gluten_free_bread" ya no existe en el catálogo.
+const scaleSwappedIngredients = (recipe: Recipe, people: number, _glutenFree: boolean) =>
+  recipe.ingredients.map((ingredient) => ({ ...ingredient, grams: round(ingredient.grams * people) }));
 
 // Fechas reales [0026-C-a]: el día 1 del plan es startDate y «Hoy» es el
 // día real de hoy dentro del ciclo (todayDay), no el día 1. Si el plan
@@ -81,7 +77,7 @@ export default function HomePage() {
   };
   // [0030-B5] Esqueleto breve al cambiar de día: el contenido del día
   // es síncrono, así que sin esqueleto el cambio es un salto brusco
-  // (las 4 filas aparecen de golpe). 150 ms de esqueleto amortiguan el
+  // (las 5 filas aparecen de golpe). 150 ms de esqueleto amortiguan el
   // salto sin hacerse notar como espera. En la primera visita no hay
   // cambio que amortiguar: no se enseña.
   const [dayLoading, setDayLoading] = useState(false);
@@ -578,7 +574,7 @@ export default function HomePage() {
             </p>
           ) : (
             <p className="notice" role="status">
-              El día ha terminado: las 4 comidas ya pasaron.
+              El día ha terminado: las 5 comidas ya pasaron.
             </p>
           )
         ) : null}
@@ -596,7 +592,7 @@ export default function HomePage() {
         ) : null}
 
         {/* [0030-B5] Esqueleto breve al cambiar de día (ver dayLoading):
-            las 4 filas aparecen de golpe sin él. */}
+            las 5 filas aparecen de golpe sin él. */}
         {dayLoading ? (
           <ul className="day-rows" aria-hidden="true">
             {[0, 1, 2, 3].map((index) => (

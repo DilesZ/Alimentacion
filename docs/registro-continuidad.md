@@ -138,6 +138,98 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
+## [0036] 2026-12-09 - realismo de recetas + sin pescado + omega-3 vegetal (media mañana activa)
+
+### Contexto previo
+
+La [0034] quedó en main (head `4c959633`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (241 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó lo esencial (números grandes y legibles en cada paso, sin microtexto, modo cocina legible) sin regresiones y con el plan sin moverse (Pasivo 2150,7 kcal, 206,03 €), pero dejó el matiz conocido de que la ilustración del plato es la misma en los 4 pasos y el modo cocina vive dentro del panel lateral (~300 px), no a pantalla completa. David decidió dejarlo así el 2026-12-09 a las 19:13 CET ([0035] descartado; no insistir). Ese mismo día pidió revisar el realismo de las recetas (20:33 CET): no va a hacer una tostada con harina, aceite, etc. (fabricar en casa básicos que se compran hechos); quiere recetas realistas, con ingredientes comprados hechos y pasos normales en airfryer. La auditoría de las 68 recetas (`~/workspace/goals/alimentaci-n-nutrition-planner-improvement/hidden_files/dietas-investigacion/auditoria-recetas-realismo-2026-12-09.md`) encontró que la tostada existe (`lunch-pizza`, masa de 264 g de harina) y que el problema es sistémico: porciones infladas (patata/boniato ≥390 g en 21 recetas, 520 g en 7; huevo ≥200 g en 7; legumbres ≥300 g en 9; pan 100-188 g por ración; meriendas de 700-833 kcal), pasos plantilla idénticos en las 68 («precalienta 3 min», «en una sola capa y con un poco de aceite», «a mitad, remueve o da la vuelta», «saca y sirve»), «da la vuelta» imposible en las 15 recetas de molde, «en una sola capa» imposible con 800-1.060 g, 13 alimentos muertos y ~20 IDs heredados engañosos. Además pidió desarrollar el tema del pescado y el mercurio (20:27 CET): la auditoría con el generador real mostró que el plan no tiene problema de mercurio (17,4 µg/semana, 15-22 % de la IST EFSA) pero sí poco pescado (1,63 raciones/semana) y omega-3 justo (264 mg/día, casi todo de las sardinas). David dijo el 2026-12-09 a las 20:43 CET que no va a comer pescado y aprobó aplicar la pieza grande sin pescado. La propuesta de pescado (añadir salmón y caballa, tope de mercurio semanal, renombrar «pescado blanco» a «merluza») queda cancelada; no se implementa. Base: main HEAD `4c959633` ([0034]).
+
+### Cambios realizados
+
+- Archivo: `src/data/catalog.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: fase 1 (catálogo, 1710 → 1559 líneas). Pasos reescritos por tipo en las 68 recetas (cesta suelta / molde / tostada con cobertura / sándwich / pizza); todos mencionan «airfryer» (lo exige un test de [0022]); regla de dos tandas por encima de 500 g (17 recetas de cesta); sin «da la vuelta» en moldes, sin «en una sola capa» con 800-1.060 g y sin «con un poco de aceite» cuando el aceite ya va medido en gramos. Porciones realistas en las 47 recetas de la auditoría (mismos IDs y huecos): topes patata/boniato 200 g, huevo 100 g (2 huevos), legumbres 200 g, pan 60 g en tostadas/sándwich (80 g como plato), hummus 80 g, queso 40-60 g. Medias por hueco tras el catálogo: desayuno 189,4 / media mañana 237,6 / comida 572,4 / merienda 392,8 / cena 567,9 kcal; día tipo con 5 huecos 1960,1 kcal. Ninguna receta por encima de 900 kcal (máx. 814, `lunch-pasta-tomate`) ni de 3,5 €/ración; gramos máx. 780 g (antes 1060). Concepto: `lunch-pizza` → «Pan con tomate y queso gratinado en airfryer» (pan 80 g + tomate + queso 40 g, 387 kcal); `lunch-wrap` → «Sándwich caliente en airfryer de pollo y queso»; `lunch-pollo-arroz-rapido` → «Pollo troceado en airfryer con patata y zanahoria» (pollo 150 g; el título de la auditoría duplicaba el de `dinner-pollo-asado`); `lunch-pasta-tomate` + zanahoria 120 g (estaba en título y pasos pero no en ingredientes; el título ya era de pollo en [0034], ID heredado engañoso que se conserva). Arreglos de texto: `breakfast-tortilla` (patata 4 min de microondas previo, sin dar la vuelta), `breakfast-avena` (soja 100 → 150 g + lino 10 g, sin remover ni dar la vuelta), `snack-tostada-mermelada` (paso 2 reescrito), `lunch-lentejas` (aplastar con tenedor, sin batidora). Sin pescado: `lunch-sopa-fideos` → «Huevos en molde en airfryer con patata y tomate» (403 kcal); `dinner-pescado` → «Pollo en airfryer con patata y tomate» (517 kcal); `dinner-sardinas` → «Huevos en molde en airfryer con patata y espinacas» (473 kcal); mismos IDs, sin referencias a pescado en el catálogo. Omega-3 vegetal en 8 recetas (ALA por ración 1,4-3,6 g: chía 20 g en `breakfast-bol-fruta`, chía 15 g en `snack-chia-soja` y `snack-barrita`, lino 10 g en `breakfast-avena`, `lunch-tofu-verduras` y `dinner-ensalada-vegana`, nueces 15 g en `lunch-ensalada-garbanzos` y `snack-fruta-seca`); una ración cubre la ingesta adecuada EFSA de ALA (1,6 g/día hombres, 1,1 g/día mujeres). **EPA+DHA del plan ≈ 0 mg/día** (antes 264 mg/día, casi todo de las sardinas); `NutrientSet` no tiene campo de omega-3/ALA, así que el ALA no queda registrado en los datos del catálogo (se mide fuera, con valores USDA). Alimentos nuevos: nueces peladas Hacendado 200 g, 2,25 € (verificado) y semillas de lino dorado Hacendado 150 g, 1,19 € (verificado); precios de Consum aproximados, no verificados. Alimentos: 54 → 39 (17 eliminados: los 13 muertos + salmón, pescado, sardinas, harina, pavo). `gluten_free_bread` se eliminó en la fase 2 (ver `generator.ts`). `nutritional_yeast` se conserva (sin uso, bloqueada a propósito en `disallowedFoodIds`). El recorte opcional de `dinner-ensalada-vegana` no se aplicó en la fase 1 (la auditoría lo marcaba «si se quiere»); el arreglo final de sus garbanzos 240 → 200 g se hizo en el cierre (ver `realism.test.ts`).
+
+- Archivo: `src/lib/generator.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: fase 2. Media mañana activa: `mealOrder` ahora es `["desayuno", "media_manana", "comida", "merienda", "cena"]`. Pesos rederivados de las medias reales del catálogo permitido (base): desayuno 189,4 / media mañana 237,6 / comida 563,5 / merienda 392,8 / cena 558,6 kcal (suma 1941,9) → **0,10 / 0,12 / 0,29 / 0,20 / 0,29** (suma 1,00). La merienda queda como segunda comida pequeña con su peso rederivado (0,20, antes 0,24); no hizo falta cambiarlo. Con los pesos viejos ([0022]: 0,07/0/0,34/0,24/0,35) la cena de Poco activo pedía 833 kcal y ninguna cena llega a 735. Topes de boosters subidos: por booster 90 → 120 kcal/día, total 170 → 220, por nutriente 25 % → 30 % (`BOOSTER_MAX_DAILY_SHARE = 0.30`). Medido en Pasivo, los boosters reales son huevo 20 g + naranja 35 g + champiñones UV 45 g + almendras 15 g = 141,8 kcal/día (en Activo: huevo 65 g + champiñones 45 g + almendras 15 g = 189,7). La leche (máx. 250 g) no llega a añadirse en Pasivo: el total se agota antes y 105 kcal más lo superarían; el calcio sube solo al 61 % (vía naranja y almendras). Pan sin gluten eliminado: la sustitución `whole_bread → gluten_free_bread` era código muerto en los 3 sitios (generador, `HomePage` y `CalendarPage` `scaleSwappedIngredients`): toda receta con pan queda excluida en modo sin gluten por el alérgeno «gluten» (`isRecipeAllowed`), así que nunca se disparaba. Se quitó la sustitución en los 3 sitios, se eliminó el alimento `gluten_free_bread` del catálogo y su referencia en `whole_bread.alternativeIds`. El modo sin gluten funciona (10/4/17/6/8 recetas permitidas por franja). Candidatos de booster muertos: `sardines` ya no existe en el catálogo; se quitó de vitamina D, B12 y calcio; la vitamina D gana la bebida de soja fortificada (1,2 mcg/100 g). Quedan champiñones UV + huevo + soja como únicas fuentes de vitamina D. `disallowedFoodIds` pierde el salmón (ya no existe en el catálogo; queda solo `nutritional_yeast`). Optimización obligada de la búsqueda: con 5 huecos las combinaciones/día pasan de ~48.000 a ~240.000; se reescribió la enumeración con puntuación incremental precalculada por franja y poda exacta branch-and-bound (todos los términos son ≥ 0, así que podar no cambia el resultado). La generación de un plan pasó a ~1 s; la suite completa tarda ~70 s. Experimentos probados y revertidos para llegar a los modos altos: penalización por uso 50 → 25 (Activo 92,4 % pero media mañana en 2 recetas distintas de 5; vegano merienda/cena en 1 receta), peso del coste 100 → 50 (Activo 90,7 %, coste 230 €, cena vegana en 1 receta), topes de boosters (Activo 91,1 %, el que se quedó). Forzarlo rompe la variedad o el realismo.
+
+- Archivo: `src/lib/nextMeal.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: ventana de media mañana 10:30–13:00 (antes a las 11:00 «tocaba» la comida). Desayuno 7:00–10:30, media mañana 10:30–13:00, comida 13:00–16:00, merienda 16:00–19:30, cena 19:30–23:00.
+
+- Archivo: `src/lib/dayRows.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: solo comentario (5 huecos).
+
+- Archivo: `src/pages/HomePage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: «El día ha terminado: las 5 comidas ya pasaron» y eliminación de la sustitución muerta de pan sin gluten en `scaleSwappedIngredients`.
+
+- Archivo: `src/pages/CalendarPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: eliminación de la sustitución muerta de pan sin gluten en `scaleSwappedIngredients`.
+
+- Archivo: `src/lib/recipeArt.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: limpieza de claves muertas del mapa de pictogramas por alimento: `fish`, `salmon`, `sardines`, `flour`, `turkey` y `gluten_free_bread` (alimentos eliminados del catálogo en esta pieza). Un id desconocido cae en el pictograma genérico, como antes. También se eliminan de la biblioteca los pictogramas «pescado» y «sardinas» (tipo y SVG) y se corrige el comentario del mapa (14 ingredientes que encabezan recetas, no 18).
+
+- Archivo: `test/realism.test.ts` (nuevo)
+- Tipo de cambio: creacion
+- Detalle tecnico: 9 tests nuevos: porciones dentro de topes (patata/boniato ≤200 g, huevo ≤100 g, legumbres ≤200 g, pan ≤80 g, hummus ≤80 g, queso ≤60 g); ninguna receta con harina/masa desde cero; ninguna receta de pescado (ni en título ni en ingredientes, con la lista de IDs de pescado); ningún paso con «da la vuelta» en moldes; media mañana con peso > 0; ninguna receta >900 kcal ni >3,5 €/ración; sin pan sin gluten en el catálogo. El test de topes falló al principio por `dinner-ensalada-vegana` (garbanzos 240 g, 40 g por encima del tope de legumbres): era la única receta fuera de tope de las 68. Se corrigió en el cierre con 1 línea (garbanzos 240 → 200 g; la cena baja ~66 kcal, de ~690 a ~624) y se re-midió todo: el plan no se mueve (Pasivo sigue en 2149,4 kcal, 187,62 €) y el máximo de gramos por ración baja de 780 g a 770 g (`lunch-quinoa-verduras`).
+
+- Archivo: `test/generator.test.ts`, `test/dates.test.ts`, `test/dayRows.test.ts`, `test/nextMeal.test.ts`, `test/recipeArt.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: constantes actualizadas a valores medidos (no inventados): `generator.test.ts` (5 huecos, rangos de Activo/Muy activo, topes 220, día 1, comer fuera), `dates.test.ts` (día 1: 2158 → 2149 kcal), `dayRows.test.ts` (5 filas), `nextMeal.test.ts` (11:00 → media mañana), `recipeArt.test.ts` (los alimentos eliminados —pavo, salmón, pescado— ya no tienen pictograma propio y caen en el genérico).
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0036] en los 5 docs con la causa raíz; la técnica actualiza el algoritmo (5 comidas, pesos 10/12/29/20/29, topes de boosters 120/220/30 %, búsqueda branch-and-bound), la sección de alimentos excluidos (el salmón ya no existe en el catálogo; queda solo la levadura nutricional) y añade la sección [0036]; el manual pasa a 5 comidas por día, añade la ventana de media mañana (10:30–13:00) y la nota de sin pescado / omega-3 vegetal (ALA, no EPA+DHA); el README actualiza la línea de validación a 250 tests y las 5 comidas.
+
+### Razones del cambio
+
+- Las porciones sostenían el plan a base de cantidades que nadie cocina: 520 g de patata o 5-6 huevos en una cena no son una ración. Recortarlas baja la media de comida de 866 a 564 kcal y la de cena de 887 a 566; sin activar la media mañana el plan se quedaba ~450 kcal corto, así que el realismo obligaba a activar la media mañana (sus 5 recetas existían pero nunca se servían) y a rederivar los pesos del generador.
+- David no come pescado: las 3 recetas de pescado se sustituyen en el mismo hueco y rango de kcal, y el omega-3 pasa a fuentes vegetales (nueces, lino, chía) con honestidad en la medición: ALA sí, EPA+DHA no. El aceite de algas es la única vía a EPA+DHA sin pescado y queda pendiente de su decisión; no se añade sin preguntar.
+- Los topes de boosters suben porque con porciones realistas el catálogo ya no llega a los modos altos por recetas solas: el techo de recetas es 2647,4 kcal/día y con 220 de boosters 2867,4, el 93,4 % de 3070 (Muy activo es matemáticamente imposible con este catálogo).
+
+### Problemas resueltos
+
+- Porciones irreales en 47 de 68 recetas (topes por ingrediente, con test de regresión).
+- Pasos plantilla idénticos en las 68 recetas, con instrucciones imposibles en moldes y con cargas grandes.
+- La «tostada con harina y aceite» (`lunch-pizza`, masa de 264 g de harina) y las otras 3 recetas de concepto; la zanahoria fantasma de `lunch-pasta-tomate`.
+- Las 3 recetas de pescado eliminadas y sustituidas; 13 alimentos muertos eliminados; títulos engañosos corregidos sin cambiar IDs (referenciados en datos guardados del usuario).
+- La media mañana con peso 0: sus 5 recetas no se servían nunca.
+- La sustitución muerta de pan sin gluten (código muerto en 3 sitios) y las claves muertas del mapa de pictogramas.
+
+### Decisiones tecnicas tomadas
+
+- La merienda queda como segunda comida pequeña con su peso rederivado (0,20, antes 0,24): no hizo falta cambiarlo por el reequilibrio; la media real (392,8 kcal) ya lo fija.
+- Los IDs de receta no cambian aunque el título sí: están referenciados en datos guardados (overrides, días libres, localStorage). Ningún renombre de ID fue necesario.
+- El ALA se mide fuera del catálogo (valores USDA) porque `NutrientSet` no tiene campo de omega-3/ALA; añadir el campo habría tocado el modelo de datos y todos los alimentos. Si en el futuro se añade, la medición pasa a ser interna.
+- La poda branch-and-bound es exacta (todos los términos ≥ 0): no cambia el resultado respecto a la enumeración completa, solo la velocidad.
+- Activo y Muy activo no llegan: se documenta como limitación conocida con números (techo 2867,4 kcal/día) en vez de forzar la variedad o inflar porciones. El remedio real son recetas más energéticas dentro de los topes (o una 6ª ingesta), decisión de catálogo.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna. Incidencia de entorno: `node_modules` de `work/` estaba incompleto (a `react-router-dom`, `react-router`, `@remix-run/router` y `vite` les faltaba `dist/`; el build fallaba antes de los cambios). Reparado con `npm ci` (mismas versiones del lockfile, sin dependencias nuevas).
+
+### Proximos pasos pendientes
+
+- Aprobación de subida de David (pieza grande, el plan se mueve: Pasivo −18,41 € y media mañana nueva; Activo/Muy activo no llegan — decisión sobre recetas más energéticas o 6ª ingesta).
+- Decisión pendiente: aceite de algas (o suplementos) para el EPA+DHA sin pescado.
+- Verificación visual tras la subida (5 filas por día, media mañana en Inicio y Calendario, «Ahora toca» a las 11:00).
+- El onboarding en instalación nueva y la vista móvil siguen sin verificar visualmente (falta de contexto separado / ventana fija en 1920 px).
+
+### Estado del proyecto
+
+- Pieza [0036] lista en local, pendiente de subir con la aprobación de David. El plan SE MUEVE respecto a [0034] (es el objetivo): Pasivo 2149,4 kcal (100,0 %, 30/30 días), 187,62 €; Poco activo 2371,4 kcal (99,6 %, 27/30), 208,17 €; Activo 2451 kcal (91,1 %, 7/30), 224,67 €; Muy activo 2451 kcal (79,8 %, 0/30), 224,67 €; vegano-Pasivo 2149,7 kcal (100 %, 30/30), 145,55 €. BK día 1 intacto (día 1 en 2650 kcal) y al quitarlo el mes vuelve exacto día a día. Tests 250/250 en verde (241 + 9 nuevos) y build OK. Medidas en `~/workspace/alimentacion-0036/medidas-0036.txt`.
+
+---
+
 ## [0034] 2026-12-09 - fix: las miniaturas de paso se distinguen y se leen (número grande, sin microtexto; modo cocina a ancho completo)
 
 ### Contexto previo

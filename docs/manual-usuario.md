@@ -79,7 +79,7 @@ En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su
 
 ## El día en filas compactas
 
-En Inicio, el día se lee de un vistazo como un diario: una fila por comida (desayuno, comida, merienda y cena) con una miniatura del plato a la izquierda.
+En Inicio, el día se lee de un vistazo como un diario: una fila por comida (desayuno, media mañana, comida, merienda y cena) con una miniatura del plato a la izquierda.
 
 - **Primera línea**: el nombre de la receta, la ración («1 ración») y las kcal por persona a la derecha, en negrita.
 - **Segunda línea**: proteína, hidratos, grasas y minutos de preparación.
@@ -93,7 +93,7 @@ En Inicio, el día se lee de un vistazo como un diario: una fila por comida (des
 
 En Inicio, el anillo ya no enseña lo consumido en grande, sino **lo que queda**: el número grande son las kcal que te quedan del día (y, en cada macro, los gramos que te quedan), y lo consumido va en pequeño debajo («2.158 / 2.150 kcal · 100 %»). Es la pregunta que se hace al mirar el plan: «¿puedo comer algo más?». Si el día va por encima del objetivo, el anillo lo dice tal cual («+8 kcal por encima del objetivo»): pasarse un día es un dato, no un fracaso, y no se marca en rojo. El texto del anillo cabe dentro del círculo con margen (anillo algo más grande y texto algo más compacto), y la pastilla superior separa la fecha de «Tu plan mensual» con una divisoria.
 
-- **Qué toca ahora**: si el día que miras es hoy, la siguiente comida por hora lleva el distintivo «Ahora toca» en su fila (desayuno hasta las 10:30, comida hasta las 16:00, merienda hasta las 19:30, cena hasta las 23:00) y un aviso encima de las filas dice cuál es. Después de la cena, el aviso dice que el día ha terminado.
+- **Qué toca ahora**: si el día que miras es hoy, la siguiente comida por hora lleva el distintivo «Ahora toca» en su fila (desayuno hasta las 10:30, media mañana hasta las 13:00, comida hasta las 16:00, merienda hasta las 19:30, cena hasta las 23:00) y un aviso encima de las filas dice cuál es. Después de la cena, el aviso dice que el día ha terminado.
 - **Marcar como hecha**: cada fila tiene el botón «Marcar como hecha». Es solo una marca tuya en este navegador (por fecha, así que mañana empieza limpia): no cambia el plan, ni los totales, ni la lista de la compra. La fila marcada se atenúa y lleva el distintivo «Hecha»; el mismo botón la desmarca.
 - **Tira de días por semanas**: en vez de 30 pastillas seguidas, Inicio enseña las semanas (Semana 1 a Semana 5) y los 7 días de la semana elegida, como en el Calendario. El botón «Hoy» vuelve siempre al día de hoy. El día y la semana que elijas se guardan al navegar: al volver a Inicio sigues donde estabas.
 - **Cambio de día sin salto brusco**: al cambiar de día en Inicio o de semana en el Calendario, la página enseña un momento unas líneas grises (un esqueleto) en lugar de cambiar el contenido de golpe.
@@ -128,7 +128,7 @@ En Compras, cada producto tiene una casilla a la izquierda: al marcarla, el prod
 
 - Resumen economico del mes (coste total estimado).
 - Cobertura nutricional media del plan, con los 3 nutrientes a vigilar visibles sin desplegar.
-- Detalle del dia seleccionado, con sus 4 comidas (desayuno, comida, merienda y cena) y sus recetas, y su fecha real («martes, 8 de diciembre de 2026»).
+- Detalle del dia seleccionado, con sus 5 comidas (desayuno, media mañana, comida, merienda y cena) y sus recetas, y su fecha real («martes, 8 de diciembre de 2026»).
 - Las líneas de datos (días, personas, coste, preferencias, minutos, kcal, precio) separan los datos solo con espacios: ninguna línea empieza ni termina con un separador suelto al partir en dos líneas.
 - El pie de página dice de qué plan se trata (del primer al último día del ciclo) y enlaza a la configuración.
 - Todas las recetas se cocinan en airfryer: cada paso indica la temperatura en °C y los minutos. El desayuno es ligero (unas 150-200 kcal), pensado para quien apenas toma nada por la mañana.
@@ -150,5 +150,6 @@ En Compras, cada producto tiene una casilla a la izquierda: al marcarla, el prod
 ## Recomendaciones de salud
 
 - El sistema sirve como apoyo de planificacion, no como diagnostico medico.
+- El catálogo no lleva pescado (decisión de David): el omega-3 viene de fuentes vegetales (nueces, lino y chía) y aporta ALA, no EPA+DHA. Si se quiere EPA+DHA sin pescado, la opción es el aceite de algas (pendiente de decidir).
 - Para embarazo, infancia, enfermedad renal, diabetes insulinodependiente o patologias digestivas complejas, validar con un dietista-nutricionista colegiado.
 - Mantener hidratacion adecuada y actividad fisica regular.

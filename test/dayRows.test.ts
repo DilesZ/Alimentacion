@@ -50,24 +50,26 @@ const rowsOf = (plan: typeof basePlan, dayNumber: number, overrides: Record<stri
 };
 
 describe("filas compactas del día [0026-C-d]", () => {
-  it("(a) un día tiene 4 filas, una por hueco, en orden desayuno/comida/merienda/cena", () => {
+  it("(a) un día tiene 5 filas, una por hueco, en orden desayuno/media mañana/comida/merienda/cena", () => {
+    // [0036] La media mañana se activa en el generador: el día pasa de
+    // 4 a 5 filas.
     const rows = rowsOf(basePlan, 1);
-    assert.equal(rows.length, 4);
+    assert.equal(rows.length, 5);
     assert.deepEqual(
       rows.map((row) => row.mealType),
-      ["desayuno", "comida", "merienda", "cena"]
+      ["desayuno", "media_manana", "comida", "merienda", "cena"]
     );
     assert.deepEqual(
       rows.map((row) => row.slotLabel),
-      ["Desayuno", "Comida", "Merienda", "Cena"]
+      ["Desayuno", "Media mañana", "Comida", "Merienda", "Cena"]
     );
   });
 
   it("(b) cada fila lleva la misma receta, kcal, macros, minutos y raciones que la tarjeta", () => {
     const day = basePlan.days[0];
     const rows = rowsOf(basePlan, 1);
-    assert.equal(day.meals.length, 4);
-    for (let i = 0; i < 4; i++) {
+    assert.equal(day.meals.length, 5);
+    for (let i = 0; i < 5; i++) {
       const meal = day.meals[i];
       const row = rows[i];
       assert.equal(row.recipeId, meal.recipe.id, `fila ${i}: receta distinta`);
@@ -84,15 +86,15 @@ describe("filas compactas del día [0026-C-d]", () => {
   });
 
   // Las sumas se comparan con tolerancia de 0,01 (precisión mostrada):
-  // sumar 4 divisiones en coma flotante deja polvo (2157.8500000000004
-  // frente a 2157.85) que no es una diferencia real del plan.
+  // sumar 5 divisiones en coma flotante deja polvo (2148.7000000000003
+  // frente a 2148,7) que no es una diferencia real del plan.
   const close = (actual: number, expected: number, what: string) =>
     assert.ok(Math.abs(actual - expected) < 0.01, `${what}: ${actual} frente a ${expected}`);
 
-  it("(c) la suma de las 4 filas es el total del día, los 30 días (nada se pierde al compactar)", () => {
+  it("(c) la suma de las 5 filas es el total del día, los 30 días (nada se pierde al compactar)", () => {
     for (const day of basePlan.days) {
       const rows = buildDayRows(day, { people: 1, overrides: {}, allowedByMeal });
-      assert.equal(rows.length, 4, `día ${day.day}: no son 4 filas`);
+      assert.equal(rows.length, 5, `día ${day.day}: no son 5 filas`);
       close(
         rows.reduce((sum, row) => sum + row.caloriesPerPerson, 0),
         day.totals.calories,
@@ -124,7 +126,7 @@ describe("filas compactas del día [0026-C-d]", () => {
   it("(d) con 2 personas las filas muestran las cifras por persona (la mitad del hogar)", () => {
     const day = basePlan.days[0];
     const rows = buildDayRows(day, { people: 2, overrides: {}, allowedByMeal });
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       assert.equal(rows[i].caloriesPerPerson, day.meals[i].nutrients.calories / 2);
       assert.equal(rows[i].proteinPerPerson, day.meals[i].nutrients.protein / 2);
     }
@@ -171,7 +173,7 @@ describe("filas compactas del día [0026-C-d]", () => {
     assert.equal(cena.canEatOut, true);
     assert.equal(cena.swapAvailable, false);
     assert.equal(cena.art, getEatOutCardArt("cena"));
-    // Solo comida y cena pueden ser comer fuera; y las otras 3 filas
+    // Solo comida y cena pueden ser comer fuera; y las otras 4 filas
     // son las mismas recetas que sin día libre.
     const baseRows = rowsOf(basePlan, 1);
     for (const row of rows) {

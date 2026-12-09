@@ -40,8 +40,6 @@ export type RecipePictogram =
   | "platano"
   | "lentejas"
   | "patata"
-  | "pescado"
-  | "sardinas"
   | "avena"
   | "pizza"
   | "brocoli"
@@ -50,32 +48,28 @@ export type RecipePictogram =
   | "generico";
 
 // Ingrediente principal (primer ingrediente de la receta) -> pictograma.
-// Solo aparecen los 18 ingredientes que realmente encabezan alguna de
-// las 68 recetas, más alias evidentes (pavo -> pollo, salmón -> pescado,
-// pan sin gluten -> tostada). Cualquier otro ingrediente cae en
+// Solo aparecen los 14 ingredientes que realmente encabezan alguna de
+// las 68 recetas. Cualquier otro ingrediente cae en
 // "generico" (ensalada): la ilustración nunca falla por un ingrediente
-// nuevo.
+// nuevo. [0036] Los alias de alimentos eliminados (pavo -> pollo,
+// salmón -> pescado, pan sin gluten -> tostada) se quitaron con el
+// catálogo sin pescado; los pictogramas "pescado" y "sardinas" también
+// se eliminaron de la biblioteca (ninguna receta los usa ya).
 const FOOD_PICTOGRAM: Record<string, RecipePictogram> = {
   whole_bread: "tostada",
-  gluten_free_bread: "tostada",
   egg: "huevo",
   chickpeas: "garbanzos",
   sweet_potato: "boniato",
   chicken: "pollo",
-  turkey: "pollo",
   tofu: "tofu",
   apple: "manzana",
   banana: "platano",
   lentils: "lentejas",
   potato: "patata",
-  fish: "pescado",
-  salmon: "pescado",
   oats: "avena",
-  flour: "pizza",
   broccoli: "brocoli",
   hummus: "hummus",
-  pumpkin: "calabaza",
-  sardines: "sardinas"
+  pumpkin: "calabaza"
 };
 
 export const recipePictogramForFood = (foodId: string): RecipePictogram =>
@@ -97,8 +91,6 @@ const PICTOGRAMS: Record<RecipePictogram, string> = {
   platano: `<g><path d="M332 296 Q398 168 472 262" fill="none" stroke="#facc15" stroke-width="36" stroke-linecap="round" /><circle cx="332" cy="296" r="10" fill="#92400e" /><circle cx="472" cy="262" r="10" fill="#92400e" /></g>`,
   lentejas: `<g><circle cx="356" cy="191" r="15" fill="#a16207" /><circle cx="400" cy="191" r="15" fill="#92400e" /><circle cx="444" cy="191" r="15" fill="#b45309" /><circle cx="356" cy="235" r="15" fill="#92400e" /><circle cx="400" cy="235" r="15" fill="#a16207" /><circle cx="444" cy="235" r="15" fill="#92400e" /><circle cx="356" cy="279" r="15" fill="#b45309" /><circle cx="400" cy="279" r="15" fill="#92400e" /><circle cx="444" cy="279" r="15" fill="#a16207" /></g>`,
   patata: `<g><circle cx="356" cy="212" r="40" fill="#f2c14e" stroke="#d9a521" stroke-width="3" /><circle cx="448" cy="212" r="40" fill="#f2c14e" stroke="#d9a521" stroke-width="3" /><circle cx="402" cy="268" r="40" fill="#f2c14e" stroke="#d9a521" stroke-width="3" /></g><g fill="#b45309"><circle cx="344" cy="200" r="5" /><circle cx="460" cy="224" r="5" /><circle cx="392" cy="256" r="5" /></g>`,
-  pescado: `<g><ellipse cx="392" cy="238" rx="86" ry="50" fill="#7dd3fc" /><path d="M470 238 L520 202 L520 274 Z" fill="#38bdf8" /><circle cx="336" cy="226" r="7" fill="#0c4a6e" /><path d="M368 200 Q392 238 368 276" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" /></g>`,
-  sardinas: `<g><ellipse cx="362" cy="208" rx="52" ry="30" fill="#7dd3fc" /><path d="M410 208 L440 188 L440 228 Z" fill="#38bdf8" /><circle cx="330" cy="202" r="5" fill="#0c4a6e" /><ellipse cx="442" cy="262" rx="52" ry="30" fill="#7dd3fc" /><path d="M394 262 L364 242 L364 282 Z" fill="#38bdf8" /><circle cx="474" cy="256" r="5" fill="#0c4a6e" /></g>`,
   avena: `<g><path d="M306 222 A94 64 0 0 0 494 222 Z" fill="#e2e8f0" /><ellipse cx="400" cy="222" rx="94" ry="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" /><ellipse cx="400" cy="222" rx="78" ry="14" fill="#ecd9a7" /><circle cx="372" cy="220" r="8" fill="#7c3aed" /><circle cx="404" cy="224" r="8" fill="#dc2626" /><circle cx="432" cy="218" r="8" fill="#16a34a" /></g>`,
   pizza: `<g><path d="M400 138 L484 306 L316 306 Z" fill="#fbbf24" /><path d="M316 306 L484 306 L484 322 Q400 340 316 322 Z" fill="#d97742" /><circle cx="400" cy="212" r="13" fill="#dc2626" /><circle cx="372" cy="266" r="13" fill="#dc2626" /><circle cx="430" cy="266" r="13" fill="#dc2626" /><circle cx="404" cy="252" r="7" fill="#16a34a" /></g>`,
   brocoli: `<g><rect x="344" y="248" width="16" height="52" rx="7" fill="#16a34a" /><rect x="392" y="252" width="16" height="52" rx="7" fill="#16a34a" /><rect x="440" y="248" width="16" height="52" rx="7" fill="#16a34a" /><circle cx="352" cy="216" r="36" fill="#22c55e" /><circle cx="400" cy="204" r="38" fill="#4ade80" /><circle cx="448" cy="216" r="36" fill="#22c55e" /></g><g fill="#15803d"><circle cx="340" cy="204" r="6" /><circle cx="412" cy="192" r="6" /><circle cx="458" cy="206" r="6" /></g>`,

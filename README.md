@@ -8,7 +8,7 @@ Demo en vivo: https://alimentacion-saludable-paiporta.vercel.app
 
 ## Que hace la app hoy
 
-- Genera un plan mensual de 30 o 31 dias, con 4 comidas por dia (desayuno, comida, merienda y cena), para 1 a 8 personas.
+- Genera un plan mensual de 30 o 31 dias, con 5 comidas por dia (desayuno, media mañana, comida, merienda y cena), para 1 a 8 personas.
 - Valida la cobertura nutricional del plan frente a los objetivos diarios y estima su coste mensual.
 - Ofrece una biblioteca de recetas con buscador y filtros por tipo de comida y dieta, con porciones escalables y video cuando la receta tiene un video configurado.
 - Cada receta lleva una ilustración de plato propia (SVG generado en el build, sin fotos externas) que se ve en Inicio como miniatura de la fila del día, en su tarjeta de Calendario y Recetas y en el detalle de la receta; un día libre de comer fuera lleva una bolsa para llevar en vez de un plato.
@@ -43,7 +43,7 @@ Regla de continuidad para futuros cambios:
 - Tipo de aplicacion: SPA con Vite, React 18, TypeScript y `react-router-dom`.
 - Arquitectura actual: aplicacion dividida en paginas independientes con routing cliente.
 - Rutas principales: `/`, `/recetas`, `/calendario` y `/compras`.
-- Estado funcional: genera planes de 30 o 31 dias con 4 comidas por dia y los distribuye en vistas especializadas.
+- Estado funcional: genera planes de 30 o 31 dias con 5 comidas por dia y los distribuye en vistas especializadas.
 - Valor por defecto al cargar: 1 persona, 30 días, 250€ por persona y mes, modo de vida Pasivo (se puede cambiar entre 1 y 8 personas en el formulario, y el modo de vida entre Pasivo, Poco activo, Activo y Muy activo).
 - Cobertura actual: calorias, macronutrientes y micronutrientes principales.
 - Fuente de datos: catalogo local en `src/data/catalog.ts`.
@@ -52,7 +52,7 @@ Regla de continuidad para futuros cambios:
 - UX actual: menu responsive con hamburguesa, breadcrumbs, transiciones suaves, hover states y layouts adaptativos por breakpoint.
 - Diseño actual [0009]: sistema de diseño propio con paleta crema/verde/ámbar, tipografías Fraunces (titulares) e Inter (cuerpo), tarjetas con sombra suave y bordes redondeados, cabecera con marca de hoja, heroes con kicker y tarjetas de resumen en las 4 vistas.
 - Rendimiento actual: lazy loading de paginas, imagenes SVG generadas localmente, metadatos dinamicos por ruta, `service worker` basico y build validado.
-- Validacion actual: build verificado con `npm run build`; tests con `npm test` (241 tests: 76 del generador, 13 de ellos de comer fuera con reequilibrio [0024] y su corrección [0025], 19 de fechas reales [0026-C-a], 5 de ilustraciones de plato [0026-C-b], 5 de galería por pasos y vídeo [0026-C-c], 11 de filas compactas del día [0026-C-d], 14 de copia de seguridad [0026-C-e], 38 del pulido [0027], 5 de las correcciones [0028] y [0029], 33 del flujo [0030], 14 del enlace profundo y «Cancelar» [0031], 7 del historial en Recetas [0032], 7 del anillo y la pastilla del hero [0033] y 6 de miniaturas de paso [0034]) y CI en GitHub Actions en cada push a `main`.
+- Validacion actual: build verificado con `npm run build`; tests con `npm test` (250 tests: 76 del generador, 13 de ellos de comer fuera con reequilibrio [0024] y su corrección [0025], 19 de fechas reales [0026-C-a], 5 de ilustraciones de plato [0026-C-b], 5 de galería por pasos y vídeo [0026-C-c], 11 de filas compactas del día [0026-C-d], 14 de copia de seguridad [0026-C-e], 38 del pulido [0027], 6 de las correcciones [0028] y [0029], 33 del flujo [0030], 14 del enlace profundo y «Cancelar» [0031], 7 del historial en Recetas [0032], 7 del anillo y la pastilla del hero [0033], 6 de miniaturas de paso [0034] y 9 de realismo de recetas [0036]) y CI en GitHub Actions en cada push a `main`.
 
 ## Despliegue en Vercel (gratuito)
 

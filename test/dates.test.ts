@@ -225,8 +225,12 @@ describe("regenerar sin cambios no borra nada ni mueve el anclaje [0026-C-a, H4]
       first.days.map((day) => day.totals.calories),
       second.days.map((day) => day.totals.calories)
     );
-    // El día 1 es 2158 kcal redondeado (2157,85 sin redondear: la UI
-    // muestra el valor redondeado, como en medidas-0025.txt).
-    assert.equal(Math.round(first.days[0].totals.calories), 2158);
+    // [0036] El día 1 es 2149 kcal redondeado (2148,7 sin redondear:
+    // la UI muestra el valor redondeado, como en medidas-0036.txt).
+    // Antes 2158 (2157,85): el plan SE MUEVE en esta pieza (media
+    // mañana activa, pesos rederivados, topes de boosters nuevos) y el
+    // día 1 baja 9 kcal. Lo que no se mueve es la garantía: dos
+    // generaciones con el mismo input son idénticas.
+    assert.equal(Math.round(first.days[0].totals.calories), 2149);
   });
 });
