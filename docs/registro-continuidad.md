@@ -54,6 +54,84 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0026-C-c] 2026-12-09 - feat: galería por pasos y vídeo en el detalle de receta (nivel C, pieza C-c de la propuesta [0026])
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, hallazgo H10 y §2.3 punto 3) encontró que el catálogo ya construía `recipe.gallery` (un SVG por paso) y `recipe.video` (con `youtubeVideoId`) y ninguna página los renderizaba. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); la C-a (fechas reales) y la C-b (ilustraciones de plato) ya están en main (HEAD `640951da`) y en vivo, y esta es la tercera pieza, C-c. Base: main HEAD `640951da` ([0026-C-b], 100 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 105/105 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 nuevos de galería/vídeo), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-c/medidas-0026-c-c.txt` (entrada `medidas-cc.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-c/work-main/test/recipeMedia.test.ts`.
+
+### Cambios realizados
+
+- Archivo: `src/lib/recipeMedia.ts`
+- Lineas afectadas: archivo nuevo completo (~50 líneas, con comentarios [0026-C-c])
+- Tipo de cambio: creacion
+- Detalle tecnico: `VERIFIED_VIDEO_IDS` (vacío a propósito, ver Razones), `getVerifiedVideoId(recipe, allowlist = VERIFIED_VIDEO_IDS)` (devuelve el ID solo si tiene formato válido de 11 caracteres y está en la lista; la lista como parámetro existe para probar el camino positivo con una lista ficticia sin tocar la real) y `youtubePrivacyEmbedUrl(videoId)` (`https://www.youtube-nocookie.com/embed/<id>?rel=0`: privacidad mejorada, sin autoplay).
+
+- Archivo: `src/data/catalog.ts`
+- Lineas afectadas: `recipeVideoIds` (se elimina la única entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: se elimina `"snack-yogurt": "o3SxDMZTuKs"`; la lista queda vacía con el comentario de la verificación (yt-dlp, 2026-12-09, vídeo privado). El resto del catálogo no se toca: `buildGallery` y `buildVideoConfig` siguen igual.
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Lineas afectadas: import de `recipeMedia`; estado `videoOpen` y refs `detailRef` / `userPickedRef`; efecto de desplazamiento al detalle; `verifiedVideoId`; miniatura de galería en cada paso de Preparación; bloque de vídeo condicional
+- Tipo de cambio: edicion
+- Detalle tecnico: cada `<li>` de Preparación es ahora `<li className="recipe-step">` con su `<img className="recipe-step__media">` de `selectedRecipe.gallery[index]` (alt del catálogo, `loading="lazy"`, `decoding="async"`); si un paso no tuviera imagen (receta de más de 6 pasos, hoy ninguna), sale solo el texto. El bloque de vídeo solo se renderiza si `verifiedVideoId` existe (hoy nunca): portada con `video.fallbackImage` y botón «Ver vídeo» que pone `videoOpen` a true y carga el `<iframe>` (youtube-nocookie, `allowFullScreen`, `loading="lazy"`, sin autoplay); al cambiar de receta `videoOpen` vuelve a false. El detalle lleva `id="recipe-detail"` y ref; al pulsar una tarjeta se marca `userPickedRef` y un efecto hace `scrollIntoView({ behavior: "smooth", block: "start" })` solo en ese caso (al entrar o filtrar no se desplaza nada).
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: reglas nuevas `.recipe-steps` / `.recipe-step` / `.recipe-step__media` tras `.recipe-detail__media img`; reglas nuevas `.recipe-video__player` / `.recipe-video__cover`; bloque `@media (max-width: 640px)` al final del archivo
+- Tipo de cambio: edicion
+- Detalle tecnico: pasos en rejilla con separación de 16 px; cada paso en fila con miniatura fija de 112×63 (`flex: 0 0 112px`, `aspect-ratio: 16 / 9`, `border-radius: var(--radius-sm)`); en móvil ≤640 px la miniatura va encima del texto a ancho completo (máx. 320 px). El reproductor es 16/9 a ancho completo; la portada es un botón con la etiqueta «Ver vídeo» centrada (fondo negro semitransparente, pastilla redondeada).
+
+- Archivo: `test/recipeMedia.test.ts`
+- Lineas afectadas: archivo nuevo completo (5 tests, 2 describes)
+- Tipo de cambio: creacion
+- Detalle tecnico: (a) 68 recetas con galería de una imagen por paso (máx. 6), data URI SVG, alt con el número de paso y sin URLs externas; (b) pasos sin imagen solo si la receta pasa de 6 pasos; (c) 0 vídeos verificados, ningún `youtubeVideoId` en el catálogo (incluido el ID privado eliminado) y `VERIFIED_VIDEO_IDS` vacío; (d) `getVerifiedVideoId` con lista ficticia, ID de otra receta y formatos inválidos; (e) URL de incrustación youtube-nocookie sin autoplay.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Lineas afectadas: `README.md` (validación 100 → 105 tests, punto [0026-C-c] nuevo, corrección de la línea «validación cliente de disponibilidad de video YouTube», que describía algo que la app no hacía), `CHANGELOG.md` (entrada [0026-C-c] con decisión, diseño, medidas y trade-offs), `docs/manual-usuario.md` (sección «Galería por pasos y vídeo»), `docs/tecnica.md` (sección «Galería por pasos y vídeo en el detalle», con el método de verificación del ID), `docs/registro-continuidad.md` (esta entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: las cifras [0026-C-b] no cambian: sin días libres el plan es idéntico.
+
+### Razones del cambio
+
+- La galería por pasos ya existía en el catálogo y no se veía en ningún sitio: cada paso tenía su imagen construida y guardada en memoria sin que ninguna página la pidiera. Renderizarla en el detalle es aprovechar trabajo ya hecho, sin tocar el generador ni las recetas.
+- El vídeo solo si está verificado: el único ID del catálogo era un vídeo privado. Incrustarlo habría dejado un reproductor que no reproduce nada (o un error de YouTube) en la receta de garbanzos, justo la más repetida del catálogo. Se verificó antes de decidir (oEmbed 403, noembed 403, miniatura bloqueada, búsqueda web sin resultados y yt-dlp con dos clientes dando «Private video», con un vídeo público de control que sí resolvió). La lista de verificados vacía es la decisión documentada, no un olvido: cuando se verifique un vídeo público y adecuado, el código para mostrarlo ya existe.
+- El detalle alcanzable: en la comprobación visual de la C-b se vio que al pulsar una tarjeta la vista no bajaba al detalle. Como esta pieza toca el detalle, se arregla aquí con un desplazamiento suave solo al elegir (no al entrar ni al filtrar, para no robar el control al usuario). El panel lateral queda para B4.
+- Vídeo perezoso (click-to-load, youtube-nocookie, sin autoplay): la app no debe pedir nada a YouTube hasta que el usuario quiera ver el vídeo, ni dejar cookies de seguimiento antes de reproducir. Es el patrón de privacidad mínimo para contenido externo.
+
+### Problemas resueltos
+
+- La galería por pasos y el vídeo del catálogo no se renderizaban en ninguna vista (hallazgo H10 / §2.3 punto 3 de la auditoría [0026]). Ahora la galería se ve en el detalle de cada receta (68/68) y el vídeo tiene su puerta de verificación (0 verificados hoy, sin reproductores rotos).
+- El detalle de Recetas no era alcanzable al pulsar una tarjeta: la vista se quedaba arriba, tras las 68 tarjetas. Ahora se desplaza hasta el detalle al elegir.
+- El `youtubeVideoId` privado del catálogo era una trampa: cualquier código futuro que lo leyera directamente habría incrustado un vídeo que no se puede ver. Ya no existe en el catálogo y la única puerta (`getVerifiedVideoId`) exige lista de verificados.
+
+### Decisiones tecnicas tomadas
+
+- **No hay vídeo en ninguna receta**: contrapartida honesta de no incrustar un vídeo privado. Se documenta tal cual en el manual («de momento ninguna receta tiene vídeo») para no prometer lo que no hay.
+- **La galería no son fotos ni ilustraciones nuevas**: reutiliza los SVG del catálogo (título + texto del paso sobre degradado). Como miniatura de 112 px el texto no se lee, pero el texto del paso está justo al lado; la imagen es apoyo visual, no información.
+- **Sin cambio de peso en el bundle de datos**: la galería ya se generaba al importar el catálogo (272 data URIs, 526,0 KiB en memoria); esta pieza solo la renderiza, y en el DOM solo están las ≤6 del detalle abierto (~12 KB).
+- **No se toca nada más**: generador, recetas, precios, modos de vida, días libres con fechas reales ([0026-C-a]), ilustraciones ([0026-C-b]), presets y suelo 1500 quedan como están.
+
+### Dependencias anadidas o eliminadas
+
+- ninguna. (yt-dlp solo se usó en local para verificar el ID, descargado como binario en /tmp; no es dependencia del proyecto.)
+
+### Configuraciones alteradas
+
+- ninguna.
+
+### Proximos pasos pendientes
+
+- Comprobación visual en navegador (escritorio 1920 px y móvil ~886 px) de las 4 rutas tras la subida: miniatura en cada paso del detalle de Recetas, detalle alcanzable al pulsar una tarjeta (la vista baja hasta él), sin vídeo roto ni botón de vídeo, sin desbordamiento ni texto cortado, y sin regresiones (plan, fechas reales [0026-C-a], ilustraciones [0026-C-b], día libre con reequilibrio). La hace el agente principal tras la aprobación de subida de David. La vista móvil (~886 px) sigue sin verificar en este chat (ventana fija en 1920 px).
+- El workflow de CI (`.github/workflows/ci.yml`) sigue pendiente porque la app de GitHub no tiene permiso workflows; el archivo está preparado en `workspace/alimentacion-0008/ci.yml` para añadirlo manualmente desde la web de GitHub.
+- Siguientes piezas del nivel C, una a una: C-d (filas compactas en Inicio), C-e (cuentas/sincronización, no recomendada: rompe cero costes). Trabajo futuro aparte: verificar un vídeo público y adecuado para alguna receta (añadir su ID al catálogo Y a `VERIFIED_VIDEO_IDS`, y actualizar el test que espera 0 verificados); curar fotos CC para las candidatas (`dinner-tortilla-patata`, `dinner-omelette`, `breakfast-tortilla`, `snack-hummus-verdura`, `dinner-sardinas`) con licencia y atribución por foto, servidas en `public/`.
+
+### Estado del proyecto
+
+- La [0026-C-c] está preparada en local (`~/workspace/alimentacion-0026-c-c/work-main/`, con `stage/` y `upload.py`) y NO subida: a la espera de la aprobación de subida de David. `npm test` 105/105 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo), `npm run build` OK. Medidas: sin días libres el plan no se mueve respecto a [0026-C-b] (Pasivo 2150,7 kcal, 206,03 €; resto de modos idénticos); escenario visual [0025] (Burger King día 1) intacto: base 2158/2104/2135/2155/2159/2153/2146, con día libre 2622/2104/2135/2091/2117/2135/2131, al quitarlo base exacto; galería 68/68, 272 pasos, 272 imágenes, 0 pasos sin imagen, 0 URLs externas, 1950–2004 B por imagen (media 1980 B), 526,0 KiB las 272 juntas en el catálogo; vídeos verificados 0/68.
+
+---
+
 ## [0026-C-b] 2026-12-08 - feat: ilustraciones de plato por receta (nivel C, pieza C-b de la propuesta [0026])
 
 ### Contexto previo
