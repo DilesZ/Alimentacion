@@ -632,8 +632,16 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
    todo ítem de grid, se estiraba a todo el ancho de su celda
    («Generar nuevo plan» como bloque desproporcionado a 1920 px, visto
    en la comprobación visual de [0027]). Con justify-self: start mide
-   su contenido, como un botón normal. */
-.form-grid > .btn { justify-self: start; }
+   su contenido en horizontal, como un botón normal.
+   [0029] Pero justify-self solo fija el eje horizontal: en vertical el
+   ítem sigue con align-self: stretch (el valor por defecto de grid) y
+   se estira a lo alto de su fila, que la marca el ítem más alto de esa
+   fila (el fieldset de preferencias). Por eso tras la [0028] el botón
+   seguía viéndose como un bloque verde muy alto que abarcaba la altura
+   de las dos filas de campos (comprobación visual de [0028] a 1920 px).
+   Con align-self: start también mide su contenido en vertical
+   (min-height 44px de .btn) y se alinea arriba de su celda. */
+.form-grid > .btn { justify-self: start; align-self: start; }
 .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .form-group label, .field label { font-size: 0.88rem; font-weight: 600; color: var(--color-ink-soft); }
 /* [0028] Las casillas y los radios NO llevan el tamaño de campo de

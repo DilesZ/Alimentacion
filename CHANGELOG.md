@@ -14,6 +14,21 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0029] 2026-12-09 - fix: el botón «Generar nuevo plan» de «Configura tu plan» ya no se estira a lo alto de su celda
+
+### Contexto previo
+
+La comprobación visual en escritorio (1920 px) tras la subida de la [0028] (head de main `d29235be`, 173 tests) confirmó el arreglo del «·» en los 4 rutas y las píldoras de preferencias a tamaño normal, pero dejó 1 defecto: el botón «Generar nuevo plan» seguía desproporcionado, un bloque verde muy alto que abarcaba la altura de las dos filas de campos. La [0028] le había puesto `justify-self: start` (`.form-grid > .btn`), que corrigió su ancho pero no su altura. David aprobó corregirlo como [0029] el 2026-12-09 a las 11:02 CET. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `d29235be` ([0028]).
+
+### Diseño elegido
+
+- **Botón «Generar nuevo plan» a su altura** (`src/styles.css`): la regla `.form-grid > .btn` gana `align-self: start` junto al `justify-self: start` de la [0028]. Causa raíz: `justify-self` solo fija el eje horizontal; en vertical el ítem de grid sigue con `align-self: stretch` (el valor por defecto), así que el botón se estiraba a lo alto de su fila, que la marca el ítem más alto de esa fila (el fieldset de preferencias, con leyenda, texto de ayuda y dos filas de píldoras). Con `align-self: start` el botón mide su contenido también en vertical (`min-height: 44px` de `.btn`) y se alinea arriba de su celda. No se toca su ancho, su texto ni su comportamiento, ni las píldoras (ya están bien) ni las líneas de metadatos (ya están bien).
+- No se toca: generador, catálogo, precios, modos de vida, días libres, localStorage existente, resto de la [0027]/[0028] ni el nivel B.
+
+### Medido
+
+Sin días libres el plan no se mueve respecto a [0028] (Pasivo 2150,7 kcal, 206,03 €; resto de modos y vegano-Pasivo idénticos). BK día 1 intacto (día 1 en 2622 kcal, resto de comidas iguales al base) y al quitarlo el mes vuelve exacto día a día. Tests 174/174 en verde (173 + 1 nuevo en `configForm.test.ts`) y build OK; el CSS compilado lleva `.form-grid>.btn{justify-self:start;align-self:start}`. Medidas en `~/workspace/alimentacion-0029/medidas-0029.txt`.
+
 ## [0028] 2026-12-09 - fix: el «·» ya no encabeza la segunda línea en los heroes y las tarjetas de Recetas; las píldoras de preferencias de «Configura tu plan» vuelven a tamaño normal
 
 ### Contexto previo

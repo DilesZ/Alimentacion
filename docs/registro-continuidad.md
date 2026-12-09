@@ -54,6 +54,58 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0029] 2026-12-09 - fix: el botón «Generar nuevo plan» de «Configura tu plan» ya no se estira a lo alto de su celda
+
+### Contexto previo
+
+La comprobación visual en escritorio (1920 px) tras la subida de la [0028] (head de main `d29235be`, 173 tests) confirmó el arreglo del «·» en las 4 rutas y las píldoras de preferencias a tamaño normal, pero dejó 1 defecto: el botón «Generar nuevo plan» seguía desproporcionado, un bloque verde muy alto que abarcaba la altura de las dos filas de campos. La [0028] le había puesto `justify-self: start` (`.form-grid > .btn`), que corrigió su ancho pero no su altura. David aprobó corregirlo como [0029] el 2026-12-09 a las 11:02 CET. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `d29235be` ([0028]).
+
+### Cambios realizados
+
+- Archivo: `src/styles.css`
+- Tipo de cambio: edicion
+- Detalle tecnico: la regla `.form-grid > .btn` gana `align-self: start` junto al `justify-self: start` de la [0028], con comentario [0029] con la causa raíz. El botón mide su contenido también en vertical (`min-height: 44px` de `.btn`) y se alinea arriba de su celda.
+
+- Archivo: `test/configForm.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: 1 test nuevo: `.form-grid > .btn` con `align-self: start` y `.btn` con su `min-height: 44px`. Total del archivo: 5 tests.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0029] con la causa raíz, el diseño elegido y las medidas; la técnica añade la sección de la [0029] y anota en la de la [0028] que el `justify-self` solo corrigió el ancho; el README dice ahora que el botón mide su contenido en las dos direcciones; el manual corrige de paso la etiqueta del paso 8 («Generar plan» → «Generar nuevo plan», que es el texto real del botón).
+
+### Razones del cambio
+
+- `justify-self` solo fija el eje horizontal: en vertical el ítem de grid sigue con `align-self: stretch` (el valor por defecto), así que el botón se estiraba a lo alto de su fila, que la marca el ítem más alto de esa fila (el fieldset de preferencias, con leyenda, texto de ayuda y dos filas de píldoras). Por eso tras la [0028] el botón seguía viéndose como un bloque verde muy alto que abarcaba la altura de las dos filas de campos (comprobación visual de [0028] a 1920 px).
+
+### Problemas resueltos
+
+- El botón «Generar nuevo plan» desproporcionado en alto en «Configura tu plan».
+
+### Decisiones tecnicas tomadas
+
+- El arreglo es solo CSS (`align-self: start` en la misma regla que ya llevaba el `justify-self`): no se toca el marcado del formulario, ni el ancho del botón, ni su texto ni su comportamiento, ni las píldoras de preferencias (ya están bien) ni las líneas de metadatos (ya están bien).
+- `align-self: start` (arriba de la celda) en vez de `center`: el botón queda alineado con la parte superior de su fila, como un botón de formulario normal, en vez de flotar centrado junto a campos altos.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subir la [0029] en un solo envío (una tarjeta) cuando David lo apruebe, verificar despliegue y archivos servidos (el CSS servido debe llevar `align-self: start` en `.form-grid > .btn`), y hacer la comprobación visual en escritorio (panel «Configura tu plan»: botón «Generar nuevo plan» a tamaño normal).
+- Después de validar la [0029], el nivel B (flujo) sigue pendiente.
+
+### Estado del proyecto
+
+- La [0029] está lista en local, probada y medida, sin subir. El plan no se mueve respecto a [0028].
+
+---
+
 ## [0028] 2026-12-09 - fix: el «·» ya no encabeza la segunda línea en los heroes y las tarjetas de Recetas; las píldoras de preferencias de «Configura tu plan» vuelven a tamaño normal
 
 ### Contexto previo

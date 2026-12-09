@@ -20,6 +20,15 @@
 // Como es marcado + CSS y no hay DOM en estos tests, la regresión se
 // vigila en el código: la regla de tamaño no puede volver a alcanzar a
 // las casillas, y el botón no puede volver a estirarse.
+//
+// [0029] El justify-self: start de la [0028] corrigió el ancho del
+// botón, pero no su altura: en vertical seguía con align-self: stretch
+// (el valor por defecto de grid) y se estiraba a lo alto de su fila,
+// que marca el ítem más alto de esa fila (el fieldset de preferencias).
+// Tras la [0028] el botón seguía viéndose como un bloque verde muy
+// alto que abarcaba la altura de las dos filas de campos
+// (comprobación visual de [0028] a 1920 px). El arreglo es
+// align-self: start en la misma regla.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -57,6 +66,24 @@ describe("configForm", () => {
       /\.form-grid\s*>\s*\.btn\s*\{[^}]*justify-self:\s*start/,
       "falta .form-grid > .btn con justify-self: start"
     );
+  });
+
+  it("el botón del formulario no se estira a lo alto de su celda [0029]", () => {
+    const css = read("src/styles.css");
+    // justify-self: start (puesto en [0028]) solo fija el eje
+    // horizontal: en vertical el ítem de grid sigue con
+    // align-self: stretch por defecto y se estira a lo alto de su
+    // fila, que marca el ítem más alto (el fieldset de preferencias).
+    assert.match(
+      css,
+      /\.form-grid\s*>\s*\.btn\s*\{[^}]*align-self:\s*start/,
+      "falta .form-grid > .btn con align-self: start"
+    );
+    // El botón sigue midiendo su contenido: la altura mínima normal
+    // de .btn (44px) no puede desaparecer ni crecer.
+    const btn = /\.btn\s*\{[^}]*\}/.exec(css);
+    assert.ok(btn, "falta la regla .btn");
+    assert.match(btn[0], /min-height:\s*44px/, ".btn ha perdido su min-height de 44px");
   });
 
   it("preferencias y restricciones comparten la misma píldora (.chip)", () => {

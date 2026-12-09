@@ -16,7 +16,7 @@ Crear un plan mensual de alimentacion saludable para una o varias personas, con 
 5. Escribir alergias separadas por comas si existen.
 6. Elegir el modo de vida (Pasivo, Poco activo, Activo o Muy activo; por defecto Pasivo).
 7. Marcar preferencias si quieres: Mediterránea, Alto en proteína, Rápido o Vegetal. El plan prefiere recetas que encajen con lo que marques; no cambia nada más.
-8. Pulsar `Generar plan`.
+8. Pulsar `Generar nuevo plan`.
 
 Las preferencias se cambian en `Configura tu plan`, al final de Inicio (o con el botón `Configurar plan` del hero, arriba del todo). Si generas un plan nuevo con cambios en la configuración y tienes recetas cambiadas a mano, la app te pregunta antes de generar: al aceptar, esos cambios se pierden (el plan nuevo los sustituye). Si generas sin cambiar nada, no se pierde nada y no se pregunta.
 
