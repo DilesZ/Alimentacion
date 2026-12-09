@@ -54,6 +54,88 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0026-C-e] 2026-12-09 - feat: copia de seguridad (exportar/importar, versión gratuita) (nivel C, pieza C-e de la propuesta [0026])
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, pieza C-e y B8) propone cuentas y sincronización entre dispositivos. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso («Adelante con todos, c-a c-b c-c c-d c-e, yendo paso por paso hasta que termines»); la C-a (fechas reales), la C-b (ilustraciones de plato), la C-c (galería por pasos y vídeo) y la C-d (filas compactas) ya están en main (HEAD `ca843eea`) y en vivo, y esta es la quinta y última pieza, C-e. Base: main HEAD `ca843eea` ([0026-C-d], 116 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Verificación local: `npm test` 130/130 en verde (76 del generador + 19 de fechas + 5 de ilustraciones + 5 de galería/vídeo + 11 de filas + 14 nuevos de copia de seguridad), `npm run build` OK; medidas en `~/workspace/alimentacion-0026-c-e/medidas-0026-c-e.txt` (entrada `medidas-ce.ts`, esbuild + node) y tests en `~/workspace/alimentacion-0026-c-e/work/test/backup.test.ts`.
+
+### Cambios realizados
+
+- Archivo: `src/lib/backup.ts`
+- Lineas afectadas: archivo nuevo completo (~430 líneas, con comentarios [0026-C-e])
+- Tipo de cambio: creacion
+- Detalle tecnico: formato JSON con `app: "alimentacion-saludable-paiporta"`, `formatVersion: 1`, `exportedAt` (ISO con hora) y `data` con 7 campos (`input`, `startDate`, `eatOuts`, `overrides`, `cart`, `calendarWeek` 0..4, `shoppingWeek` 1..5). `buildBackup` sanea al construir; `serializeBackup` (JSON con 2 espacios); `backupFileName` (`alimentacion-copia-seguridad-AAAA-MM-DD.json`); `summarizeBackup` (personas, días, presupuesto, modo con `LIFESTYLE_MODES`, fecha larga con `formatLongDate`, días libres, cambios, carrito con productos y envases, avisos de descartes). `parseBackup` valida ENTERO antes de tocar nada (JSON, `app`, `formatVersion` exactamente 1 — una mayor se rechaza como «más nueva que la de esta app» —, `startDate` ISO válida con `isValidISODate`) y sanea lo demás: `sanitizeGeneratorInput` (personas 1..12, días solo 30 o 31 — los únicos del plan —, presupuesto 0..10000 con 2 decimales, restricciones booleanas, alergias recortadas/dedupicadas/máx. 20, preferencias filtradas a las 4 conocidas, modo de vida de la lista; lo inválido cae al valor de reserva), `sanitizeOverrides` (clave `día:tipoComida` con día 1..días y receta que existe en el catálogo), `sanitizeCart` (alimento que existe en `foodMap`, envases enteros > 0; los 0 se quitan sin contar), `sanitizeEatOuts` reutilizada; lo descartado se cuenta en `DroppedCounts`. `parseBackup` no toca ningún almacenamiento (hay test que lo comprueba). `writeBackupToStorage` escribe las 7 claves; `readStoredExtras` lee carrito y semanas del almacenamiento (tolerante: claves rotas o fuera de rango → valores por defecto). `downloadBackupText` (Blob + `URL.createObjectURL`), `copyBackupText` (`navigator.clipboard` con fallback a textarea + `execCommand("copy")`). Aviso de restauración en sessionStorage (`alimentacion:backup-restored-v1`, se lee y se borra, una sola vez). Las 7 claves de localStorage viven aquí como única fuente de verdad (`PLAN_INPUT_STORAGE_KEY` nueva, `PLAN_START_STORAGE_KEY` y `OVERRIDES_STORAGE_KEY` mudadas desde PlannerProvider). `DEFAULT_BACKUP_INPUT` es espejo de `initialInput` en PlannerProvider (1 persona, 30 días, 250 €, Pasivo, mediterránea/rápido, sin restricciones).
+
+- Archivo: `src/app/PlannerProvider.tsx`
+- Lineas afectadas: imports y constantes de claves (ahora importadas de `backup.ts` y reexportadas); `storedInput` nuevo (lectura al arrancar, saneada); `initialPlanResult` y `emptyPlan` usan `storedInput`; `formState` inicial es `storedInput`; `generatePlanFromState` guarda `nextInput` en `PLAN_INPUT_STORAGE_KEY` al generar.
+- Tipo de cambio: edicion
+- Detalle tecnico: configuración persistente [0026-C-e]. Hasta ahora el formulario siempre arrancaba con los valores por defecto y la configuración generada se perdía al recargar; desde esta pieza, «Generar nuevo plan» guarda su configuración y el arranque la reutiliza. Sin esta clave, restaurar una copia no sería exacta ni duradera (al recargar, el plan volvería a los valores por defecto). Cambio de comportamiento pequeño y documentado en README, manual y CHANGELOG. Las claves de anclaje y cambios se mueven a `backup.ts` sin cambiar su valor, así que los datos guardados sobreviven.
+
+- Archivo: `src/components/BackupSection.tsx`
+- Lineas afectadas: archivo nuevo completo (~190 líneas, con comentarios [0026-C-e])
+- Tipo de cambio: creacion
+- Detalle tecnico: sección del pie. Exportar: construye la copia con el estado actual (plan, anclaje, días libres y cambios del proveedor; carrito y semanas leídos del almacenamiento) y descarga el JSON o lo copia al portapapeles, con mensaje de estado (nombre del archivo, días libres y cambios incluidos). Importar: input de archivo `.json` oculto abierto por el botón «Importar copia…» (se resetea su valor para poder elegir el mismo archivo otra vez); al elegirlo se valida y, si vale, se muestra la vista previa con el resumen y la advertencia de sobrescritura y los botones «Restaurar esta copia» / «Cancelar»; solo al confirmar se escribe y se recarga la página (`window.location.reload()`). Si no vale, error claro con `role="alert"`. Aviso de restauración leído al montar (sessionStorage) con botón «Entendido». Mensajes con `aria-live="polite"`.
+
+- Archivo: `src/components/MainLayout.tsx`
+- Lineas afectadas: import de `BackupSection`; `<footer className="app-footer">` entre `<main>` y la navegación móvil, con la sección y una línea de descargo («Las kcal y los precios son estimaciones. Tus datos viven solo en este navegador: no hay cuentas ni sincronización.»).
+- Tipo de cambio: edicion
+- Detalle tecnico: el pie vive en el layout, así que la copia está en las 4 rutas. `MainLayout` ya está dentro de `PlannerProvider` (ver `App.tsx`), así que la sección puede usar `usePlanner`.
+
+- Archivo: `src/styles.css`
+- Lineas afectadas: bloque nuevo al final (`[0026-C-e] Pie de página y copia de seguridad`)
+- Tipo de cambio: edicion
+- Detalle tecnico: `.app-footer` (margin-top auto para quedar abajo en páginas cortas, dentro del flex de `.app-shell`), `.app-footer__note`, `.backup-section__actions` (flex con wrap), `.backup-section__summary` (lista del resumen), `.backup-section__file-input` (input oculto, 1×1 px); en móvil ≤640 px los botones ocupan todo el ancho. La tarjeta reutiliza `.section-card`, `.btn` y `.notice` (con `.notice--bad` y `.notice--warn`).
+
+- Archivo: `test/backup.test.ts`
+- Lineas afectadas: archivo nuevo completo (14 tests, con comentarios [0026-C-e])
+- Tipo de cambio: creacion
+- Detalle tecnico: ida y vuelta exacta; leer una copia sucia descarta y cuenta (2 días libres, 3 cambios, 2 productos); validar no escribe nada (el almacenamiento falso no cambia); 11 casos de rechazo (vacío, no JSON, no objeto, otra app, sin app, versión nueva/vieja, sin versión, sin data, fecha no ISO o imposible); saneado de configuración (recortes y valores por defecto; días solo 30/31), de cambios (día 31 sí, 32 no) y de carrito (2.9 → 2, 0 se quita, negativos y desconocidos se cuentan); resumen con y sin contenido (sin avisos inventados); escribir y releer las 7 claves; lectura de extras tolerante; aviso de restauración de una sola vez; nombre de archivo con fecha; copia vacía sin avisos. Nota: `buildBackup` ya sanea, así que lo que descarta `parseBackup` se prueba leyendo el JSON sucio directamente, no el que escribió `buildBackup` (eso pilló un test mal escrito en el primer intento).
+
+- Archivos: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: README (2 viñetas: copia de seguridad y configuración persistente); manual (sección «Copia de seguridad»: qué se guarda, descargar/copiar/importar, vista previa, rechazo, descartes, configuración que sobrevive a la recarga); técnica (sección «Copia de seguridad (exportar/importar) [0026-C-e]» con formato, validación, restauración, claves, decisión de no-cuentas y medidas); CHANGELOG (entrada [0026-C-e] con decisión, diseño y medidas).
+
+### Razones del cambio
+
+- Los datos del usuario viven solo en localStorage sin ninguna copia: si borra los datos del navegador, pierde plan, días libres, cambios manuales y carrito sin aviso ni forma de recuperarlos (hallazgos C5/G7 de la auditoría [0026]).
+- Cuentas y sincronización con backend resolverían eso, pero exigen backend, costes y privacidad y rompen la regla permanente de cero costes; la copia de seguridad es la alternativa gratuita que la propuesta ya contemplaba (B8/C-e).
+
+### Problemas resueltos
+
+- No había ninguna forma de guardar ni de recuperar los datos del usuario fuera del navegador.
+- La configuración del plan generado se perdía al recargar (el proveedor siempre arrancaba con los valores por defecto); ahora sobrevive, y sin ese cambio la restauración no sería exacta.
+
+### Decisiones tecnicas tomadas
+
+- Cuentas y sincronización con backend quedan FUERA (decisión cerrada en el encargo): solo exportar/importar, sin backend, sin cuentas, sin servicios externos, sin costes. El pie lo dice tal cual.
+- Formato JSON versionado con validación atómica: un archivo inválido o de otra versión se rechaza entero, nunca se aplica a medias; lo que ya no existe se descarta y se cuenta, no se rechaza todo el archivo por un dato viejo.
+- Restaurar = escribir las 7 claves + recargar: un solo camino de lectura para todas las vistas (incluidas las que guardan su estado en su propio componente), en vez de repartir setters por el árbol. La recarga pierde la posición de scroll; es aceptable para una acción poco frecuente y se documenta.
+- La configuración del plan se guarda al generar (`alimentacion:plan-input-v1`): es un cambio de comportamiento deliberado (recargar ya no resetea la configuración), necesario para que la restauración sea duradera.
+- Las 7 claves de localStorage viven en `src/lib/backup.ts` como única fuente de verdad; las dos que vivían en PlannerProvider se mudaron sin cambiar su valor.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Subir esta C-e en un solo envío por espejo (BASE `ca843eea`, cabeza real de main tras la C-d) cuando David dé los permisos (pidió el 2026-12-09 a las 09:39 CET agrupar aún más los permisos: cada pieza restante en un solo envío). El rebase se hizo antes de subir (verificación de fusión archivo por archivo en el informe de listo-para-subir): esta pieza toca `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md` y `docs/registro-continuidad.md`, que la C-c y la C-d también tocan, y los 5 archivos de docs se fusionaron sobre la cabeza real; los archivos de código (`backup.ts`, `PlannerProvider.tsx`, `MainLayout.tsx`, `BackupSection.tsx`, `styles.css`, `backup.test.ts`) no los toca ni la C-c ni la C-d.
+- Comprobación visual tras la subida, en escritorio 1920 px: pie de página visible en las 4 rutas con la sección de copia, descargar el JSON y comprobar su contenido, importar una copia con vista previa y confirmar, rechazar un archivo inválido, y sin regresiones (filas de Inicio, galería, ilustraciones, fechas, día libre).
+- La vista móvil (~886 px) sigue sin verificarse en este chat (ventana fija en 1920 px).
+
+### Estado del proyecto
+
+- Existe una primera version funcional del planificador nutricional, con fechas reales, ilustraciones de plato, galería por pasos, filas compactas en Inicio y copia de seguridad (exportar/importar) en main.
+- El sistema opera completamente con datos locales, sin cuentas ni backend.
+- La base del producto queda lista para mantenimiento y evolucion posterior.
+
+---
+
 ## [0026-C-d] 2026-12-09 - feat: filas compactas del día en Inicio (nivel C, pieza C-d de la propuesta [0026])
 
 ### Contexto previo

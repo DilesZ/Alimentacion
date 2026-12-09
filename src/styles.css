@@ -2004,3 +2004,47 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
   .day-row { padding: 10px; gap: 10px; }
   .day-row__thumb { flex-basis: 48px; width: 48px; height: 48px; }
 }
+
+/* ==========================================================================
+   [0026-C-e] Pie de página y copia de seguridad
+   ========================================================================== */
+
+/* El pie vive dentro de .app-shell (flex column, min-height 100vh): con
+   margin-top auto queda abajo cuando la página es corta. */
+.app-footer {
+  margin-top: auto;
+  padding-top: 32px;
+  display: grid;
+  gap: 16px;
+}
+.app-footer__note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+/* La sección reutiliza .section-card (fondo, borde, radio, sombra); aquí
+   solo van sus huecos internos. */
+.backup-section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.backup-section__summary {
+  margin: 8px 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+/* El input de archivo no se ve: lo abre el botón «Importar copia…». */
+.backup-section__file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+@media (max-width: 640px) {
+  .backup-section__actions .btn { flex: 1 1 auto; }
+}

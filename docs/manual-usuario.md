@@ -84,6 +84,17 @@ En Inicio, el día se lee de un vistazo como un diario: una fila por comida (des
 - **Comer fuera**: en las filas de comida y cena hay un enlace «Comer fuera» que lleva al Calendario, donde se marca el día libre como siempre. Si la comida ya es comer fuera, la fila muestra sus kcal, «Macros no estimados» y el enlace para cambiarla o quitarla en el Calendario.
 - **Lo que no se ve en la fila**: la lista de ingredientes. Sigue estando en el detalle de la receta, a un clic del nombre. El anillo, los totales del día, la tira de días y el resto de la página no cambian.
 
+## Copia de seguridad
+
+En el pie de página (abajo del todo, en las 4 vistas) está `Copia de seguridad`. Tus datos — tu plan, tus días de comer fuera, tus recetas cambiadas a mano y tu carrito — viven solo en este navegador: si borras los datos del navegador o cambias de dispositivo, se pierden. No hay cuentas ni sincronización; la copia es la forma gratuita de no perderlos.
+
+- **Descargar copia (.json)**: baja un archivo con todo (se llama `alimentacion-copia-seguridad-AAAA-MM-DD.json`). Guárdalo donde no se pierda.
+- **Copiar copia**: copia el mismo contenido al portapapeles, para pegarlo en un archivo de texto.
+- **Importar copia…**: elige un archivo de copia. La app lo lee y te enseña un resumen de lo que trae (personas, días, presupuesto, modo de vida, fecha de inicio, días libres, recetas cambiadas y carrito) ANTES de tocar nada. Solo al pulsar `Restaurar esta copia` se sobrescribe lo que tienes ahora; la página se recarga y te avisa de que la copia se restauró.
+- **Si el archivo no vale**: la app lo rechaza con un mensaje claro (no es una copia de Alimentación, es de una versión más nueva, el JSON está roto o la fecha de inicio no es válida) y no cambia nada.
+- **Si la copia es de otra época**: lo que ya no existe (una receta o un alimento que ya no está en el catálogo, un día fuera del plan) se descarta y el resumen te avisa de cuántas cosas se descartaron. El resto se restaura tal cual.
+- **La configuración sobrevive a la recarga**: si generas un plan con 2 personas y 300 €, al recargar la página sigue siendo ese plan (antes volvía a los valores por defecto).
+
 ## Que muestra la aplicacion
 
 - Resumen economico del mes (coste total estimado).

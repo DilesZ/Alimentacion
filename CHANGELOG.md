@@ -14,6 +14,26 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0026-C-e] 2026-12-09 - feat: copia de seguridad (exportar/importar, versión gratuita) (nivel C, pieza C-e de la propuesta [0026])
+
+### Contexto previo
+
+La auditoría [0026] (propuesta en `~/workspace/alimentacion-0026/propuesta-0026.md`, pieza C-e y B8) propone cuentas y sincronización entre dispositivos. David pidió el 2026-12-08 a las 22:59 CET hacer todas las piezas del nivel C paso a paso; la C-a (fechas reales) y la C-b (ilustraciones de plato) ya están en main y en vivo, la C-c (galería por pasos y vídeo) y la C-d (filas compactas) ya están en main (HEAD `ca843eea`) y en vivo, y esta es la quinta y última pieza, C-e. Base: main HEAD `ca843eea` ([0026-C-d], 116 tests). El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida.
+
+### Decisión cerrada (no negociable en esta pieza)
+
+Cuentas y sincronización entre dispositivos con backend quedan FUERA: exigen backend, costes y privacidad y rompen la regla permanente de cero costes. Lo que se hace es la versión gratuita: exportar e importar una copia de seguridad de todos los datos que viven solo en localStorage (configuración del plan, anclaje de fechas, cambios manuales de receta, días libres «Comer fuera», carrito y semanas elegidas), como archivo JSON descargable y como texto copiable. El pie lo dice tal cual: «no hay cuentas ni sincronización».
+
+### Diseño elegido
+
+- **Nuevo `src/lib/backup.ts`**: formato JSON con `app`, `formatVersion: 1`, `exportedAt` y `data` con 7 campos (configuración, fecha de inicio, días libres, cambios, carrito y las dos semanas visibles). `parseBackup` valida el archivo ENTERO antes de tocar nada (otra app, versión más nueva, JSON roto o fecha inválida se rechazan con un error claro) y lo inválido se sanea y se cuenta para enseñarlo en el resumen. La restauración escribe las 7 claves en localStorage y recarga la página, para que todas las vistas re-lean el estado restaurado por el camino normal; el aviso de confirmación viaja en sessionStorage (una sola vez).
+- **Configuración persistente**: el proveedor lee la configuración guardada al arrancar y la escribe al generar (`alimentacion:plan-input-v1`). Antes, al recargar, el plan volvía siempre a los valores por defecto; sin esta clave, restaurar una copia no sería exacta ni duradera. Cambio de comportamiento pequeño y documentado.
+- **UI en el pie de página** (`src/components/BackupSection.tsx`, visible en las 4 rutas): descargar copia, copiar copia, importar con vista previa del resumen y confirmación antes de sobrescribir; mensajes de estado y error accesibles.
+
+### Medido
+
+Sin días libres el plan no se mueve respecto a [0026-C-d] (Pasivo 2150,7 kcal, 206,03 €). Ida y vuelta con un estado rico no estándar (2 personas, 31 días, 300 €, Activo, 2 días libres, 1 cambio manual, carrito con 2 productos): la copia tiene 948 caracteres, validar no escribe nada (0 claves), restaurar escribe 7 claves y el plan reconstruido es idéntico al original día a día (recetas y kcal, 31 días) con el mismo coste (406,29 €). Tests 130/130 en verde (116 + 14 nuevos de copia de seguridad) y build OK.
+
 ## [0026-C-d] 2026-12-09 - feat: filas compactas del día en Inicio (nivel C, pieza C-d de la propuesta [0026])
 
 ### Contexto previo

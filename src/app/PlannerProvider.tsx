@@ -1,4 +1,10 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from "react";
+import {
+  OVERRIDES_STORAGE_KEY,
+  PLAN_INPUT_STORAGE_KEY,
+  PLAN_START_STORAGE_KEY,
+  sanitizeGeneratorInput
+} from "../lib/backup";
 import { generateMonthlyPlan, sameGeneratorInput, sanitizeEatOuts } from "../lib/generator";
 import {
   planEndISODate,
@@ -29,17 +35,18 @@ export const initialInput: GeneratorInput = {
 
 export const preferenceOptions = ["mediterranea", "alto en proteina", "rapido", "vegetal"];
 
+// Claves de localStorage del estado del usuario (viven en src/lib/backup.ts,
+// única fuente de verdad; aquí se reexportan para no romper importadores).
 // Fechas reales [0026-C-a]: el día 1 del plan es esta fecha (ISO local).
 // Se guarda en localStorage; la primera vez (o si el valor guardado es
 // inválido o futuro, p. ej. planes creados antes de C-a, que no tenían
 // anclaje) es hoy. Regenerar el plan NO mueve nunca el anclaje; solo lo
 // mueve la acción explícita «Empezar el plan hoy» (ver reanchorToToday).
-export const PLAN_START_STORAGE_KEY = "alimentacion:plan-start-v1";
 // Cambios manuales de receta [0026-C-a]: antes vivían en HomePage y
 // CalendarPage (misma clave, dos usePersistentState); ahora son del
 // proveedor para que el re-anclaje pueda reasignarlos por fecha junto a
 // los días libres y para que regenerar sin cambios no los borre.
-export const OVERRIDES_STORAGE_KEY = "alimentacion:calendar-overrides-v1";
+export { OVERRIDES_STORAGE_KEY, PLAN_START_STORAGE_KEY };
 
 export const budgetStatusLabel: Record<MonthlyPlan["budgetStatus"], string> = {
   dentro: "En presupuesto",
@@ -123,6 +130,22 @@ const storedEatOuts: EatOutDay[] = (() => {
   }
 })();
 
+// Configuración del plan guardada [0026-C-e]: hasta ahora el formulario
+// siempre arrancaba con los valores por defecto (1 persona, 30 días,
+// 250 €, Pasivo) y la configuración generada se perdía al recargar. Desde
+// esta pieza, «Generar nuevo plan» guarda su configuración y el arranque
+// la reutiliza (saneada; si no hay ninguna guardada, los valores por
+// defecto de siempre). Sin esto, restaurar una copia no sería exacta ni
+// duradera: al recargar, el plan volvería a los valores por defecto.
+const storedInput: GeneratorInput = (() => {
+  try {
+    const raw = window.localStorage.getItem(PLAN_INPUT_STORAGE_KEY);
+    return raw ? sanitizeGeneratorInput(JSON.parse(raw) as unknown, initialInput) : initialInput;
+  } catch {
+    return initialInput;
+  }
+})();
+
 // Anclaje guardado [0026-C-a]: se resuelve al arrancar (guardado válido y
 // no futuro, o hoy) y se escribe de vuelta si el valor guardado no era
 // válido, para que la próxima lectura ya lo encuentre resuelto.
@@ -141,20 +164,21 @@ const initialStartDate: string = (() => {
 
 // La generación inicial se hace una sola vez al importar el módulo y con
 // try/catch: si generateMonthlyPlan lanza, se usa el plan vacío y el error
-// queda visible en el contexto en vez de romper toda la app.
+// queda visible en el contexto en vez de romper toda la app. Usa la
+// configuración guardada [0026-C-e], no los valores por defecto.
 const initialPlanResult: { plan: MonthlyPlan; error: string } = (() => {
   try {
-    return { plan: generateMonthlyPlan(initialInput, storedEatOuts), error: "" };
+    return { plan: generateMonthlyPlan(storedInput, storedEatOuts), error: "" };
   } catch (generationError) {
     return {
-      plan: emptyPlan(initialInput),
+      plan: emptyPlan(storedInput),
       error: generationError instanceof Error ? generationError.message : "No se pudo generar el plan inicial."
     };
   }
 })();
 
 export function PlannerProvider({ children }: { children: ReactNode }) {
-  const [formState, setFormState] = useState<GeneratorInput>(initialInput);
+  const [formState, setFormState] = useState<GeneratorInput>(storedInput);
   const [allergyInput, setAllergyInput] = useState("");
   const [plan, setPlan] = useState<MonthlyPlan>(initialPlanResult.plan);
   const [error, setError] = useState(initialPlanResult.error);
@@ -203,6 +227,13 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       const inputChanged = !sameGeneratorInput(nextInput, plan.input);
       const nextPlan = generateMonthlyPlan(nextInput, eatOuts);
       setPlan(nextPlan);
+      // [0026-C-e] La configuración generada se guarda: es la que el
+      // arranque reutiliza (y la que exporta la copia de seguridad).
+      try {
+        window.localStorage.setItem(PLAN_INPUT_STORAGE_KEY, JSON.stringify(nextInput));
+      } catch {
+        // Almacenamiento no disponible: el plan en memoria sigue valiendo.
+      }
       if (inputChanged) {
         setOverrides({});
       }

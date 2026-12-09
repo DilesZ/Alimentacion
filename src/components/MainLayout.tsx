@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { BackupSection } from "./BackupSection";
 
 /**
  * MainLayout [0010] · LOTE A
@@ -61,6 +62,16 @@ export function MainLayout() {
       <main id="main-content" tabIndex={-1} className="page">
         <Outlet />
       </main>
+
+      {/* Pie [0026-C-e]: copia de seguridad (exportar/importar) y descargo.
+          El pie vive en el layout, así que la copia está en las 4 rutas. */}
+      <footer className="app-footer">
+        <BackupSection />
+        <p className="app-footer__note">
+          Planificador Saludable · Las kcal y los precios son estimaciones. Tus datos viven solo en este navegador: no hay
+          cuentas ni sincronización.
+        </p>
+      </footer>
 
       <nav className="bottom-nav" aria-label="Navegación principal móvil">
         {navItems.map((item) => (
