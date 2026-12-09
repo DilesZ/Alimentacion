@@ -7,6 +7,7 @@ import {
   RecipeStepMedia,
   RecipeVideoConfig
 } from "../types";
+import { getStepArt } from "../lib/recipeArt";
 
 const zeroNutrients: NutrientSet = {
   calories: 0,
@@ -682,11 +683,18 @@ const buildBudgetInsight = (ingredients: Array<[string, number]>, servings: numb
   };
 };
 
-const buildGallery = (id: string, title: string, mealType: MealType, steps: string[]): RecipeStepMedia[] =>
-  steps.slice(0, 6).map((step, index) => ({
+// [0034] La galería ya no dibuja el texto del paso dentro de la
+// imagen: a 112 px de ancho se volvía microtexto ilegible (~2,6 px) e
+// idéntico en los 4 pasos. Cada paso lleva ahora la ilustración de
+// plato de recipeArt con su número grande en una pastilla (getStepArt),
+// sin texto del paso; el texto del paso ya está en el detalle, junto a
+// la miniatura, y el número también va en HTML. El pictograma es el del
+// ingrediente principal de la receta (primer ingrediente).
+const buildGallery = (id: string, title: string, mealType: MealType, firstFoodId: string, steps: string[]): RecipeStepMedia[] =>
+  steps.slice(0, 6).map((_, index) => ({
     id: `${id}-step-${index + 1}`,
     title: `Paso ${index + 1}`,
-    image: buildRecipeCardSvg(title, `Paso ${index + 1}: ${step}`, mealType),
+    image: getStepArt(mealType, firstFoodId, index + 1),
     alt: `Ilustración del paso ${index + 1} para ${title}`
   }));
 
@@ -708,7 +716,7 @@ const recipe = (
   cuisine = "mediterranea"
 ): Recipe => {
   const budget = buildBudgetInsight(ingredients, 1);
-  const gallery = buildGallery(id, title, mealType, steps);
+  const gallery = buildGallery(id, title, mealType, ingredients[0]?.[0] ?? "", steps);
 
   return {
     id,

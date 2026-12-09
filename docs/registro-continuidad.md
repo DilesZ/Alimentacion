@@ -138,6 +138,73 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
+## [0034] 2026-12-09 - fix: las miniaturas de paso se distinguen y se leen (número grande, sin microtexto; modo cocina a ancho completo)
+
+### Contexto previo
+
+La [0033] quedó en main (head `67544f01`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (235 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó los 2 arreglos (texto del anillo dentro del círculo con margen y divisoria en la pastilla del hero) sin regresiones y con el plan sin moverse, pero dejó 1 observación menor: la miniatura ilustrativa del paso en modo cocina se ve muy pequeña y su texto no se lee (las miniaturas de paso son genéricas e idénticas, defecto conocido de la C-c). David pidió seguir el 2026-12-09 a las 12:34 CET. Base: main HEAD `67544f01` ([0033]).
+
+### Cambios realizados
+
+- Archivo: `src/lib/recipeArt.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: nuevo `getStepArt(mealType, firstFoodId, stepNumber)` (exportado): la misma ilustración de plato que la tarjeta (`buildPlateSvg` con el pictograma del ingrediente principal) con el número de paso grande en una pastilla (círculo blanco de r=56 en (94,82) con el dígito en el color del hueco, fuente 76) y sin texto del paso. `buildPlateSvg` gana un parámetro opcional `extra` (por defecto vacío) que se inserta antes de `</svg>`; las tarjetas no cambian. Causa raíz: la galería de la C-c dibujaba el título y el texto del paso en fuente 30 sobre un lienzo de 1280 px (`buildRecipeCardSvg`), que a 112 px de ancho se volvía microtexto ilegible (~2,6 px) e idéntico en los 4 pasos. El número es lo que distingue cada paso a simple vista; la ilustración del plato es la misma en los 4 porque es el mismo plato.
+
+- Archivo: `src/data/catalog.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: `buildGallery` ahora construye cada imagen con `getStepArt(mealType, primer ingrediente, nº de paso)` en vez de `buildRecipeCardSvg(title, "Paso N: <texto>", mealType)`; el texto del paso ya no entra en la imagen (ya está en el detalle, junto a la miniatura). La firma gana `firstFoodId` (del `recipe()` factory, `ingredients[0]?.[0] ?? ""`). `buildRecipeCardSvg` sigue usándose para la imagen de fallback del vídeo. Sin cambios en `id`, `title` ni `alt` de la galería ni en su cobertura (máx. 6 pasos).
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: cada `<li>` de Preparación envuelve la miniatura en `.recipe-step__media-wrap` con el número de paso en HTML (`.recipe-step__number`, `aria-hidden="true"`: la lista ordenada ya anuncia la posición del paso). Sin imagen (pasos más allá de 6, hoy ninguno: las 68 recetas tienen 4 pasos), el número va solo (`.recipe-step__number--solo`). Comentarios actualizados (galería C-c y modo cocina B6).
+
+- Archivo: `src/styles.css`
+- Tipo de cambio: edicion
+- Detalle tecnico: el tamaño de la miniatura lo lleva ahora el envoltorio (`.recipe-step__media-wrap`: `flex: 0 0 112px; width: 112px`; la imagen pasa a `width: 100%`), no la imagen; en móvil ≤640 px el envoltorio va a ancho completo (máx. 320 px), como antes la imagen. Nueva `.recipe-step__number`: círculo blanco de 26 px con el dígito en `var(--color-accent-deep)`, en la esquina superior izquierda de la miniatura. `.cook-mode__media` pasa de solo `max-width: 320px` a `width: 100%; max-width: 360px`: antes heredaba los 112 px de `.recipe-step__media` y la ilustración del modo cocina se veía diminuta. Causa raíz del modo cocina: la regla solo fijaba el máximo, no el ancho.
+
+- Archivo: `test/stepGallery.test.ts` (nuevo)
+- Tipo de cambio: creacion
+- Detalle tecnico: 6 tests nuevos en dos describes. «miniaturas de paso [0034]»: las 68 recetas tienen galería con una imagen por paso y el único texto de cada imagen es su número, en fuente ≥ 40 (decodificando el data URI); las 4 imágenes de una receta son distintas; `getStepArt` usa el pictograma del ingrediente principal y el número, sin URLs externas. «presentación de las miniaturas de paso [0034]»: el detalle envuelve la miniatura y muestra el número en HTML (estático, patrón de `metaLine.test.ts`); `.cook-mode__media` fija `width: 100%` y `max-width: 360px`; la pastilla `.recipe-step__number` existe y es un círculo posicionado sobre la miniatura.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0034] en los 5 docs con la causa raíz; la técnica corrige el párrafo de la galería C-c (ahora plato + número, sin texto del paso), sus medidas (peso por imagen 3288–3838 B, media 3508 B, 931,9 KiB las 272 juntas) y el párrafo B6 (modo cocina a ancho completo); el manual aclara que cada paso se distingue por su número y que el modo cocina enseña la ilustración a ancho completo; el README actualiza la línea de validación a 241 tests.
+
+### Razones del cambio
+
+- Las 4 miniaturas de un mismo detalle eran indistinguibles: el mismo degradado con el mismo texto diminuto. El número grande (en la imagen y en HTML) es la marca que distingue cada paso sin inventar imágenes nuevas ni fotos externas.
+- En modo cocina la ilustración no solo llevaba microtexto: además se veía a 112 px por heredar el ancho de la miniatura. El arreglo es CSS (el ancho lo lleva el envoltorio), no un cambio de componente.
+
+### Problemas resueltos
+
+- Miniaturas de paso genéricas e idénticas con microtexto ilegible (defecto conocido de la C-c).
+- Ilustración del modo cocina diminuta (112 px) con texto ilegible.
+
+### Decisiones tecnicas tomadas
+
+- El número distingue los pasos; el pictograma del plato es el mismo en los 4 porque es el mismo plato (no se inventan 4 pictogramas distintos por receta).
+- El número va en dos sitios a propósito: en la imagen (pastilla SVG, visible aunque el CSS falle) y en HTML (legible a tamaño real y visible aunque la imagen no cargue).
+- El peso por imagen sube de 1950–2004 B a 3288–3838 B (media 3508 B, 931,9 KiB las 272 juntas en el catálogo): el pictograma del plato pesa más que la tarjeta de texto. En el DOM siguen estando solo las ≤4 del detalle abierto, y el bundle principal crece ~9 KB (gzip similar). Se documenta como contrapartida aceptada.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Verificación visual tras la subida (miniaturas de paso distinguibles en el detalle y en modo cocina).
+- El onboarding en instalación nueva y la vista móvil siguen sin verificar visualmente (falta de contexto separado / ventana fija en 1920 px).
+
+### Estado del proyecto
+
+- Pieza [0034] lista en local, pendiente de subir con la aprobación de David. El plan no se mueve respecto a [0033] (Pasivo 2150,7 kcal, 206,03 €). Tests 241/241 en verde (235 + 6 nuevos) y build OK. Medidas en `~/workspace/alimentacion-0034/medidas-0034.txt`.
+
+---
+
 ## [0031] 2026-12-09 - fix: el enlace profundo ?receta= sigue a la URL también después del montaje; «Cancelar» en la vista previa cierra el selector
 
 ### Contexto previo

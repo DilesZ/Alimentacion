@@ -70,12 +70,12 @@ Cada receta lleva su ilustración en la parte superior de su tarjeta (en Inicio,
 
 ## Galería por pasos y vídeo
 
-En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su miniatura al lado: una imagen pequeña con el título y el texto de ese paso. Son las 68 recetas (272 pasos, todos con su imagen). No son fotos: son las ilustraciones que ya genera la propia app.
+En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su miniatura al lado: la ilustración del plato con el número del paso en grande y, junto a la miniatura, el número visible en una pastilla. Son las 68 recetas (272 pasos, todos con su imagen). No son fotos: son las ilustraciones que ya genera la propia app. Antes la miniatura llevaba el texto del paso dentro, pero a ese tamaño no se leía y los 4 pasos se veían iguales; ahora cada paso se distingue por su número.
 
 - **Vídeo**: de momento ninguna receta tiene vídeo. El catálogo traía un único vídeo de YouTube, pero se comprobó que es un vídeo privado y no se puede ver, así que no se muestra ningún reproductor ni ningún botón que no funcione. Cuando haya un vídeo público y adecuado, aparecerá en el detalle con un botón «Ver vídeo»: el vídeo solo se cargará al pulsarlo, no al abrir la receta.
 - **Llegar al detalle**: al pulsar una tarjeta de receta, la página baja sola hasta su detalle. Al entrar en Recetas o al usar los filtros no se mueve nada.
 - **Panel lateral**: en ordenador, al pulsar una tarjeta el detalle se abre a la derecha de la lista, sin bajar por la página; en móvil sigue bajando al detalle como siempre. El enlace profundo (`?receta=...`) sigue funcionando igual, y al pulsar una tarjeta el navegador guarda ese paso: con Atrás vuelves a la receta anterior y con Adelante avanzas.
-- **Modo cocina**: en el detalle, el botón «Modo cocina» enseña los pasos uno a uno en grande, con la temperatura y el tiempo en el texto del paso, y los botones «Anterior», «Siguiente» y «Salir del modo cocina». Los pasos son los mismos de la receta, no cambian.
+- **Modo cocina**: en el detalle, el botón «Modo cocina» enseña los pasos uno a uno en grande, con la ilustración del paso a ancho completo, la temperatura y el tiempo en el texto del paso, y los botones «Anterior», «Siguiente» y «Salir del modo cocina». Los pasos son los mismos de la receta, no cambian.
 
 ## El día en filas compactas
 

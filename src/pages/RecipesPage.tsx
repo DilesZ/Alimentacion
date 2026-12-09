@@ -431,7 +431,12 @@ export default function RecipesPage() {
                 pensado para cocinar con el móvil en la cocina y no para
                 el sofá. La temperatura y el tiempo van en el texto de
                 cada paso (no hay campo estructurado de temperatura en el
-                catálogo); el total de minutos va en la cabecera. */}
+                catálogo); el total de minutos va en la cabecera.
+                [0034] La ilustración es la miniatura de paso (plato
+                con el número grande, sin microtexto) y el CSS ya no la
+                deja en 112 px: en modo cocina ocupa todo el ancho del
+                panel (máx. 360 px). El contador «Paso X de N» ya
+                mostraba el número en grande. */}
             {!cookMode ? (
               <div className="toolbar">
                 <button
@@ -530,28 +535,44 @@ export default function RecipesPage() {
               <div className="section-card">
                 <h3>Preparación</h3>
                 {/* [0026-C-c] Galería por pasos: cada paso lleva su
-                    ilustración (recipe.gallery, un SVG por paso con el
-                    texto del paso, ya construida en el catálogo y sin
-                    renderizar hasta ahora). Es una miniatura junto al
-                    texto, no otra imagen grande: la ilustración grande
-                    del detalle ([0026-C-b]) sigue siendo la única
-                    imagen principal. La galería cubre hasta 6 pasos;
-                    si una receta tuviera más pasos, los últimos salen
-                    sin imagen y el test lo vigila. */}
+                    ilustración (recipe.gallery, un SVG por paso) junto
+                    al texto, no otra imagen grande: la ilustración
+                    grande del detalle ([0026-C-b]) sigue siendo la
+                    única imagen principal. La galería cubre hasta 6
+                    pasos; si una receta tuviera más pasos, los últimos
+                    salen sin imagen y el test lo vigila.
+                    [0034] La miniatura ya no lleva el texto del paso
+                    dentro (a 112 px era microtexto ilegible e idéntico
+                    en los 4 pasos): la imagen es el plato con el número
+                    de paso grande en una pastilla (getStepArt) y el
+                    número va además en HTML junto a la miniatura, para
+                    que cada paso se distinga del resto a simple vista.
+                    El número en HTML va oculto a los lectores de
+                    pantalla (la lista ordenada ya anuncia la posición
+                    del paso). */}
                 <ol className="recipe-steps">
                   {selectedRecipe.steps.map((step, index) => {
                     const media = selectedRecipe.gallery[index];
                     return (
                       <li key={index} className="recipe-step">
                         {media ? (
-                          <img
-                            className="recipe-step__media"
-                            src={media.image}
-                            alt={media.alt}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        ) : null}
+                          <span className="recipe-step__media-wrap">
+                            <img
+                              className="recipe-step__media"
+                              src={media.image}
+                              alt={media.alt}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            <span className="recipe-step__number" aria-hidden="true">
+                              {index + 1}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="recipe-step__number recipe-step__number--solo" aria-hidden="true">
+                            {index + 1}
+                          </span>
+                        )}
                         <span>{step}</span>
                       </li>
                     );

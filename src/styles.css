@@ -384,13 +384,49 @@ ul, ol { overflow-wrap: break-word; }
    encima del texto a ancho completo (máx. 320 px). */
 .recipe-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .recipe-step { display: flex; gap: 12px; align-items: flex-start; }
-.recipe-step__media {
+/* [0034] El tamaño lo lleva el envoltorio, no la imagen: así el modo
+   cocina puede reutilizar .recipe-step__media a ancho completo sin
+   heredar los 112 px de la miniatura (antes la imagen del modo cocina
+   se veía diminuta porque .cook-mode__media solo fijaba max-width). */
+.recipe-step__media-wrap {
+  position: relative;
   flex: 0 0 112px;
   width: 112px;
+}
+.recipe-step__media {
+  width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   display: block;
   border-radius: var(--radius-sm);
+}
+/* [0034] Número de paso visible junto a la miniatura: círculo blanco
+   con el dígito en el color de acento, en la esquina superior
+   izquierda de la miniatura. El número ya va en la imagen (pastilla
+   SVG), pero en HTML se lee a tamaño real y distingue cada paso aunque
+   la imagen no cargue. Sin imagen (pasos más allá de 6, hoy ninguno),
+   el número va solo, sin posicionar. */
+.recipe-step__number {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--color-accent-deep);
+  border: 2px solid var(--color-accent-deep);
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.recipe-step__number--solo {
+  position: static;
+  flex: 0 0 auto;
+  box-shadow: none;
 }
 .recipe-step > span { min-width: 0; }
 /* [0026-C-c] Vídeo de la receta: el reproductor es 16/9 a ancho
@@ -1915,7 +1951,7 @@ button:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: 
    texto, a ancho completo (máx. 320 px), en vez de en fila junto a él. */
 @media (max-width: 640px) {
   .recipe-step { flex-direction: column; }
-  .recipe-step__media { flex-basis: auto; width: 100%; max-width: 320px; }
+  .recipe-step__media-wrap { flex-basis: auto; width: 100%; max-width: 320px; }
 }
 
 /* ==========================================================================
@@ -2326,5 +2362,8 @@ button.day-strip__day { font: inherit; cursor: pointer; }
    (no hay campo estructurado de temperatura en el catálogo); el total
    de minutos va en la línea de metadatos. */
 .cook-mode__counter { font-weight: 700; color: var(--color-accent-deep); }
-.cook-mode__media { max-width: 320px; margin-bottom: 12px; }
+/* [0034] En modo cocina la ilustración ocupa todo el ancho del panel
+   (máx. 360 px): antes solo fijaba max-width y heredaba los 112 px de
+   .recipe-step__media, así que se veía diminuta con texto ilegible. */
+.cook-mode__media { width: 100%; max-width: 360px; flex: none; margin-bottom: 12px; }
 .cook-mode__step { font-size: 1.4rem; line-height: 1.5; font-weight: 600; }

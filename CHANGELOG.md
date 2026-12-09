@@ -14,6 +14,23 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0034] 2026-12-09 - fix: las miniaturas de paso se distinguen y se leen (número grande, sin microtexto; modo cocina a ancho completo)
+
+### Contexto previo
+
+La [0033] quedó en main (head `67544f01`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (235 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó los 2 arreglos (texto del anillo dentro del círculo con margen y divisoria en la pastilla del hero) sin regresiones y con el plan sin moverse, pero dejó 1 observación menor: la miniatura ilustrativa del paso en modo cocina se ve muy pequeña y su texto no se lee (las miniaturas de paso son genéricas e idénticas, defecto conocido de la C-c). David pidió seguir el 2026-12-09 a las 12:34 CET. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `67544f01` ([0033]).
+
+### Diseño elegido
+
+- **Miniatura de paso** (`src/lib/recipeArt.ts`, nuevo `getStepArt`; `src/data/catalog.ts`, `buildGallery`): la galería de la C-c dibujaba el título y el texto del paso en fuente 30 sobre un lienzo de 1280 px, que a 112 px de ancho se volvía microtexto ilegible (~2,6 px) e idéntico en los 4 pasos. Ahora cada paso lleva la ilustración de plato de recipeArt (el pictograma del ingrediente principal, el mismo de la tarjeta) con su número grande en una pastilla (círculo blanco con el dígito en el color del hueco, fuente 76 en un lienzo de 800 px: ~10,6 px a 112 px de ancho y ~34 px en modo cocina) y sin ningún texto del paso. El número es lo que distingue cada paso a simple vista; la ilustración del plato es la misma en los 4 porque es el mismo plato. Sin imágenes nuevas ni fotos externas: se reutilizan los pictogramas SVG que ya existen, sin URLs externas ni costes.
+- **Número en HTML** (`src/pages/RecipesPage.tsx`, `src/styles.css`): cada paso de la galería lleva además su número visible junto a la miniatura (pastilla `.recipe-step__number`, círculo blanco de 26 px en la esquina superior izquierda de la miniatura, `aria-hidden` porque la lista ordenada ya anuncia la posición del paso). El tamaño lo lleva ahora el envoltorio `.recipe-step__media-wrap` (112 px), no la imagen: así el modo cocina puede reutilizar `.recipe-step__media` a ancho completo.
+- **Modo cocina** (`src/styles.css`): `.cook-mode__media` solo fijaba `max-width: 320px` y heredaba los 112 px de `.recipe-step__media`, así que la ilustración se veía diminuta. Ahora fija `width: 100%` y `max-width: 360px`: en modo cocina la ilustración ocupa todo el ancho del panel. El contador «Paso X de N» ya mostraba el número en grande y no cambia.
+- No se toca: generador, catálogo (salvo `buildGallery`), precios, modos de vida, días libres, localStorage existente, onboarding, tachado, esqueletos, exportar, historial de Recetas, anillo, hero ni el resto de [0030]/[0031]/[0032]/[0033].
+
+### Medido
+
+Sin días libres el plan no se mueve respecto a [0033] (Pasivo 2150,7 kcal, 206,03 €; resto de modos y vegano-Pasivo idénticos). BK día 1 intacto (día 1 en 2622 kcal, resto de comidas iguales al base) y al quitarlo el mes vuelve exacto día a día. Galería: 68/68 recetas con los 4 pasos distinguibles (imágenes distintas) y 0 imágenes con microtexto; peso por imagen 3288–3838 B (media 3508 B), 931,9 KiB las 272 juntas en el catálogo (antes 1950–2004 B, 526,0 KiB: el pictograma del plato pesa más que la tarjeta de texto, pero en el DOM solo están las ≤4 del detalle abierto). Tests 241/241 en verde (235 + 6 nuevos en `test/stepGallery.test.ts`: sin microtexto, pasos distinguibles, `getStepArt`, número en HTML, modo cocina a ancho completo y pastilla del número) y build OK. Medidas en `~/workspace/alimentacion-0034/medidas-0034.txt`.
+
 ## [0033] 2026-12-09 - fix: el «100% del objetivo» ya no se corta por el anillo y la pastilla del hero separa la fecha de «Tu plan mensual»
 
 ### Contexto previo

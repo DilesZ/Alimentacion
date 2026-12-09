@@ -122,7 +122,7 @@ const encodeSvg = (svg: string) => `data:image/svg+xml;charset=UTF-8,${encodeURI
 // ilustraciones de página de media.ts): decorativos, sin texto.
 const CUTLERY = `<g fill="rgba(255,255,255,0.75)"><rect x="162" y="196" width="7" height="46" rx="3.5" /><rect x="172" y="196" width="7" height="46" rx="3.5" /><rect x="182" y="196" width="7" height="46" rx="3.5" /><rect x="162" y="236" width="27" height="14" rx="5" /><rect x="169" y="250" width="13" height="104" rx="6.5" /></g><g fill="rgba(255,255,255,0.75)"><path d="M614 192 L630 192 L630 262 Q630 284 616 284 L610 284 Q604 262 610 240 L610 208 Q610 196 614 192 Z" /><rect x="611" y="284" width="13" height="70" rx="6.5" /></g>`;
 
-const buildPlateSvg = (mealType: MealType, inner: string): string => {
+const buildPlateSvg = (mealType: MealType, inner: string, extra = ""): string => {
   const [primary, secondary] = PALETTE[mealType];
   return encodeSvg(`
     <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
@@ -140,8 +140,27 @@ const buildPlateSvg = (mealType: MealType, inner: string): string => {
       <circle cx="400" cy="235" r="132" fill="none" stroke="#e5e7eb" stroke-width="3" />
       ${inner}
       ${CUTLERY}
+      ${extra}
     </svg>
   `);
+};
+
+// Miniatura de paso [0034]: la misma ilustración de plato que la
+// tarjeta, con el número de paso grande en una pastilla (círculo blanco
+// con el dígito en el color del hueco) y SIN el texto del paso. La
+// galería de la C-c dibujaba el título y el texto del paso en fuente
+// 30 sobre un lienzo de 1280 px, que a 112 px de ancho se volvía
+// microtexto ilegible (~2,6 px) e idéntico en los 4 pasos: las 4
+// miniaturas de un mismo detalle no se distinguían entre sí (defecto
+// conocido de la C-c, visto de nuevo en la comprobación visual de
+// [0033]). El número es lo que distingue cada paso a simple vista; la
+// ilustración del plato es la misma en los 4 porque es el mismo plato.
+// El detalle añade además el número en HTML junto a la miniatura, y el
+// modo cocina ya muestra «Paso X de N» en grande.
+export const getStepArt = (mealType: MealType, firstFoodId: string, stepNumber: number): string => {
+  const [primary] = PALETTE[mealType];
+  const badge = `<g><circle cx="94" cy="82" r="56" fill="#ffffff" /><circle cx="94" cy="82" r="56" fill="none" stroke="${primary}" stroke-width="6" /><text x="94" y="82" text-anchor="middle" dominant-baseline="central" font-size="76" font-family="Arial, sans-serif" font-weight="800" fill="${primary}">${stepNumber}</text></g>`;
+  return buildPlateSvg(mealType, PICTOGRAMS[recipePictogramForFood(firstFoodId)], badge);
 };
 
 // Caché por (hueco, pictograma): la misma receta genera la misma
