@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePageMeta } from "../app/usePageMeta";
 import { foodMap, mealLabels, recipes } from "../data/catalog";
 import { formatNumber, ingredientsToNutrients } from "../lib/nutrition";
 import { getRecipeCardArt } from "../lib/recipeArt";
+import { getVerifiedVideoId, youtubePrivacyEmbedUrl } from "../lib/recipeMedia";
 
 const allMealTypes = ["todas", "desayuno", "media_manana", "comida", "merienda", "cena"] as const;
 
@@ -66,6 +67,17 @@ export default function RecipesPage() {
   const [dietFilter, setDietFilter] = useState("todas");
   const [selectedRecipeId, setSelectedRecipeId] = useState<string>(recipes[0].id);
   const [servings, setServings] = useState(1);
+  // [0026-C-c] El detalle vive debajo de las 68 tarjetas: al elegir
+  // una tarjeta la vista NO bajaba hasta él (comprobación visual de
+  // la C-b) y había que buscarlo a mano. Al pulsar una tarjeta se
+  // desplaza la vista al detalle; al filtrar o al entrar en la página
+  // no se desplaza nada (la selección inicial no es del usuario).
+  const detailRef = useRef<HTMLElement | null>(null);
+  const userPickedRef = useRef(false);
+  // [0026-C-c] El reproductor de YouTube no se carga hasta que el
+  // usuario pide ver el vídeo (click-to-load): sin autoplay y sin
+  // peticiones a YouTube al abrir el detalle.
+  const [videoOpen, setVideoOpen] = useState(false);
 
   usePageMeta({
     title: "Recetas | Planificador Nutricional Saludable",
@@ -121,8 +133,26 @@ export default function RecipesPage() {
   useEffect(() => {
     if (selectedRecipe) {
       setServings(selectedRecipe.servings);
+      // Al cambiar de receta se cierra el reproductor: el vídeo es de
+      // la receta anterior y no debe seguir cargado.
+      setVideoOpen(false);
     }
   }, [selectedRecipe]);
+
+  // [0026-C-c] Desplazar la vista al detalle solo cuando el usuario
+  // elige una tarjeta (no al entrar ni al filtrar).
+  useEffect(() => {
+    if (userPickedRef.current) {
+      userPickedRef.current = false;
+      detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [selectedRecipeId]);
+
+  // [0026-C-c] Solo se muestra vídeo si el ID está verificado
+  // (src/lib/recipeMedia.ts). Hoy ningún ID lo está (el único del
+  // catálogo era un vídeo privado), así que esta sección no se
+  // renderiza para ninguna receta hasta que se verifique un vídeo.
+  const verifiedVideoId = selectedRecipe ? getVerifiedVideoId(selectedRecipe) : undefined;
 
   const hasActiveFilters = search !== "" || mealTypeFilter !== "todas" || dietFilter !== "todas";
   const clearFilters = () => {
@@ -206,7 +236,10 @@ export default function RecipesPage() {
                     key={recipe.id}
                     type="button"
                     className={`recipe-card${active ? " recipe-card--selected" : ""}`}
-                    onClick={() => setSelectedRecipeId(recipe.id)}
+                    onClick={() => {
+                      userPickedRef.current = true;
+                      setSelectedRecipeId(recipe.id);
+                    }}
                     aria-pressed={active}
                   >
                     {/* [0026-C-b] Ilustración de plato en la tarjeta
@@ -249,7 +282,13 @@ export default function RecipesPage() {
 
           {/* DETALLE: progressive disclosure. Solo aparece la receta elegida,
               con lo necesario para cocinarla: nada más. */}
-          <section className="section-card" aria-live="polite" aria-label={`Detalle de ${selectedRecipe.title}`}>
+          <section
+            className="section-card"
+            id="recipe-detail"
+            ref={detailRef}
+            aria-live="polite"
+            aria-label={`Detalle de ${selectedRecipe.title}`}
+          >
             {/* [0026-C-b] La ilustración de plato preside el detalle (la
                 misma que en la tarjeta; decorativa, alt vacío). */}
             <div className="recipe-detail__media">
@@ -322,12 +361,73 @@ export default function RecipesPage() {
 
               <div className="section-card">
                 <h3>Preparación</h3>
-                <ol>
-                  {selectedRecipe.steps.map((step, index) => (
-                    <li key={index}>{step}</li>
-                  ))}
+                {/* [0026-C-c] Galería por pasos: cada paso lleva su
+                    ilustración (recipe.gallery, un SVG por paso con el
+                    texto del paso, ya construida en el catálogo y sin
+                    renderizar hasta ahora). Es una miniatura junto al
+                    texto, no otra imagen grande: la ilustración grande
+                    del detalle ([0026-C-b]) sigue siendo la única
+                    imagen principal. La galería cubre hasta 6 pasos;
+                    si una receta tuviera más pasos, los últimos salen
+                    sin imagen y el test lo vigila. */}
+                <ol className="recipe-steps">
+                  {selectedRecipe.steps.map((step, index) => {
+                    const media = selectedRecipe.gallery[index];
+                    return (
+                      <li key={index} className="recipe-step">
+                        {media ? (
+                          <img
+                            className="recipe-step__media"
+                            src={media.image}
+                            alt={media.alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : null}
+                        <span>{step}</span>
+                      </li>
+                    );
+                  })}
                 </ol>
               </div>
+
+              {/* [0026-C-c] Vídeo de la receta: solo si el ID está
+                  verificado (getVerifiedVideoId). Hoy ninguna receta
+                  tiene vídeo verificado, así que este bloque no se
+                  renderiza; cuando lo haya, el reproductor no se carga
+                  hasta pulsar "Ver vídeo" (click-to-load, sin autoplay,
+                  modo de privacidad mejorada de YouTube) y la imagen
+                  de portada es el fallback del catálogo. Sin vídeo
+                  verificado no se muestra ningún botón roto ni un
+                  reproductor vacío: el texto de los pasos ya es la
+                  transcripción. */}
+              {verifiedVideoId ? (
+                <div className="section-card recipe-video">
+                  <h3>Vídeo de la receta</h3>
+                  {videoOpen ? (
+                    <div className="recipe-video__player">
+                      <iframe
+                        src={youtubePrivacyEmbedUrl(verifiedVideoId)}
+                        title={`Vídeo: ${selectedRecipe.title}`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="recipe-video__cover"
+                      onClick={() => setVideoOpen(true)}
+                      aria-label={`Ver el vídeo de ${selectedRecipe.title}`}
+                    >
+                      <img src={selectedRecipe.video.fallbackImage} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                      <span>Ver vídeo</span>
+                    </button>
+                  )}
+                  <p>El vídeo se carga desde YouTube solo si lo pides.</p>
+                </div>
+              ) : null}
             </div>
           </section>
         </>
