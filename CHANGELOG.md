@@ -14,6 +14,21 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0032] 2026-12-09 - fix: el botón Atrás en Recetas vuelve a la receta anterior (el clic en una tarjeta crea entrada de historial con push)
+
+### Contexto previo
+
+La [0031] quedó en main (head `c7d5ea98`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (221 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó el enlace profundo al cargar y al recargar (breakfast-yogurt abre «Huevo en molde en airfryer con tomate y leche»), el cambio de receta al pulsar tarjeta (detalle y URL cambian a breakfast-avena) y que «Cancelar» cierra el selector completo sin tocar el plan, pero dejó 1 defecto: el botón Atrás del navegador NO vuelve a la receta anterior — en una prueba salió de la web y en otra se quedó en la avena. David aprobó corregirlo como [0032] el 2026-12-09 a las 11:59 CET. El trabajo se preparó en local sin subir nada, a la espera de su aprobación de subida. Base: main HEAD `c7d5ea98` ([0031]).
+
+### Diseño elegido
+
+- **Push frente a replace** (`src/lib/recipeLinks.ts`, `src/pages/RecipesPage.tsx`): la reconciliación de la [0031] (`reconcileRecipeSelection`) gana la acción `push-url` y el parámetro opcional `userPicked` (por defecto false, para compatibilidad: sin él la decisión es la de antes). Causa raíz: el clic en una tarjeta escribía la URL con `replace`, así que no creaba entrada de historial y Atrás no tenía a dónde volver. Ahora el clic en una tarjeta distinta crea la entrada con `push` (`setSearchParams(..., { replace: false })`); el montaje, el cambio de filtro y la corrección de un id desconocido o ausente siguen con `replace`, para no ensuciar el historial ni duplicar entradas; pulsar la misma receta no crea entrada; y la navegación por historial (Atrás/Adelante) sigue mandando sobre el clic (`select`). El ref `pushHistoryRef` se marca en el `onClick` de la tarjeta solo si es otra receta y se consume y se limpia al principio de cada pasada del efecto, así que un clic no puede convertir en push una escritura posterior por montaje o por filtro. Reproducido antes del arreglo con DOM real (jsdom, app completa empaquetada: carga yogurt → clic avena → `history.length` seguía en 1 y Atrás se quedaba en avena) y demostrado después (clic avena → `history.length` 2, Atrás → yogurt con su URL, Adelante → avena, recarga en avena → avena).
+- No se toca: generador, catálogo, precios, modos de vida, días libres, localStorage existente, onboarding, tachado, esqueletos, modo cocina, exportar ni el anillo (el «100% del objetivo» recortado por abajo sigue fuera).
+
+### Medido
+
+Sin días libres el plan no se mueve respecto a [0031] (Pasivo 2150,7 kcal, 206,03 €; resto de modos y vegano-Pasivo idénticos). BK día 1 intacto (día 1 en 2622 kcal, resto de comidas iguales al base) y al quitarlo el mes vuelve exacto día a día. Tests 228/228 en verde (221 + 7 nuevos en `recipeLinks.test.ts`: push frente a replace) y build OK. Medidas en `~/workspace/alimentacion-0032/medidas-0032.txt`.
+
 ## [0031] 2026-12-09 - fix: el enlace profundo ?receta= sigue a la URL también después del montaje; «Cancelar» en la vista previa cierra el selector
 
 ### Contexto previo

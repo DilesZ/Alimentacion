@@ -54,6 +54,66 @@ Describir el estado exacto antes del cambio.
 
 ---
 
+## [0032] 2026-12-09 - fix: el botón Atrás en Recetas vuelve a la receta anterior (el clic en una tarjeta crea entrada de historial con push)
+
+### Contexto previo
+
+La [0031] quedó en main (head `c7d5ea98`, UN solo envío grande por espejo) y en vivo el 2026-12-09 (221 tests). La comprobación visual en escritorio (1920 px) tras la subida confirmó el enlace profundo al cargar y al recargar (breakfast-yogurt abre «Huevo en molde en airfryer con tomate y leche»), el cambio de receta al pulsar tarjeta (detalle y URL cambian a breakfast-avena) y que «Cancelar» cierra el selector completo sin tocar el plan, pero dejó 1 defecto: el botón Atrás del navegador NO vuelve a la receta anterior — en una prueba salió de la web y en otra se quedó en la avena. David aprobó corregirlo como [0032] el 2026-12-09 a las 11:59 CET. Base: main HEAD `c7d5ea98` ([0031]).
+
+### Cambios realizados
+
+- Archivo: `src/lib/recipeLinks.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: `reconcileRecipeSelection` gana la acción `{ action: "push-url"; id }` y el parámetro opcional `userPicked` (por defecto false). Decisión: si la URL cambió por navegación, manda la URL (`select`) aunque `userPicked` sea true; si no, y la URL no refleja la selección, manda el estado: `push-url` solo si el cambio lo originó un clic del usuario en una tarjeta distinta (`userPicked` true) y la URL trae un id válido (`urlId` no null); en los demás casos (montaje, cambio de filtro, corrección de un id desconocido o ausente) es `write-url` con replace. Si coinciden, nada. Sin `userPicked` la decisión es la de antes (compatibilidad).
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: ref nuevo `pushHistoryRef`, marcado en el `onClick` de la tarjeta solo si la receta pulsada es distinta de la seleccionada (`if (recipe.id !== selectedRecipeId)`), y consumido y limpiado al principio de cada pasada del efecto de reconciliación (`const userPicked = pushHistoryRef.current; pushHistoryRef.current = false;`). La rama `push-url` escribe con `setSearchParams({ [RECIPE_DETAIL_PARAM]: decision.id }, { replace: false })` (push explícito; react-router empuja por defecto) y actualiza `lastUrlIdRef` con el id, como la rama `write-url`. Sin más cambios en el efecto: la rama `select` (navegación por historial) no se toca.
+
+- Archivo: `test/recipeLinks.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: 7 tests nuevos en el describe «reconcileRecipeSelection [0032]: push frente a replace» (clic en tarjeta distinta → push-url; montaje sin parámetro → write-url; cambio de filtro → write-url; navegación por historial con clic previo → select; misma receta clicada → none; id desconocido con clic previo → write-url; sin userPicked → write-url, compatibilidad).
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/manual-usuario.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0032] en los 5 docs con la causa raíz; la técnica actualiza el párrafo del enlace profundo (push frente a replace); el manual aclara en el panel lateral que al pulsar una tarjeta Atrás vuelve a la receta anterior; el README actualiza la línea de validación a 228 tests.
+
+### Razones del cambio
+
+- El enlace profundo es la forma de compartir una receta y de volver a ella: si el clic no crea entrada de historial, Atrás no tiene a dónde volver y sale de la web (o no hace nada), así que la navegación entre recetas era de un solo sentido. Con push, cada receta pulsada es un paso atrás recuperable, como en cualquier web.
+- La distinción push/replace vive en la misma función pura de la [0031] (probada sin DOM): el clic crea historial, la sincronización no, y la navegación por historial manda sobre ambos, sin bucles ni entradas duplicadas.
+
+### Problemas resueltos
+
+- Botón Atrás del navegador que no volvía a la receta anterior en `/recetas` (el clic escribía la URL con replace y no creaba entrada de historial).
+
+### Decisiones tecnicas tomadas
+
+- `userPicked` es opcional y por defecto false: los usos que no distinguen el origen siguen escribiendo con replace, como antes de la [0032].
+- Corregir una URL sin id válido (desconocido o ausente) siempre es replace, aunque haya clic previo: si fuera push, Atrás volvería a una URL inválida que solo se corregiría de nuevo.
+- Pulsar la misma receta no crea entrada (el ref solo se marca si es otra receta) y el ref se limpia en cada pasada del efecto, así que un clic no puede convertir en push una escritura posterior por montaje o por filtro.
+- No se toca: generador, catálogo, precios, modos de vida, días libres, localStorage existente, onboarding, tachado, esqueletos, modo cocina, exportar ni el anillo (el «100% del objetivo» recortado por abajo sigue fuera, como estaba previsto).
+- La vista móvil sigue sin verificarse (ventana fija en 1920 px); la comprobación visual en escritorio queda para después de la subida (yogurt → avena → Atrás → yogurt → Adelante → avena, recarga en avena).
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Verificación visual tras la subida (historial en Recetas).
+- El onboarding en instalación nueva, los esqueletos en Inicio y la descarga .csv siguen sin verificar visualmente (falta de contexto separado / ventana fija en 1920 px).
+
+### Estado del proyecto
+
+- Pieza [0032] lista en local, pendiente de subir con la aprobación de David. El plan no se mueve respecto a [0031] (Pasivo 2150,7 kcal, 206,03 €). Tests 228/228 en verde (221 + 7 nuevos) y build OK. Medidas en `~/workspace/alimentacion-0032/medidas-0032.txt`.
+
+---
+
 ## [0031] 2026-12-09 - fix: el enlace profundo ?receta= sigue a la URL también después del montaje; «Cancelar» en la vista previa cierra el selector
 
 ### Contexto previo

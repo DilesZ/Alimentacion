@@ -187,14 +187,26 @@ export default function RecipesPage() {
   // bucle ni ensuciar el historial. Un id desconocido o ausente no
   // cambia la selección: la URL vuelve a reflejar la receta elegida,
   // como antes.
+  // [0032] El clic del usuario en una tarjeta crea entrada de
+  // historial (push), para que Atrás vuelva a la receta anterior: con
+  // replace, Atrás salía de la web o se quedaba en la misma receta
+  // (comprobación visual de [0031] a 1920 px). El ref se marca solo si
+  // la tarjeta pulsada es otra receta (pulsar la misma no crea
+  // entrada) y se consume y se limpia al principio de cada pasada del
+  // efecto, así que un clic no puede convertir en push una escritura
+  // posterior por montaje o por filtro.
   const lastUrlIdRef = useRef<string | null>(deepLinkedId);
+  const pushHistoryRef = useRef(false);
   useEffect(() => {
+    const userPicked = pushHistoryRef.current;
+    pushHistoryRef.current = false;
     const urlId = recipeDetailIdFromSearchParams(searchParams, recipeIds);
     const decision = reconcileRecipeSelection({
       urlId,
       lastUrlId: lastUrlIdRef.current,
       urlParam: searchParams.get(RECIPE_DETAIL_PARAM),
-      selectedId: selectedRecipeId
+      selectedId: selectedRecipeId,
+      userPicked
     });
     lastUrlIdRef.current = urlId;
     if (decision.action === "select") {
@@ -202,6 +214,9 @@ export default function RecipesPage() {
       // como al entrar con enlace profundo (C-d).
       userPickedRef.current = true;
       setSelectedRecipeId(decision.id);
+    } else if (decision.action === "push-url") {
+      lastUrlIdRef.current = decision.id;
+      setSearchParams({ [RECIPE_DETAIL_PARAM]: decision.id }, { replace: false });
     } else if (decision.action === "write-url") {
       lastUrlIdRef.current = decision.id;
       setSearchParams({ [RECIPE_DETAIL_PARAM]: decision.id }, { replace: true });
@@ -306,6 +321,11 @@ export default function RecipesPage() {
                     className={`recipe-card${active ? " recipe-card--selected" : ""}`}
                     onClick={() => {
                       userPickedRef.current = true;
+                      // [0032] El clic en una tarjeta distinta crea
+                      // entrada de historial (push): Atrás debe volver
+                      // a la receta anterior. Pulsar la misma receta no
+                      // crea entrada.
+                      if (recipe.id !== selectedRecipeId) pushHistoryRef.current = true;
                       setSelectedRecipeId(recipe.id);
                     }}
                     aria-pressed={active}
