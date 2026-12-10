@@ -117,7 +117,22 @@ const encodeSvg = (svg: string) => `data:image/svg+xml;charset=UTF-8,${encodeURI
 
 // Tenedor y cuchillo flanqueando el plato (mismo lenguaje que las
 // ilustraciones de página de media.ts): decorativos, sin texto.
-const CUTLERY = `<g fill="rgba(255,255,255,0.75)"><rect x="162" y="196" width="7" height="46" rx="3.5" /><rect x="172" y="196" width="7" height="46" rx="3.5" /><rect x="182" y="196" width="7" height="46" rx="3.5" /><rect x="162" y="236" width="27" height="14" rx="5" /><rect x="169" y="250" width="13" height="104" rx="6.5" /></g><g fill="rgba(255,255,255,0.75)"><path d="M614 192 L630 192 L630 262 Q630 284 616 284 L610 284 Q604 262 610 240 L610 208 Q610 196 614 192 Z" /><rect x="611" y="284" width="13" height="70" rx="6.5" /></g>`;
+//
+// [0042] Los dos cubiertos viven DENTRO de la ventana del recorte
+// cuadrado de la miniatura de Inicio: esa miniatura es 1:1 (56 px en
+// escritorio, 48 px en móvil) con object-fit: cover sobre este lienzo
+// de 800×450, así que solo se ve la franja central x ∈ [175, 625].
+// Antes el tenedor (x 162–189) y el cuchillo (x 604–630) quedaban
+// partidos por ese recorte y dejaban una franja blanca en los bordes
+// verticales de la miniatura, que se leía como el cuadrado recortado
+// por el borde de la tarjeta (defecto preexistente desde [0026-C-b]:
+// la tarjeta no recorta nada, la miniatura está entera dentro, con
+// 13 px de margen en escritorio y 11 px en móvil). El tenedor va a
+// x 210–237 y el cuchillo a x 563–589: enteros dentro de la ventana,
+// sin tocar el plato (x 252–548) y simétricos respecto a su centro
+// (400). En las vistas 16:9 (galería de pasos, detalle, Calendario)
+// no hay recorte y la cubertería solo se acerca 48 px al plato.
+const CUTLERY = `<g fill="rgba(255,255,255,0.75)"><rect x="210" y="196" width="7" height="46" rx="3.5" /><rect x="220" y="196" width="7" height="46" rx="3.5" /><rect x="230" y="196" width="7" height="46" rx="3.5" /><rect x="210" y="236" width="27" height="14" rx="5" /><rect x="217" y="250" width="13" height="104" rx="6.5" /></g><g fill="rgba(255,255,255,0.75)"><path d="M573 192 L589 192 L589 262 Q589 284 575 284 L569 284 Q563 262 569 240 L569 208 Q569 196 573 192 Z" /><rect x="570" y="284" width="13" height="70" rx="6.5" /></g>`;
 
 const buildPlateSvg = (mealType: MealType, inner: string, extra = ""): string => {
   const [primary, secondary] = PALETTE[mealType];

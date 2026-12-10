@@ -115,4 +115,39 @@ describe("ilustraciones de plato [0026-C-b]", () => {
     assert.equal(recipePictogramForFood("salmon"), "generico");
     assert.equal(recipePictogramForFood("fish"), "generico");
   });
+
+  it("(f) [0042] la cubertería decorativa no se corta en la miniatura cuadrada de Inicio", () => {
+    // La miniatura de Inicio es cuadrada (56 px en escritorio, 48 px en
+    // móvil) con object-fit: cover sobre el lienzo 800×450: el recorte
+    // deja ver solo la franja central x ∈ [175, 625]. Antes el tenedor
+    // (x 162–189) y el cuchillo (x 604–630) quedaban partidos por ese
+    // recorte y dejaban una franja blanca en los bordes verticales de
+    // la miniatura, que se leía como el cuadrado recortado por el borde
+    // de la tarjeta. La cubertería debe vivir entera dentro de la
+    // ventana; el plato (x 252–548) ya está dentro y no se toca.
+    const arts = recipes.map((recipe) => getRecipeCardArt(recipe));
+    arts.push(getEatOutCardArt("comida"), getEatOutCardArt("cena"));
+    for (const art of arts) {
+      const svg = decodeArt(art);
+      const groups = [...svg.matchAll(/<g fill="rgba\(255,255,255,0\.75\)">(.*?)<\/g>/gs)].map((m) => m[1]);
+      assert.equal(groups.length, 2, "se esperan dos grupos de cubertería (tenedor y cuchillo)");
+      for (const group of groups) {
+        for (const m of group.matchAll(/<rect x="(\d+)"[^>]*width="(\d+)"/g)) {
+          const x = Number(m[1]);
+          const right = x + Number(m[2]);
+          assert.ok(x >= 175 && right <= 625, `rect de cubertería fuera de la ventana cuadrada: x=${x} ancho=${m[2]}`);
+        }
+        for (const m of group.matchAll(/d="([^"]+)"/g)) {
+          for (const p of m[1].matchAll(/(\d+) (\d+)/g)) {
+            const x = Number(p[1]);
+            assert.ok(x >= 175 && x <= 625, `punto de cubertería fuera de la ventana cuadrada: x=${x}`);
+          }
+        }
+      }
+    }
+    // Las posiciones antiguas, partidas por el recorte, ya no están.
+    const svg = decodeArt(arts[0]);
+    assert.ok(!svg.includes('x="162"'), "sigue el tenedor antiguo en x=162");
+    assert.ok(!svg.includes('x="611"'), "sigue el cuchillo antiguo en x=611");
+  });
 });

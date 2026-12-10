@@ -138,6 +138,26 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
+## [0042] 2026-12-10 - Icono de las tarjetas de comida sin recortar
+
+### Contexto previo
+
+La [0041] quedó en main (head `78e59714`, UN solo envío grande por espejo) y en vivo el 2026-12-10 a las 10:20 CET (259 tests). La comprobación visual encontró un defecto menor: el cuadrado-icono de color de cada tarjeta de comida en Inicio aparecía recortado por el borde izquierdo de la tarjeta. David aprobó investigarlo y arreglarlo el 2026-12-10 a las 10:31 CET («Si»). Base: main HEAD `78e59714` ([0041]).
+
+### Cambios realizados
+
+- Archivo: `src/lib/recipeArt.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: CAUSA RAÍZ (preexistente, no de la [0041]): la [0041] NO tocó CSS (mismo hash que la [0040]) y su diff de `recipeArt.ts` son solo dos comentarios (118 → 117). La tarjeta NO recorta la miniatura: medida en local con Playwright (repro `~/workspace/alimentacion-0042/repro-0042.js`), la miniatura está entera dentro de la tarjeta (13 px de margen en escritorio, 11 px en móvil, `insideRow=true` en las 5 filas de Inicio). Lo que se veía era el arte: `buildPlateSvg` dibuja tenedor y cuchillo decorativos en los bordes del lienzo 800×450 (tenedor x 162–189, cuchillo x 604–630, constante `CUTLERY`, líneas ~120–142), y la miniatura de Inicio es cuadrada (56 px en escritorio, 48 px en móvil) con `object-fit: cover`, que recorta el lienzo a la franja central x ∈ [175, 625] y parte la cubertería por la mitad, dejando una franja blanca (75 % opacidad) en los bordes verticales de la miniatura a media altura (y ≈ 24–44 de 56). La captura de la auditoría móvil de la [0038] (`~/workspace/verificacion-movil/iphone13-inicio-filas.png`, 2026-12-09 23:40 CET, commit `0ff1c8db`) ya muestra la misma franja en las tres miniaturas visibles: el arte y el CSS de la miniatura datan de [0026-C-b] (2026-12-08). En las vistas 16:9 (galería de pasos, detalle, Calendario) no hay recorte y la cubertería se veía entera. ARREGLO: la cubertería se mueve hacia dentro de la ventana del recorte cuadrado, sin tocar el plato (círculo blanco r=148 en cx 400 → x 252–548) ni el CSS ni las tarjetas: tenedor +48 px en x (dientes x=210/220/230, base x=210 w=27, mango x=217 w=13; borde derecho 237, 15 px libre del plato) y cuchillo −41 px en x (hoja desplazada, mango x=570 w=13; borde derecho 589). En 16:9 la cubertería queda ~48 px más cerca del plato y la composición se conserva. El círculo decorativo inferior izquierdo (cx 110, r 80, 10 % opacidad) deja solo una franja de ~1,9 px en la esquina redondeada y se deja como está (cambio mínimo; no es el defecto denunciado). El comentario de `CUTLERY` documenta la ventana [175, 625] y el motivo. La misma plantilla alimenta el arte de tarjeta, el de paso (`getStepArt`) y el de comer fuera; la pastilla de paso (cx 94, cy 82) y el texto de comer fuera (x 336–464) no se ven afectados. Verificación visual en local (build de main + vite preview, capturas antes/después en `~/workspace/alimentacion-0042/capturas-0042/`): las 5 filas a 1920 px y a 390 px (iPhone 13) muestran el tenedor y el cuchillo enteros dentro de la miniatura, sin franja blanca en ningún borde; el detalle 16:9 y la galería de pasos mantienen la cubertería entera junto al plato; panel lateral, vista previa de «Cambiar», modo cocina, tachado, exportar y copia de seguridad sin regresiones (cubiertos por los tests y comprobados visualmente con `~/workspace/alimentacion-0042/verifica-detalle-0042.js`). Medidas en `~/workspace/alimentacion-0042/medidas-0042.txt` (con `medidas-0042.ts`, copia de `medidas-0041.ts`).
+
+- Archivo: `test/recipeArt.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: test (f) [0042]: para las 117 recetas y las 2 ilustraciones de comer fuera, todos los `rect` y puntos de `path` de los dos grupos de cubertería quedan dentro de la ventana [175, 625], y las posiciones antiguas (x=162, x=611) ya no aparecen en el SVG. Total: 260/260 en verde (259 + el nuevo). Build OK.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/tecnica.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0042] en los 4 docs con la causa raíz (preexistente, con la evidencia: diff de la [0041], geometría del recorte, captura de la [0038]), el arreglo y las medidas (plan sin moverse, `diff` limpio contra `medidas-0041.txt`); la técnica añade la sección [0042]; el README actualiza la línea de validación a 260 tests con el test (f).
+
 ## [0041] 2026-12-10 - Sin recetas duplicadas y vegano-Pasivo en objetivo de proteína
 
 ### Contexto previo
