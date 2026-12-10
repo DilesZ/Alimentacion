@@ -14,6 +14,45 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0045] 2026-12-10 - Nutrición: vegano-Poco activo y nutrientes a vigilar (pendiente de aprobación de subida)
+
+### Contexto previo
+
+La [0044] quedó en main (head `20429a98`, UN solo envío grande por espejo) y en vivo el 2026-12-10 a las 14:25 CET (295 tests). Quedaban tres cabos documentados como «para pieza propia»: vegano–Poco activo en 27/30 días ±5 % (los días 19–20 se quedaban cortos y el día 30 absorbía el déficit acumulado), vitamina C en Pasivo en 77,3 %, vitamina D en 46–57 % en todos los modos y zinc en Pasivo en 82,7 %. Auditoría diagnóstica completa en `~/workspace/alimentacion-0045/auditoria-0045.md` (451 líneas, sondas `sonda-0045*.ts`). Base: main HEAD `20429a98` ([0044]). Trabajo en `~/workspace/alimentacion-0045/work/`, con copia de validación en `/tmp/val0045-e2` (solo referencia). Pendiente de aprobación de subida por separado: nada subido a GitHub ni a Vercel.
+
+### Diseño elegido
+
+- **Edición 1 — `dinner-ensalada-vegana`: quitar el tomate (6 → 5 ingredientes)** (`src/data/catalog.ts`): la cena vegana que el lino de la [0036] dejó fuera del plan (`isRecipePlanCompliant` exige ≤5) vuelve al plan. Se quita el tomate y no el lino (menor pérdida de kcal, conserva el ALA). Título → «Garbanzos en airfryer con calabaza y zanahoria». 624 → 606 kcal, coste 1,21 → 1,02 €. Sin cambio en los pasos (ninguno menciona el tomate).
+- **Edición 2 — Cena nueva `dinner-tofu-garbanzos` al final del array `recipes`**: garbanzos 150 g, tofu 150 g, boniato 150 g, aceite 10 g; pasos plantilla estándar de cesta (3 precalentar + 16 cocinar). 679,4 kcal (presupuesto cena Poco activo 690,2) · proteína 41,7 g · vitC 3,6 mg · zinc 4,4 mg · calcio 598,5 mg · coste 1,87 € · 4 ing · 19 min. Título final «Tofu en airfryer con garbanzos y boniato» (el primer título propuesto, «Verduras en airfryer con garbanzos», duplicaba a `lunch-menestra` y se corrigió; el test de títulos únicos pasa). Es la pieza clave: barata sin ser la más barata (no desplaza a todo como la cena de 0,96 € de la simulación c2, que hundía la proteína a 93,9 g) y con proteína y calcio de nivel tofu-plancha, que es lo que desplaza. Se sirve ×12 en vegano–Poco activo y ×2 en base–Pasivo.
+- **Edición 3 — `dinner-sopa`: lentejas 50 g → champiñones UV 100 g**: título → «Calabaza y zanahoria en airfryer con garbanzos y champiñones»; paso 3 → «Ponlas con los garbanzos y los champiñones.» 610,6 → 574,6 kcal · vitD 0 → 10 mcg/ración · coste 1,02 → 1,66 €. El champiñón UV es la única fuente concentrada de D del catálogo (10 mcg/100 g) y la sopa es la cena vegana más servida (×24 en vegano–Poco activo antes de la pieza).
+- **Edición 4 — `dinner-garbanzos-espinacas`: espinacas 100 g → brócoli 100 g**: título → «Garbanzos en airfryer con brócoli y tomate» (ID conservado, precedente [0036]). 519,8 → 530,8 kcal · vitC 49 → 110 mg/ración · coste 1,23 → 1,09 €. Lino 10 g, 5 ingredientes y el paso «Espolvorea el lino molido por encima.» INTACTOS (lo exige `test/omega3.test.ts`).
+- **No se toca**: edición 5 opcional (lunch-huevos-patatas + champiñones UV: dejaría la proteína de vegetariano–Pasivo en 95,03/95 g, margen inaceptable), boosters, generador, pesos, topes, persistencia, onboarding, pictogramas ni CSS.
+
+### Medido
+
+Medidas en `~/workspace/alimentacion-0045/medidas-0045.txt` (`medidas-0045.ts`, con vitC por modo/variante y denominadores dinámicos), antes/después por los 16 modos/variantes (kcal, días ±5 %, coste, proteína, ALA, vitD, vitC, zinc):
+
+| Modo / variante | días ±5 % | coste | proteína | vitC | vitD | zinc | ALA |
+|---|---|---|---|---|---|---|---|
+| base–pasivo | 30/30 | 184,04 → 192,31 € | 100,9 → 99,1 g | 77,3 → 122,0 % | 55,6 → 61,8 % | 82,7 → 85,5 % | 2,03 → 2,34 g |
+| base–poco_activo | 30/30 | 201,92 → 197,02 € | 116,8 → 114,5 g | 98,1 → 98,4 % | 54,7 → 60,2 % | 103,3 → 106,4 % | 2,46 → 2,76 g |
+| base–activo | 30/30 | 200,58 → 200,97 € | 122,3 g (=) | 119,0 → 109,3 % | 51,0 → 50,8 % | 124,5 → 125,2 % | 2,65 → 2,74 g |
+| base–muy_activo | 30/30 | 239,57 € (=) | 147,2 g (=) | 108,6 % (=) | 46,2 % (=) | 146,2 % (=) | 2,01 g (=) |
+| vegano–pasivo | 30/30 | 149,78 → 153,17 € | 96,8 → 95,8 g | 88,2 → 128,8 % | 57,1 → 61,8 % | 116,0 → 114,3 % | 2,42 → 3,87 g |
+| vegano–poco_activo | 27/30 → 30/30 | 171,54 → 167,33 € | 105,8 → 108,8 g | 143,3 → 123,7 % | 54,9 → 56,4 % | 121,1 → 125,1 % | 2,43 → 3,01 g |
+| vegano–activo | 30/30 | 200,14 → 201,89 € | 133,0 g (=) | 90,7 → 119,4 % | 53,1 → 55,6 % | 143,0 → 141,5 % | 2,52 → 2,67 g |
+| vegano–muy_activo | 30/30 | 244,99 → 244,39 € | 159,6 → 160,7 g | 119,8 → 113,6 % | 49,9 % (=) | 166,9 → 167,4 % | 1,89 → 2,05 g |
+| vegetariano–pasivo | 30/30 | 172,50 → 176,95 € | 95,6 → 95,4 g | 89,5 → 113,9 % | 56,5 → 64,4 % | 87,4 % (=) | 2,04 → 2,30 g |
+| vegetariano–poco_activo | 30/30 | 192,76 → 187,65 € | 107,2 → 108,2 g | 131,6 → 119,9 % | 53,6 → 61,4 % | 113,5 → 114,3 % | 2,93 → 2,92 g |
+| vegetariano–activo | 30/30 | 206,11 → 201,51 € | 123,5 → 123,6 g | 125,3 → 127,6 % | 54,2 → 53,2 % | 137,3 → 137,0 % | 2,26 → 2,38 g |
+| vegetariano–muy_activo | 30/30 | 241,52 → 242,32 € | 150,2 → 150,6 g | 137,5 → 131,2 % | 54,8 → 53,8 % | 166,5 → 167,2 % | 1,56 → 1,64 g |
+| sin-gluten–pasivo | 30/30 | 176,45 → 177,61 € | 107,9 → 105,1 g | 99,3 → 99,1 % | 56,2 → 64,4 % | 94,1 → 96,2 % | 1,95 → 2,25 g |
+| sin-gluten–poco_activo | 29/30 → 30/30 | 200,58 → 191,48 € | 121,1 → 117,7 g | 131,3 → 118,6 % | 54,9 → 60,8 % | 121,9 → 125,1 % | 2,82 → 2,95 g |
+| sin-gluten–activo | 30/30 | 202,30 → 201,03 € | 126,8 g (=) | 109,1 → 119,6 % | 54,4 → 54,3 % | 126,4 → 128,8 % | 2,88 → 2,96 g |
+| sin-gluten–muy_activo | 30/30 | 235,88 € (=) | 150,8 g (=) | 116,6 % (=) | 47,8 % (=) | 144,1 % (=) | 2,24 g (=) |
+
+Comprobaciones: ningún modo/variante baja de 30/30 días; proteína sin bajar de objetivo (márgenes más justos: vegetariano–Pasivo 95,4/95 g, vegano–Pasivo 95,8/95 g, vegano–Poco 108,8/105 g); ALA ≥1,6 g/día en todos (mínimo vegetariano–Muy activo 1,64 g); costes ≤245 € (máx. vegano–Muy activo 244,39 €); base–Muy activo y sin-gluten–Muy activo no se mueven en absoluto. Día 1 de base–Pasivo 2172 → 2157 kcal redondeado (2156,55 sin redondear; días 1–7: 2157/2156/2162/2119/2137/2148/2151; media mensual 2150,4 sin moverse). Boosters: vegano–Poco idénticos (93,2 kcal/día); en Pasivo bajan solos 210,6 → 199,4 kcal/día (la leche del booster se autoajusta al subir el calcio de las recetas). 118 recetas, todas ≤6 ingredientes, ≤25 min, pasos de una sola acción (fáciles 118/118). EPA+DHA sigue en 0 (vía suplemento de algas, fuera de esta pieza, como en [0043]). Tests 295/295 en verde (sin tests nuevos: solo se actualizan 6 anclajes — día 1 → 2157 y conteo 117 → 118 en `test/dates.test.ts`, `test/generator.test.ts`, `test/recipeArt.test.ts`, `test/recipeMedia.test.ts` y `test/stepGallery.test.ts`) y build OK (bundle único `index-CyTxetNM.js`, 378,24 kB, gzip 101,77 kB; CSS con el mismo hash que [0040]/[0041]/[0042]/[0043]/[0044], sin cambios de CSS). Verificación visual en local (build de `work/` + `vite preview`, escritorio 1920 y móvil 390 con `~/workspace/verificacion-movil/mobile-audit.js`): sin regresiones (panel lateral, vista previa, modo cocina, tachado, exportar, copia de seguridad, línea omega-3, pictogramas, onboarding sin aparecer con plan guardado). Capturas en `~/workspace/alimentacion-0045/capturas-0045/`. Contrapartidas y límites honestos: vitD techo ~65 % con comida de verdad (62 % con este paquete; el 90 % exigiría ~16 raciones/mes de champiñones UV y no existe en este catálogo sin pescado ni suplemento de D); zinc Pasivo 85,5 % (el 90 % no se alcanza con retoques pequeños: forzar garbanzos rompió vegano–Pasivo a 24/30 en la simulación f1); vitC resuelta (Pasivo 122,0 %); B12 vegana 39–54 % fuera de alcance (la única fuente es la bebida de soja fortificada y su booster ya está al máximo práctico).
+
 ## [0044] 2026-12-10 - Persistencia del anclaje y del onboarding
 
 ### Contexto previo

@@ -14,8 +14,8 @@ import { getVerifiedVideoId, VERIFIED_VIDEO_IDS, youtubePrivacyEmbedUrl } from "
 import type { Recipe } from "../src/types";
 
 describe("galería por pasos [0026-C-c]", () => {
-  it("(a) las 117 recetas tienen galería: una imagen por paso (máx. 6), data URI SVG, sin URLs externas", () => {
-    assert.equal(recipes.length, 117);
+  it("(a) las 118 recetas tienen galería: una imagen por paso (máx. 6), data URI SVG, sin URLs externas", () => {
+    assert.equal(recipes.length, 118);
     for (const recipe of recipes) {
       assert.equal(
         recipe.gallery.length,

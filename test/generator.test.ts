@@ -888,17 +888,19 @@ describe("dietas restrictivas y techo del catálogo [0021, cifras [0039]]", () =
 //
 // Decisión del usuario (literal): todas las recetas en airfryer, aunque se
 // pierdan sopas, pastas y ensaladas; desayunos bajos porque apenas toma
-// nada en el desayuno. El catálogo tiene 117 recetas: las 67 base
+// nada en el desayuno. El catálogo tiene 118 recetas: las 67 base
 // ([0022], IDs sin romper para no perder los overrides del calendario;
 // [0041] fusiona snack-garbanzos-aceite en snack-yogurt)
 // más 50 densas por modo ([0039]: 35 en la primera oleada y 15 en la
-// segunda, todas con puerta "activo"/"muy_activo" y tag "alta-energia").
+// segunda, todas con puerta "activo"/"muy_activo" y tag "alta-energia")
+// más 1 cena vegana ([0045]: dinner-tofu-garbanzos, sin puerta por
+// modo, para cerrar vegano-Poco activo en 30/30 días).
 // El helper recipe() añade el tag "airfryer" automáticamente y cada paso
 // menciona la airfryer con temperatura en °C y minutos.
 
 describe("catálogo airfryer [0022]", () => {
-  it("las 117 recetas tienen el tag airfryer", () => {
-    assert.equal(recipes.length, 117);
+  it("las 118 recetas tienen el tag airfryer", () => {
+    assert.equal(recipes.length, 118);
     for (const recipe of recipes) {
       assert.ok(recipe.tags.includes("airfryer"), `${recipe.id} no tiene el tag airfryer`);
     }

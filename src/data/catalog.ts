@@ -2371,15 +2371,15 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "dinner-sopa",
-    "Calabaza y zanahoria en airfryer con garbanzos",
+    "Calabaza y zanahoria en airfryer con garbanzos y champiñones",
     "cena",
     19,
     ["vegano", "sin_gluten"],
-    [["pumpkin", 240], ["carrot", 180], ["chickpeas", 200], ["olive_oil", 10], ["lentils", 50]],
+    [["pumpkin", 240], ["carrot", 180], ["chickpeas", 200], ["olive_oil", 10], ["uv_mushrooms", 100]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta la calabaza y la zanahoria en dados.",
-      "Ponlas con los garbanzos y las lentejas.",
+      "Ponlas con los garbanzos y los champiñones.",
       "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
@@ -2493,11 +2493,11 @@ export const recipes: Recipe[] = [
   ),
   recipe(
     "dinner-ensalada-vegana",
-    "Verduras en airfryer con garbanzos y tomate",
+    "Garbanzos en airfryer con calabaza y zanahoria",
     "cena",
     17,
     ["vegano", "sin_gluten"],
-    [["chickpeas", 200], ["pumpkin", 240], ["carrot", 180], ["tomato", 100], ["olive_oil", 10], ["flaxseed", 10]],
+    [["chickpeas", 200], ["pumpkin", 240], ["carrot", 180], ["olive_oil", 10], ["flaxseed", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta la calabaza y la zanahoria en dados.",
@@ -2568,11 +2568,11 @@ export const recipes: Recipe[] = [
   // 6 la receta saldría del plan (isRecipePlanCompliant exige <= 5).
   recipe(
     "dinner-garbanzos-espinacas",
-    "Garbanzos en airfryer con espinacas y tomate",
+    "Garbanzos en airfryer con brócoli y tomate",
     "cena",
     16,
     ["vegano", "sin_gluten"],
-    [["chickpeas", 200], ["spinach", 100], ["tomato", 150], ["olive_oil", 10], ["flaxseed", 10]],
+    [["chickpeas", 200], ["broccoli", 100], ["tomato", 150], ["olive_oil", 10], ["flaxseed", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
       "Escurre los garbanzos.",
@@ -2890,5 +2890,28 @@ export const recipes: Recipe[] = [
     ],
     "mediterranea",
     ["activo", "muy_activo"]
+  ),
+  // [0045] Cena vegana nueva para cerrar vegano–Poco activo en 30/30
+  // días: 679,4 kcal (presupuesto cena Poco activo 690,2), proteína
+  // 41,7 g y calcio 598,5 mg, comparable a tofu-plancha (lo que
+  // desplaza). Barata sin ser la más barata (1,87 €) para no servirse
+  // sin parar como la cena de 0,96 € de la simulación c2.
+  recipe(
+    "dinner-tofu-garbanzos",
+    "Tofu en airfryer con garbanzos y boniato",
+    "cena",
+    19,
+    ["vegano", "sin_gluten"],
+    [["chickpeas", 150], ["tofu", 150], ["sweet_potato", 150], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en trozos.",
+      "Ponlos con los garbanzos.",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 190 °C.",
+      "Agita la cesta de la airfryer a mitad para que se dore por igual.",
+      "Saca de la airfryer.",
+      "Sirve caliente."
+    ]
   )
 ];
