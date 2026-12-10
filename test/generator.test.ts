@@ -816,14 +816,14 @@ describe("dietas restrictivas y techo del catálogo [0021, cifras [0039]]", () =
     }
   });
 
-  it("el techo vegano en muy_activo llega a 3634,4 kcal/día", () => {
+  it("el techo vegano en muy_activo llega a 3687,8 kcal/día", () => {
     // El techo depende del modo: veganInput lleva lifestyle pasivo y
     // con pasivo las densas (puerta activo/muy_activo) quedan fuera,
     // así que el techo con pasivo sigue siendo 2579,4. El techo que
     // importa para Muy activo se mide con lifestyle muy_activo:
-    // 548,4 + 588,4 + 872,8 + 804,4 + 820,4 = 3634,4 kcal/día en
+    // 548,4 + 588,4 + 872,8 + 804,4 + 873,8 = 3687,8 kcal/día en
     // recetas, por encima de 3070; con boosters (~164 kcal/día
-    // medidos) el máximo teórico es ~3798. Medido: media 3070 kcal
+    // medidos) el máximo teórico es ~3852. Medido: media 3070 kcal
     // (100,0 %), 30/30 días dentro de ±5 % y 30/30 dentro de ±15 %.
     // [0040] El techo baja de 3662,6 a 3634,4 (-28,2) porque el
     // redondeo del aceite (15 -> 10 g) quita 45 kcal a las dos cenas
@@ -832,8 +832,13 @@ describe("dietas restrictivas y techo del catálogo [0021, cifras [0039]]", () =
     // ser dinner-garbanzos-boniato-lentejas (820,4, sin aceite que
     // redondear); el resto de huecos no se mueve. Sigue sobrando
     // margen sobre 3070.
+    // [0047-L2] El techo sube de 3634,4 a 3687,8 (+53,4) porque
+    // dinner-garbanzos-boniato-lentejas gana 10 g de lino molido
+    // (820,4 -> 873,8 kcal) para dar aire al ALA de
+    // vegetariano-Muy activo (1,64 -> 2,17 g/día); sigue siendo el
+    // máximo de cena y el resto de huecos no se mueve.
     const ceiling = maxAchievableDayKcal({ ...veganInput, lifestyle: "muy_activo" });
-    assert.ok(Math.abs(ceiling - 3634.4) < 1, `techo vegano muy_activo ${ceiling}, esperado 3634,4`);
+    assert.ok(Math.abs(ceiling - 3687.8) < 1, `techo vegano muy_activo ${ceiling}, esperado 3687,8`);
     assert.ok(ceiling > 3070, `techo vegano muy_activo ${ceiling} debería estar por encima de 3070`);
     const veryActive = generateMonthlyPlan({ ...veganInput, lifestyle: "muy_activo" });
     const mean = meanDailyKcal(veryActive);

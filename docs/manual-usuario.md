@@ -33,7 +33,7 @@ El modo de vida ajusta el plan a tu nivel de actividad habitual. Cambia el objet
 | Activo (ejercicio 3-5 días a la semana) | 2690 | 119 g | 351 g | 90 g |
 | Muy activo (entrenamiento intenso casi a diario) | 3070 | 136 g | 400 g | 103 g |
 
-La fibra (30 g al día) y los micronutrientes tienen el mismo objetivo en todos los modos. En cuanto a las recetas: en modo Pasivo el menú no cambia; en Poco activo aparecen antes las recetas más energéticas; en Activo y Muy activo aparecen antes las recetas con más proteína por cada 100 kcal **y recetas más energéticas con el tag «alta-energia» que solo existen para esos dos modos** (50 recetas densas: desayunos de 272-548 kcal, comidas de hasta 873 kcal y cenas de hasta 859 kcal; en Pasivo y Poco activo nunca se sirven, así que el desayuno sigue siendo ligero). El modo activo se muestra en la parte superior de Inicio y del Calendario.
+La fibra (30 g al día) y los micronutrientes tienen el mismo objetivo en todos los modos. En cuanto a las recetas: en modo Pasivo el menú no cambia; en Poco activo aparecen antes las recetas más energéticas; en Activo y Muy activo aparecen antes las recetas con más proteína por cada 100 kcal **y recetas más energéticas con el tag «alta-energia» que solo existen para esos dos modos** (50 recetas densas: desayunos de 272-548 kcal, comidas de hasta 873 kcal y cenas de hasta 874 kcal; en Pasivo y Poco activo nunca se sirven, así que el desayuno sigue siendo ligero). El modo activo se muestra en la parte superior de Inicio y del Calendario.
 
 ## Comer fuera (día libre)
 

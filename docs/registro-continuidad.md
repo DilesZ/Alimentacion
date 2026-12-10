@@ -138,6 +138,46 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
+## [0047] 2026-12-10 - Buscador: sopa y fruta, y ALA de vegetariano-Muy activo (pendiente de aprobación de subida)
+
+### Contexto previo
+
+La [0046] quedó en main (head `2696f15b`, UN solo envío grande por espejo) y en vivo el 2026-12-10 a las 17:35 CET (311 tests). Quedaban dos cabos de la misma pieza: los huecos del buscador de la misma clase que «ensalada» («sopa» → 0 con 2 slugs, «fruta» → 0 con 7 slugs), dejados fuera del encargo en la [0046], y el ALA de vegetariano-Muy activo en 1,64 g/día, exactamente en el suelo de 1,6 y mínimo de los 16 modos/variantes. David eligió esta dirección el 2026-12-10 a las 17:40 CET («Mejor buscador y ALA»). Base: main HEAD `2696f15b` ([0046]). Trabajo en dos líneas paralelas en `~/workspace/alimentacion-0047/line1/` (buscador) y `line2/` (ALA), integradas en `work/`; el `diff` de `work/` contra la base es exactamente 6 archivos (1 creado, 5 modificados) y las medidas reproducidas byte a byte sobre la copia integrada. Pendiente de aprobación de subida por separado: nada subido a GitHub ni a Vercel.
+
+### Cambios realizados
+
+- Archivo: `src/lib/recipeSearch.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: una línea funcional: `LEGACY_SLUG_WORDS = ["ensalada", "fruta", "guiso", "menestra", "sopa"]`, más comentario de cabecera y documentación completa de la auditoría (qué entra, qué queda fuera y por qué). Sonda antes de tocar nada: «sopa» vive en 2 slugs (`lunch-sopa-fideos` → «Huevos en molde en airfryer con patata y tomate», falso positivo heredado; `dinner-sopa` → «Calabaza y zanahoria en airfryer con garbanzos y champiñones», la sopa con champiñones UV de la [0045]); «fruta» vive en 7 slugs (`breakfast-fruta`, `breakfast-bol-fruta`, `breakfast-quinoa-fruta`, `snack-fruta`, `snack-fruta-chocolate`, `snack-yogur-fruta` — tostada sin fruta, falso positivo heredado — y `snack-fruta-seca`, frutos secos, defendible); 5 de 7 son fruta de verdad. Auditoría completa: 73 palabras distintas en los ids, 36 huérfanas; se añaden 2 más con el mismo criterio: «guiso» (1, `lunch-guiso-lentejas` → «Lentejas en airfryer con boniato») y «menestra» (1, `lunch-menestra` → «Verduras en airfryer con garbanzos»). Quedan fuera: prefijos de tipo de comida (`breakfast`, `lunch`, `dinner`, `snack`, `merienda`); conceptos falsos (`arroz`, `pasta`, `pizza`, `carbonara`, `quinoa`, `batido`, `barrita`, `galletas`, `crema`, `cereales`, `fideos`, `pisto`, `panqueques`, `yogur`/`yogurt`); ambiguas (`wrap`, `frito`); adjetivos/técnica (`blanco`, `rapido`, `seca`, `plancha`); en inglés (`milk`, `omelette`); plurales de conceptos ya indexados (`patatas`); vetadas por decisión (`pescado`, `sardinas`). La decisión de la [0046] sigue en pie: NO se indexa el id entero. Sin tocar catálogo, generador ni persistencia.
+
+- Archivo: `test/recipeSearch.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: 5 tests nuevos en `describe("recipeMatchesSearch: huecos de la [0047-L1]")`: ids exactos de «sopa» (2) y «fruta» (7), «guiso»/«menestra» (1 cada uno), 28 términos vetados que siguen en 0 (incluidos `arroz`, `pasta`, `pizza`, `wrap`, `breakfast`, `lunch`, `dinner`, `snack`) y pines de que los 14 conteos de la [0046] no se mueven.
+
+- Archivo: `src/data/catalog.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: un solo cambio: `dinner-garbanzos-boniato-lentejas` gana 10 g de lino molido como 5.º ingrediente + paso «Espolvorea el lino molido por encima.» (precedente [0043-L1]). Por ración: 820,4 → 873,8 kcal (+53,4), ALA 0,08 → 2,36 g (+2,28), proteína 39,0 → 40,8 g (+1,83), coste 1,04 → 1,12 €. Es la cena más servida en vegetariano-Muy activo (x7/mes antes, x8 después). El hueco lo admite: presupuesto de cena en Muy activo 890,3 kcal, la desviación baja de 69,9 a 16,5 kcal. Puerta activo/muy_activo: Pasivo y Poco activo no se mueven. No se toca `disallowedFoodIds`, ni boosters, ni persistencia, onboarding, pictogramas ni CSS.
+
+- Archivo: `test/generator.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: ancla del techo vegano en muy_activo 3634,4 → 3687,8 kcal/día (la cena con lino pasa a ser el máximo del hueco).
+
+- Archivo: `test/omega3.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: la receta entra en el test de lino (5 ingredientes, 10 g, ALA 2,36, paso de una acción); test nuevo «vegetariano-Muy activo ALA ≥ 1,8 g/día» (medido 2,17); el test «comida + suplemento entra en 250 €/mes salvo en Muy activo» cambia de signo: base-Muy activo 236,86 + 13,01 = 249,87 €, dentro de 250 € por 0,13 €, con ancla adicional (> 245 €) para que no se esconda lo ajustado del margen.
+
+- Archivo: `docs/manual-usuario.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: «cenas de hasta 859 kcal» → 874 (la cifra ya estaba desactualizada desde la [0040]).
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/tecnica.md`, `docs/registro-continuidad.md` (esta entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0047] en los 4 docs, con la tabla del buscador, la tabla antes/después de los 16 modos/variantes y los límites honestos (suplemento de algas en base-Muy activo por 0,13 €, hueco de plurales).
+
+- No se toca: boosters, generador, pesos, topes, persistencia, onboarding, pictogramas ni CSS.
+
+Medidas en `~/workspace/alimentacion-0047/medidas-0047.txt` (con `medidas-0047.ts`, copia de `medidas-0046.ts`; reproducidas byte a byte sobre la copia integrada con esbuild + node, `diff` limpio contra `line2/medidas-0047-despues.txt`). Buscador: sopa 0 → 2, fruta 0 → 7, guiso 0 → 1, menestra 0 → 1; ensalada 4, vegana 52, vegetariana 43, platano 11, sin gluten 65, tofu 27, pescado/sardinas/atún 0, vacía 118, sin cambios. ALA: los 16 modos/variantes en 30/30 días; vegetariano–Muy activo 1,64 → 2,17 g/día; ALA mínimo de los 16 ahora 2,17 g/día; proteína sin bajar de objetivo en ningún modo; costes ≤250 € (máximo vegano–Muy activo 241,04 €); Pasivo sin moverse (vitC 129,17 %, vitD 62,89 %, zinc 87,52 %). Día 1 de base–Pasivo en 2129 kcal redondeado. Escenario BK día 1 restaura exacto; BK día 10: mes 64508 (100 %), día 10 en 2574 kcal. Topes: máx. 873,8 kcal, 3,13 €, 770 g por ración. 118 recetas, fáciles 118/118. EPA+DHA sigue en 0 (vía suplemento de algas, fuera de esta pieza, como en [0043]). Tests 317/317 en verde (311 + 5 nuevos de búsqueda + 1 nuevo de ALA) y build OK (bundle único `index-B4uMh5ti.js`, 379,12 kB, gzip 102,22 kB; CSS `index-DcbGrJ0D.css`, mismo hash que [0040]/[0041]/[0042]/[0043]/[0044]/[0045]/[0046], sin cambios de CSS). Verificación visual integrada en local (build de `work/` + `vite preview` puerto 4181, `verify-0047.cjs`, `capturas-0047/`): 86/86 en verde en escritorio 1920 y iPhone 13 390 (onboarding en instalación limpia y sin reaparecer tras recargar, anillo 2129/2150, 198 €, 5 comidas con horario, buscador con los 17 términos, detalle de la cena del ALA por enlace profundo con 874 kcal / 40,8 g / paso del lino, vista previa, modo cocina paso 1, Compras 31 productos, sin desbordamiento horizontal). Incidencias de la verificación (ninguna es defecto de la app): la fuente Inter de Google Fonts falla con `ERR_TUNNEL_CONNECTION_FAILED` por el proxy de salida de la VM en el entorno local (preexistente, con fallback a sans del sistema); una captura móvil de la línea 2 salió en blanco por un bloqueo de Playwright al capturar (el DOM verificaba bien y la repetición capturó el detalle correcto). Contrapartidas y límites honestos: el suplemento de algas en base-Muy activo entra en 250 € por 0,13 € (249,87 €) y cualquier cambio futuro puede devolverlo por encima; en las variantes de Muy activo sigue sin entrar (vegano 254,05 €; vegetariano 251,93 €); el ALA de vegetariano-Muy activo (2,17) sigue siendo el mínimo de los 16; hueco general de plurales («patatas» 0 aunque «patata» 37) — arreglarlo es stemming/plurales, otra pieza. Falsos positivos heredados del slug, asumidos como en «ensalada»: «sopa» devuelve «Huevos en molde…» (1 de 2) y «fruta» devuelve la tostada de `snack-yogur-fruta` (1 de 7); quitarlos exigiría retitular esas recetas o vetar por id, decisión de catálogo, no del buscador.
+
 ## [0046] 2026-12-10 - Buscador por título y márgenes de proteína (pendiente de aprobación de subida)
 
 ### Contexto previo

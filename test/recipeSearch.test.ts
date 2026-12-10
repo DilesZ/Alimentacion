@@ -15,6 +15,10 @@
 // Los conteos fijados aquí son los medidos antes y después del arreglo:
 // lo que ya funcionaba no se mueve (tofu, tortilla, patata, garbanzos,
 // pollo, huevo, airfryer), y lo roto pasa a encontrar lo esperado.
+//
+// [0047-L1] "sopa" 0 -> 2, "fruta" 0 -> 7, "guiso" 0 -> 1 y "menestra"
+// 0 -> 1 (sonda-0047-l1.ts); los 24 términos huérfanos vetados por la
+// auditoría siguen en 0 y los pines de la [0046] no se mueven.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { foodMap, recipes } from "../src/data/catalog";
@@ -130,5 +134,80 @@ describe("recipeMatchesSearch: bordes", () => {
 
   it("término sin resultados devuelve 0", () => {
     assert.equal(search("xyzqq").length, 0);
+  });
+});
+
+describe("recipeMatchesSearch: huecos de la [0047-L1]", () => {
+  // Medidos con sonda-0047-l1.ts contra el catálogo real (118 recetas).
+  // Antes del arreglo los cuatro daban 0: la palabra solo vivía en los
+  // ids heredados. Después encuentran exactamente los slugs que la
+  // llevan; nada más cambia (ver pines más abajo).
+  it("'sopa' encuentra las 2 recetas con ese slug heredado", () => {
+    const hits = search("sopa");
+    assert.equal(hits.length, 2);
+    assert.deepEqual(
+      hits.map((recipe) => recipe.id).sort(),
+      ["dinner-sopa", "lunch-sopa-fideos"]
+    );
+  });
+
+  it("'fruta' encuentra las 7 recetas con ese slug heredado", () => {
+    const hits = search("fruta");
+    assert.equal(hits.length, 7);
+    assert.deepEqual(
+      hits.map((recipe) => recipe.id).sort(),
+      [
+        "breakfast-bol-fruta",
+        "breakfast-fruta",
+        "breakfast-quinoa-fruta",
+        "snack-fruta",
+        "snack-fruta-chocolate",
+        "snack-fruta-seca",
+        "snack-yogur-fruta"
+      ]
+    );
+  });
+
+  it("'guiso' y 'menestra' encuentran su única receta con ese slug", () => {
+    assert.deepEqual(
+      search("guiso").map((recipe) => recipe.id),
+      ["lunch-guiso-lentejas"]
+    );
+    assert.deepEqual(
+      search("menestra").map((recipe) => recipe.id),
+      ["lunch-menestra"]
+    );
+  });
+
+  it("los términos de la auditoría que quedaron fuera siguen en 0", () => {
+    // Conceptos falsos o ambiguos vetados en [0047-L1] (ver el comentario
+    // de LEGACY_SLUG_WORDS en src/lib/recipeSearch.ts): ninguno de estos
+    // platos es ya eso, o el término es estructural/ambiguo.
+    for (const term of [
+      "arroz", "pasta", "pizza", "carbonara", "quinoa", "batido",
+      "barrita", "galletas", "crema", "cereales", "fideos", "pisto",
+      "panqueques", "yogur", "yogurt", "wrap", "frito", "blanco",
+      "rapido", "seca", "plancha", "milk", "omelette", "breakfast",
+      "lunch", "dinner", "snack", "merienda"
+    ]) {
+      assert.equal(search(term).length, 0, `"${term}" debería dar 0`);
+    }
+  });
+
+  it("pines [0047-L1]: lo que ya funcionaba no se mueve", () => {
+    assert.equal(search("ensalada").length, 4);
+    assert.equal(search("vegana").length, 52);
+    assert.equal(search("vegetariana").length, 43);
+    assert.equal(search("platano").length, 11);
+    assert.equal(search("sin gluten").length, 65);
+    assert.equal(search("tofu").length, 27);
+    assert.equal(search("tortilla").length, 6);
+    assert.equal(search("patata").length, 37);
+    assert.equal(search("garbanzos").length, 34);
+    assert.equal(search("pollo").length, 13);
+    assert.equal(search("pescado").length, 0);
+    assert.equal(search("sardinas").length, 0);
+    assert.equal(search("atún").length, 0);
+    assert.equal(search("").length, 118);
   });
 });

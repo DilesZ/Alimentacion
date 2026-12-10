@@ -14,6 +14,66 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
+## [0047] 2026-12-10 - Buscador: sopa y fruta, y ALA de vegetariano-Muy activo (pendiente de aprobación de subida)
+
+### Contexto previo
+
+La [0046] quedó en main (head `2696f15b`, UN solo envío grande por espejo) y en vivo el 2026-12-10 a las 17:35 CET (311 tests). Quedaban dos cabos de la misma pieza: los huecos del buscador de la misma clase que «ensalada» («sopa» → 0 con 2 slugs, «fruta» → 0 con 7 slugs), dejados fuera del encargo en la [0046], y el ALA de vegetariano-Muy activo en 1,64 g/día, exactamente en el suelo de 1,6 y mínimo de los 16 modos/variantes. David eligió esta dirección el 2026-12-10 a las 17:40 CET («Mejor buscador y ALA»). Base: main HEAD `2696f15b` ([0046]). Trabajo en dos líneas paralelas en `~/workspace/alimentacion-0047/line1/` (buscador) y `line2/` (ALA), integradas en `work/`; las medidas reproducidas byte a byte sobre la copia integrada. Pendiente de aprobación de subida por separado: nada subido a GitHub ni a Vercel.
+
+### Diseño elegido
+
+- **Línea 1 — Buscador** (`src/lib/recipeSearch.ts`, `test/recipeSearch.test.ts`): sonda contra el catálogo real antes de tocar nada. «sopa» vive en 2 slugs: `lunch-sopa-fideos` → «Huevos en molde en airfryer con patata y tomate» (no es una sopa: falso positivo heredado del slug) y `dinner-sopa` → «Calabaza y zanahoria en airfryer con garbanzos y champiñones» (la sopa con champiñones UV de la [0045], retitulada). «fruta» vive en 7 slugs: `breakfast-fruta`, `breakfast-bol-fruta`, `breakfast-quinoa-fruta`, `snack-fruta`, `snack-fruta-chocolate`, `snack-yogur-fruta` («Tostada en airfryer con huevo, queso y patata»: sin fruta, falso positivo heredado) y `snack-fruta-seca` (frutos secos, defendible); 5 de 7 son fruta de verdad. Auditoría completa de palabras huérfanas: 73 palabras distintas en los ids, 36 huérfanas (solo viven en slugs); se añaden 2 más con el mismo criterio (palabra española de tipo de plato que el plato sigue siendo, sin falsos positivos): «guiso» (1, `lunch-guiso-lentejas` → «Lentejas en airfryer con boniato») y «menestra» (1, `lunch-menestra` → «Verduras en airfryer con garbanzos»). Quedan fuera, documentados en el comentario de `LEGACY_SLUG_WORDS` y en `sonda-0047-l1-antes.txt`: prefijos de tipo de comida (`breakfast`, `lunch`, `dinner`, `snack`, `merienda` — el filtro por tipo ya existe); conceptos falsos (`arroz`, `pasta`, `pizza`, `carbonara`, `quinoa`, `batido`, `barrita`, `galletas`, `crema`, `cereales`, `fideos`, `pisto`, `panqueques`, `yogur`/`yogurt` — ninguno lleva yogur); ambiguas (`wrap`, `frito`); adjetivos/técnica (`blanco`, `rapido`, `seca`, `plancha`); en inglés (`milk`, `omelette` — «leche» y «tortilla» ya las encuentran); plurales de conceptos ya indexados (`patatas`); y las vetadas por decisión (`pescado`, `sardinas`). La decisión de la [0046] sigue en pie: NO se indexa el id entero. `LEGACY_SLUG_WORDS = ["ensalada", "fruta", "guiso", "menestra", "sopa"]`. Aviso honesto: «sopa» devuelve «Huevos en molde…» (1 de 2) y «fruta» devuelve la tostada de `snack-yogur-fruta` (1 de 7); quitarlos sin romper el patrón exigiría retitular esas recetas o vetar por id, decisión de catálogo, no del buscador — como en «ensalada».
+- **Línea 2 — ALA** (`src/data/catalog.ts`): un solo cambio: `dinner-garbanzos-boniato-lentejas` («Garbanzos en airfryer con boniato y lentejas», cena vegana densa) gana 10 g de lino molido como 5.º ingrediente + paso «Espolvorea el lino molido por encima.» (precedente [0043-L1]). Por ración: 820,4 → 873,8 kcal (+53,4), ALA 0,08 → 2,36 g (+2,28), proteína 39,0 → 40,8 g (+1,83), coste 1,04 → 1,12 €. Es la cena más servida en vegetariano-Muy activo (x7/mes antes, x8 después). El hueco lo admite: presupuesto de cena en Muy activo 890,3 kcal, la desviación baja de 69,9 a 16,5 kcal — el refuerzo mejora el ajuste al hueco en vez de empeorarlo. La receta lleva puerta activo/muy_activo, así que Pasivo y Poco activo no se mueven (líneas byte a byte idénticas). No se toca `disallowedFoodIds`, ni boosters, ni persistencia, onboarding, pictogramas ni CSS. Tests: ancla del techo vegano en muy_activo 3634,4 → 3687,8 kcal/día; la receta entra en el test de lino; test nuevo «vegetariano-Muy activo ALA ≥ 1,8 g/día» (medido 2,17). El test «comida + suplemento entra en 250 €/mes salvo en Muy activo» cambia de signo (ver «Límites honestos»). Docs: `docs/manual-usuario.md` («cenas de hasta 859 kcal» → 874; la cifra ya estaba desactualizada desde la [0040]).
+
+### Medido
+
+Buscador (sonda contra el catálogo real, antes/después):
+
+| Término | antes | después |
+|---|---|---|
+| sopa | 0 | 2 |
+| fruta | 0 | 7 |
+| guiso | 0 | 1 |
+| menestra | 0 | 1 |
+| ensalada | 4 | 4 |
+| vegana | 52 | 52 |
+| vegetariana | 43 | 43 |
+| platano | 11 | 11 |
+| sin gluten | 65 | 65 |
+| tofu | 27 | 27 |
+| tortilla / patata / garbanzos / pollo | 6 / 37 / 34 / 13 | sin cambios |
+| pescado / sardinas / atún | 0 | 0 |
+| (vacía) / xyzqq | 118 / 0 | sin cambios |
+
+ALA (medidas en `~/workspace/alimentacion-0047/medidas-0047.txt`, reproducidas byte a byte sobre la copia integrada; `medidas-0047.ts` es copia de `medidas-0046.ts`):
+
+| Modo / variante | días ±5 % | coste | proteína | ALA |
+|---|---|---|---|---|
+| base–pasivo | 30/30 | 198,21 € | 102,0 g (obj 95) | 2,59 g |
+| base–poco_activo | 30/30 | 205,71 € | 118,5 g (obj 105) | 2,71 g |
+| base–activo | 30/30 | 199,16 → 203,15 € | 121,5 → 123,0 g (obj 119) | 2,64 → 2,94 g |
+| base–muy_activo | 30/30 | 243,62 → 236,86 € | 149,0 → 147,3 g (obj 136) | 1,94 → 2,59 g |
+| vegano–pasivo | 30/30 | 156,13 € | 99,3 g (obj 95) | 4,07 g |
+| vegano–poco_activo | 30/30 | 170,44 € | 109,2 g (obj 105) | 2,83 g |
+| vegano–activo | 30/30 | 208,44 → 198,24 € | 134,5 → 127,2 g (obj 119) | 2,58 → 3,24 g |
+| vegano–muy_activo | 30/30 | 246,49 → 241,04 € | 160,9 → 159,6 g (obj 136) | 1,97 → 2,65 g |
+| sin-gluten–pasivo | 30/30 | 189,24 € | 102,2 g (obj 95) | 2,43 g |
+| sin-gluten–poco_activo | 30/30 | 203,63 € | 122,0 g (obj 105) | 2,76 g |
+| sin-gluten–activo | 30/30 | 205,93 → 204,82 € | 127,8 → 127,1 g (obj 119) | 2,92 → 3,30 g |
+| sin-gluten–muy_activo | 30/30 | 235,93 → 238,97 € | 151,5 → 151,0 g (obj 136) | 2,42 → 2,77 g |
+| vegetariano–pasivo | 30/30 | 188,80 € | 99,9 g (obj 95) | 2,33 g |
+| vegetariano–poco_activo | 30/30 | 199,36 € | 112,4 g (obj 105) | 2,83 g |
+| vegetariano–activo | 30/30 | 204,26 → 206,46 € | 124,9 → 125,0 g (obj 119) | 2,34 → 2,72 g |
+| vegetariano–muy_activo | 30/30 | 242,97 → 238,92 € | 152,1 → 149,6 g (obj 136) | **1,64 → 2,17 g** |
+
+Comprobaciones: los 16 modos/variantes en 30/30 días; proteína sin bajar de objetivo en ningún modo; ALA ≥1,6 g/día en todos (mínimo vegetariano–Muy activo 2,17 g, antes 1,64); costes ≤250 € (máx. vegano–Muy activo 241,04 €); Pasivo sin moverse (vitC 129,17 %, vitD 62,89 %, zinc 87,52 %). Día 1 de base–Pasivo en 2129 kcal redondeado (2128,8 sin redondear; días 1–7: 2129/2161/2152/2155/2139/2144/2156; media mensual 2150,4 sin moverse). Escenario BK día 1 restaura exacto; BK día 10: mes 64508 (100 %), día 10 en 2574 kcal. Máx. kcal/ración 872,8 → 873,8 (tope 900); máx. coste/ración 3,13 € (tope 3,5). 118 recetas, fáciles 118/118. EPA+DHA sigue en 0 (vía suplemento de algas, fuera de esta pieza, como en [0043]). Tests 317/317 en verde (311 + 5 nuevos de búsqueda + 1 nuevo de ALA) y build OK (bundle único `index-B4uMh5ti.js`, 379,12 kB, gzip 102,22 kB; CSS `index-DcbGrJ0D.css`, mismo hash que [0040]/[0041]/[0042]/[0043]/[0044]/[0045]/[0046], sin cambios de CSS). Verificación visual integrada en local (build de `work/` + `vite preview` puerto 4181, `verify-0047.cjs`, `capturas-0047/`): 86/86 en verde en escritorio 1920 y iPhone 13 390 (onboarding en instalación limpia y sin reaparecer tras recargar, anillo 2129/2150, 198 €, 5 comidas con horario, buscador con los 17 términos, detalle de la cena del ALA por enlace profundo con 874 kcal / 40,8 g / paso del lino, vista previa, modo cocina paso 1, Compras 31 productos, sin desbordamiento horizontal).
+
+### Límites honestos
+
+- El suplemento de algas en base-Muy activo entra ahora en 250 € por **0,13 €** (236,86 + 13,01 = 249,87 €): cualquier cambio futuro puede devolverlo por encima y volver a marcarlo opcional en ese modo; el test que anclaba «comida + algas > 250 €» se actualizó al valor medido, con un ancla adicional (> 245 €) para que no se esconda lo ajustado del margen. En las variantes de Muy activo sigue sin entrar (vegano 254,05 €; vegetariano 251,93 €). El EPA+DHA de la comida sigue en 0 en todos los modos: el ALA no sustituye al EPA+DHA.
+- El coste de base-Activo sube 4 € (199,16 → 203,15 €) por el re-picking del generador; todos siguen ≤250 €, el máximo es vegano-Muy activo con 241,04 €.
+- El ALA de vegetariano-Muy activo (2,17) sigue siendo el mínimo de los 16; el siguiente es base-Pasivo con 2,59. Hueco general de plurales, fuera de esta pieza: «patatas» da 0 aunque «patata» da 37; lo mismo con «zanahorias», «tomates», etc. (el singular está en el título y la búsqueda es por subcadena). Arreglarlo es stemming/plurales, otra pieza.
+
 ## [0046] 2026-12-10 - Buscador por título y márgenes de proteína (pendiente de aprobación de subida)
 
 ### Contexto previo

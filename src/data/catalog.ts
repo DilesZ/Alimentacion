@@ -2875,18 +2875,36 @@ export const recipes: Recipe[] = [
     "mediterranea",
     ["activo", "muy_activo"]
   ),
+  // [0047-L2] Lino molido en la cena vegana más servida de Muy activo:
+  // dinner-garbanzos-boniato-lentejas pasa de 820,4 a 873,8 kcal
+  // (+53,4) y de 0,08 a 2,36 g de ALA por ración (+2,28), con +1,83 g
+  // de proteína. Es la cena con más usos en vegetariano-Muy activo
+  // (x7/mes antes del cambio, x8 después: el mejor ajuste al hueco
+  // la hace más atractiva al generador). Medido, el ALA de
+  // vegetariano-Muy activo sube de 1,64 a 2,17 g/día (+0,53; el
+  // cálculo directo +2,28 × 7 / 30 sobreestima un poco porque el
+  // re-picking desplaza otras cenas con algo de ALA). El hueco lo
+  // admite: presupuesto de cena en Muy activo 890,3 kcal, la
+  // desviación baja de 69,9 a 16,5 kcal, así que el refuerzo es
+  // kcal-neutro en el sentido del generador (mejora el ajuste al
+  // hueco en vez de empeorarlo). Mantiene 5 ingredientes:
+  // con 6 saldría del plan. La receta lleva puerta activo/muy_activo,
+  // así que Pasivo y Poco activo no se mueven. Precedente [0043-L1]:
+  // lunch-garbanzos-tomate y dinner-garbanzos-espinacas espolvorean el
+  // lino molido por encima.
   recipe(
     "dinner-garbanzos-boniato-lentejas",
     "Garbanzos en airfryer con boniato y lentejas",
     "cena",
     19,
     ["vegano", "sin_gluten", "alta-energia"],
-    [["chickpeas", 200], ["sweet_potato", 200], ["lentils", 200], ["olive_oil", 10]],
+    [["chickpeas", 200], ["sweet_potato", 200], ["lentils", 200], ["olive_oil", 10], ["flaxseed", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el boniato en dados.",
       "Escurre los garbanzos y las lentejas.",
       "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Espolvorea el lino molido por encima.",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Saca de la airfryer.",

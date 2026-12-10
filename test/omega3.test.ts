@@ -56,10 +56,11 @@ for (const mode of modes) {
   plans.set(`singluten-${mode}`, generateMonthlyPlan(input(mode, { glutenFree: true })));
 }
 plans.set("vegetariano-pasivo", generateMonthlyPlan(input("pasivo", { vegetarian: true })));
+plans.set("vegetariano-muy_activo", generateMonthlyPlan(input("muy_activo", { vegetarian: true })));
 
 describe("omega-3 [0043-L1]: ALA con lino en recetas de garbanzos", () => {
-  it("lunch-garbanzos-tomate y dinner-garbanzos-espinacas llevan 10 g de lino y siguen con 5 ingredientes", () => {
-    for (const id of ["lunch-garbanzos-tomate", "dinner-garbanzos-espinacas"]) {
+  it("lunch-garbanzos-tomate, dinner-garbanzos-espinacas y dinner-garbanzos-boniato-lentejas llevan 10 g de lino y siguen con 5 ingredientes", () => {
+    for (const id of ["lunch-garbanzos-tomate", "dinner-garbanzos-espinacas", "dinner-garbanzos-boniato-lentejas"]) {
       const recipe = byId.get(id);
       assert.ok(recipe, `${id} existe`);
       assert.equal(recipe!.ingredients.length, 5, `${id} mantiene 5 ingredientes (con 6 saldría del plan)`);
@@ -91,6 +92,15 @@ describe("omega-3 [0043-L1]: ALA con lino en recetas de garbanzos", () => {
       assert.ok(alaPerDay(plans.get(`singluten-${mode}`)!) >= 1.6, `sin-gluten-${mode} ALA >= 1,6`);
     }
     assert.ok(alaPerDay(plans.get("vegetariano-pasivo")!) >= 1.6, "vegetariano-Pasivo ALA >= 1,6");
+  });
+
+  it("vegetariano-Muy activo sale del suelo: ALA >= 1,8 g/día [0047-L2]", () => {
+    // Era el mínimo de los 16 modos/variantes (1,64 g/día, justo en el
+    // AI de 1,6). dinner-garbanzos-boniato-lentejas gana 10 g de lino
+    // molido (0,08 -> 2,36 g de ALA por ración) y es la cena más
+    // servida de este plan (x7/mes antes, x8 después): medido 2,17 g/día.
+    const ala = alaPerDay(plans.get("vegetariano-muy_activo")!);
+    assert.ok(ala >= 1.8, `vegetariano-Muy activo ALA ${ala} g/día >= 1,8`);
   });
 
   it("la proteína de las variantes justas no baja del objetivo", () => {
@@ -125,20 +135,32 @@ describe("omega-3 [0043-L1]: aceite de algas como suplemento, no como ingredient
     assert.ok(ALGAE_OIL_ALTERNATIVE.monthlyCostEur < ALGAE_OIL_SUPPLEMENT.monthlyCostEur);
   });
 
-  it("comida + suplemento entra en 250 €/mes salvo en Muy activo", () => {
-    // Pasivo 188,44 + 13,01 = 201,45 €. Muy activo ya roza el tope con
-    // solo la comida (239,57 €): con el suplemento pasa a 252,58 €, así
-    // que en ese modo el suplemento es opcional y va fuera del
-    // presupuesto de la compra; se ancla el número para que no se
-    // esconda el desvío.
+  it("comida + suplemento entra en 250 €/mes (Muy activo, por 0,13 €)", () => {
+    // Pasivo 198,21 + 13,01 = 211,22 € (medido [0047-L2]). Muy activo
+    // ya rozaba el tope con solo la comida: en [0043] eran 239,57 €
+    // y con el suplemento pasaba a 252,58 €, así que en ese modo el
+    // suplemento era opcional y va fuera del presupuesto de la compra;
+    // se anclaba el número para que no se escondiera el desvío.
+    // [0047-L2] El ancla cambia de signo: la cena con lino (873,8
+    // kcal) ajusta mejor al hueco de Muy activo y el generador
+    // reelige combinaciones más baratas: la comida baja de 243,62 a
+    // 236,86 € y comida + algas queda en 249,87 €, dentro de 250 €
+    // por 0,13 €. El margen es mínimo: cualquier cambio futuro puede
+    // devolverlo por encima y el suplemento volvería a ser opcional
+    // en Muy activo (la UI lo decide por el mismo cálculo, ver
+    // monthlyCostWithAlgaeOil). En las variantes de Muy activo sigue
+    // sin entrar (vegano 241,04 + 13,01 = 254,05 €; vegetariano
+    // 238,92 + 13,01 = 251,93 €).
     for (const mode of ["pasivo", "poco_activo", "activo"] as LifestyleMode[]) {
       const plan = plans.get(mode)!;
       assert.ok(monthlyCostWithAlgaeOil(plan.totalEstimatedCost) <= 250,
         `${mode}: comida + algas ${monthlyCostWithAlgaeOil(plan.totalEstimatedCost)} € <= 250 €`);
     }
     const veryActive = plans.get("muy_activo")!;
-    assert.ok(monthlyCostWithAlgaeOil(veryActive.totalEstimatedCost) > 250,
-      `muy_activo: comida + algas ${monthlyCostWithAlgaeOil(veryActive.totalEstimatedCost)} € > 250 € (suplemento opcional, fuera de la compra)`);
+    assert.ok(monthlyCostWithAlgaeOil(veryActive.totalEstimatedCost) <= 250,
+      `muy_activo: comida + algas ${monthlyCostWithAlgaeOil(veryActive.totalEstimatedCost)} € <= 250 € (margen 0,13 €)`);
+    assert.ok(monthlyCostWithAlgaeOil(veryActive.totalEstimatedCost) > 245,
+      `muy_activo: comida + algas ${monthlyCostWithAlgaeOil(veryActive.totalEstimatedCost)} € debería seguir cerca del tope (> 245 €)`);
   });
 
   it("la línea del suplemento es visible en Inicio y se marca opcional si supera el presupuesto", () => {
