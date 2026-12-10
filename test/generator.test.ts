@@ -638,19 +638,23 @@ describe("ordenación de recetas por modo de vida [0020]", () => {
 // los boosters en el desayuno) y cada booster tiene un tope de 50 kcal/día.
 //
 // Cifras medidas con el input por defecto y preferencias vacías (este
-// archivo de tests) tras [0036]: medias 2149/2371/2451/2451 kcal
-// (100,0 %/99,6 %/91,1 %/79,8 %), días dentro de ±5 % 30/27/7/0,
-// boosters 142/183/190/190 kcal/día (tope total 220, por booster 120,
-// por nutriente 30 %) y costes 188/208/225/225 €. Tras [0022] eran
-// 2151/2377/2687/3052 kcal (100,0 %/99,9 %/99,9 %/99,4 %), todos los días
-// dentro de ±5 %, boosters 168/161/150/164 kcal/día (tope total 170, por
-// booster 90) y costes 212/216/219/235 €. Con las preferencias de la UI
+// archivo de tests) tras [0039]: medias 2149/2371/2690/3070 kcal
+// (100,0 %/99,6 %/100,0 %/100,0 %), días dentro de ±5 % 30/27/30/30,
+// boosters 142/183/204/132 kcal/día (tope total 220, por booster 120,
+// por nutriente 30 %) y costes 188/208/204/228 €. Tras [0036] eran
+// 2149/2371/2451/2451 kcal (100,0 %/99,6 %/91,1 %/79,8 %), días dentro
+// de ±5 % 30/27/7/0, boosters 142/183/190/190 kcal/día y costes
+// 188/208/225/225 €. Tras [0022] eran 2151/2377/2687/3052 kcal
+// (100,0 %/99,9 %/99,9 %/99,4 %), todos los días dentro de ±5 %,
+// boosters 168/161/150/164 kcal/día (tope total 170, por booster 90)
+// y costes 212/216/219/235 €. Con las preferencias de la UI
 // (["mediterranea", "rapido"]) las cifras son las mismas salvo el
-// redondeo (medidas-0036.txt). Pasivo y Poco activo cumplen el objetivo;
-// Activo y Muy activo NO: es el techo del catálogo realista de [0036]
-// (máx. por hueco 237,6 + 290,2 + 814 + 571,2 + 734,4 = 2647,4 kcal/día
-// sin boosters; con el tope de boosters 220, 2867,4, el 93,4 % de 3070),
-// no un fallo del ajuste: ver el test de Activo/Muy activo más abajo.
+// redondeo (medidas-0039.txt). Los 4 modos cumplen el objetivo:
+// Activo y Muy activo se arreglaron en [0039] con recetas densas por
+// modo (puerta "lifestyles" en el generador): el techo del catálogo
+// subió de 2647,4 a 3672,9 kcal/día en recetas (máx. por hueco
+// 548 + 588 + 873 + 804 + 859), así que Muy activo (3070) ya es
+// alcanzable con margen (techo + boosters 220 = 3893).
 
 // Kcal media diaria de un plan, y kcal/día aportadas por los boosters:
 // total del día menos la suma de las recetas base escaladas por personas
@@ -685,27 +689,22 @@ const maxAchievableDayKcal = (input: GeneratorInput): number => {
   }, 0);
 };
 
-describe("el plan generado se acerca al objetivo de kcal en los 4 modos [0021, cifras [0036]]", () => {
-  // Pasivo y Poco activo cumplen ±5 % de media (y todos los días ±15 %).
-  // Activo y Muy activo NO llegan: el techo del catálogo realista de
-  // [0036] es 2647,4 kcal/día en recetas (máx. por hueco) + 220 de
-  // boosters = 2867,4 como máximo teórico de un día. Muy activo (3070)
-  // es matemáticamente imposible: ni el día perfecto llega al 95 %
-  // (2867,4 es el 93,4 % de 3070). Activo (2690) necesitaría una media
-  // de recetas de ~2500 kcal/día, y solo 192 de 240.240 combinaciones
-  // (0,08 %) suman >= 2520: llegar ahí exige repetir cada día las 2-3
-  // recetas más energéticas de cada hueco, lo que rompe la variedad
-  // (probado: penalización por uso 25 → Activo 92,4 % con solo 2 medias
-  // mañanas distintas; peso del coste 50 → 90,7 % con la cena vegana en
-  // 1 receta; topes de boosters 120/220/30 % → 91,1 %). Los tests de
-  // Activo y Muy activo anclan por eso el valor medido con un rango,
-  // no el objetivo: si el catálogo gana recetas más energéticas dentro
-  // de los topes de porción, estos rangos deberán revisarse al alza.
+describe("el plan generado se acerca al objetivo de kcal en los 4 modos [0021, cifras [0039]]", () => {
+  // Los 4 modos cumplen ±5 % de media (y todos los días ±15 %).
+  // [0039] Activo y Muy activo llegaban al 91,1 % y al 79,8 % con el
+  // catálogo realista de [0036] (techo 2647,4 kcal/día en recetas +
+  // 220 de boosters = 2867,4, el 93,4 % de 3070: Muy activo era
+  // matemáticamente imposible). La [0039] añade 50 recetas densas con
+  // puerta por modo (solo activo/muy_activo) y el techo sube a 3672,9
+  // kcal/día en recetas (548 + 588 + 873 + 804 + 859): Activo 100,0 %
+  // (30/30 días ±5 %) y Muy activo 100,0 % (30/30). Los rangos ya no
+  // son rangos "medidos con holgura" sino el objetivo ±5 %: si el
+  // catálogo pierde recetas densas, estos tests lo detectan.
   const expected: Record<LifestyleMode, { pctMin: number; pctMax: number; daysWithin15Min: number }> = {
     pasivo: { pctMin: 95, pctMax: 105, daysWithin15Min: 30 },
     poco_activo: { pctMin: 95, pctMax: 105, daysWithin15Min: 30 },
-    activo: { pctMin: 89, pctMax: 93, daysWithin15Min: 25 },
-    muy_activo: { pctMin: 78, pctMax: 82, daysWithin15Min: 3 },
+    activo: { pctMin: 95, pctMax: 105, daysWithin15Min: 30 },
+    muy_activo: { pctMin: 95, pctMax: 105, daysWithin15Min: 30 },
   };
   for (const mode of Object.keys(lifestyleTargets) as LifestyleMode[]) {
     const target = lifestyleTargets[mode].calories;
@@ -739,8 +738,8 @@ describe("el plan generado se acerca al objetivo de kcal en los 4 modos [0021, c
       // nuevos las almendras llegan a 15 g y los champiñones UV a 45 g,
       // y Pasivo sube a vitamina D 50 %, calcio 61 % y vitamina E 79 %
       // (la leche, 250 g máximos, no cabe en Pasivo: el total se agota
-      // antes; ver el comentario del tope en el generador). Medido:
-      // boosters 142/183/190/190 kcal/día (huevo + naranja +
+      // antes; ver el comentario del tope en el generador). Medido
+      // [0039]: boosters 142/183/204/132 kcal/día (huevo + naranja +
       // champiñones + almendras en Pasivo).
       const boosterKcal = boosterKcalPerDay(plan, { ...defaultInput, lifestyle: mode });
       assert.ok(boosterKcal <= 220, `boosters ${boosterKcal.toFixed(1)} kcal/día, más de 220`);
@@ -756,10 +755,14 @@ describe("el plan generado se acerca al objetivo de kcal en los 4 modos [0021, c
       // dentro de ±5 %); 6 sigue garantizando rotación real.
       // [0036] La media mañana solo tiene 5 recetas en el catálogo y su
       // presupuesto (~286 kcal en Poco activo) está pegado a las dos más
-      // energéticas (290 y 289 kcal): Pasivo usa las 5, Poco activo y
-      // Activo 3. El mínimo para ella es 3, no 6: con 6 sería
-      // imposible por construcción. Medido [0036] (des/mm/com/mer/cen):
-      // pasivo 13/5/12/10/12, poco 13/3/13/10/9, activo 13/3/10/10/9.
+      // energéticas (290 y 289 kcal): Pasivo usa las 5, Poco activo 3.
+      // El mínimo para ella es 3, no 6: con 6 sería imposible por
+      // construcción en Poco activo. [0039] Activo usa 13 y Muy activo
+      // 11 medias mañanas distintas (la puerta por modo abre el rung
+      // denso), pero Poco activo sigue en 3, así que el mínimo sigue
+      // siendo 3. Medido [0039] (des/mm/com/mer/cen): pasivo
+      // 13/5/12/10/12, poco 13/3/13/10/9, activo 19/13/15/16/14, muy
+      // activo 16/11/12/11/10.
       for (const mealType of mealTypes) {
         const distinct = new Set(
           plan.days.map((day) => day.meals.find((meal) => meal.mealType === mealType)!.recipe.id),
@@ -789,16 +792,20 @@ describe("el plan generado se acerca al objetivo de kcal en los 4 modos [0021, c
   });
 });
 
-describe("dietas restrictivas y techo del catálogo [0021, cifras [0036]]", () => {
-  it("el plan vegano en pasivo, poco_activo y activo queda dentro de ±5 %", () => {
-    // [0036] El techo vegano en recetas baja a 2579,4 kcal/día
-    // (220,4 + 290,2 + 763,2 + 571,2 + 734,4): las recetas veganas
-    // grandes de [0022] (garbanzos 1122, tofu 944) ya no existen con
-    // las porciones realistas. Activo (2690) solo se alcanza con los
-    // boosters (~180 kcal/día): medido pasivo 100,0 %, poco_activo
-    // 100,0 %, activo 96,5 % (18/30 días dentro de ±5 %, 30/30 dentro
-    // de ±15 %). En [0022] eran 101,0 %/99,9 %/100,5 % con techo 3057.
-    for (const mode of ["pasivo", "poco_activo", "activo"] as LifestyleMode[]) {
+describe("dietas restrictivas y techo del catálogo [0021, cifras [0039]]", () => {
+  it("el plan vegano en los 4 modos queda dentro de ±5 %", () => {
+    // [0039] El vegano-Muy activo era el cabo que quedaba: con el
+    // catálogo de [0036] su techo en recetas era 2579,4 kcal/día
+    // (220,4 + 290,2 + 763,2 + 571,2 + 734,4) y ni con boosters
+    // llegaba (medido 84,9 %, 0/30 días ±5 %). La primera oleada de
+    // densas veganas lo subió al 95,9 % (19/30) y la segunda oleada
+    // (desayunos de tofu 391-548 kcal, medias mañanas de legumbres
+    // 492-588 kcal, merienda de 804 kcal) lo cierra: medido [0039]
+    // pasivo 100,0 %, poco_activo 100,0 %, activo 100,0 %,
+    // muy_activo 100,0 % (30/30 días ±5 % en los 4). El techo vegano
+    // en muy_activo es ahora 3662,6 kcal/día (548 + 588 + 873 + 804
+    // + 849), por encima de 3070 con margen.
+    for (const mode of ["pasivo", "poco_activo", "activo", "muy_activo"] as LifestyleMode[]) {
       const plan = generateMonthlyPlan({ ...veganInput, lifestyle: mode });
       const mean = meanDailyKcal(plan);
       const target = lifestyleTargets[mode].calories;
@@ -809,44 +816,47 @@ describe("dietas restrictivas y techo del catálogo [0021, cifras [0036]]", () =
     }
   });
 
-  it("el plan vegano no puede llegar a 3070 kcal: techo del catálogo", () => {
-    // La receta vegana más energética por franja suma 220,4 + 290,2 +
-    // 763,2 + 571,2 + 734,4 = 2579,4 kcal/día como máximo (desayuno,
-    // media mañana, comida, merienda y cena): Muy activo (3070) queda
-    // 490 kcal por encima del techo en recetas, y ni con los boosters
-    // veganos (~180 kcal/día, tope 220) llega: el máximo teórico es
-    // ~2760, el 89,9 % de 3070. Medido: media 2605 kcal (84,9 %),
-    // 0/30 días dentro de ±5 % y 18/30 dentro de ±15 %. No es un fallo
-    // del ajuste: es el techo del catálogo permitido.
-    const ceiling = maxAchievableDayKcal(veganInput);
-    assert.ok(Math.abs(ceiling - 2579.4) < 1, `techo vegano ${ceiling}, esperado 2579,4`);
-    assert.ok(ceiling < 2690, `techo vegano ${ceiling} debería estar por debajo de 2690 (Activo solo se alcanza con boosters)`);
+  it("el techo vegano en muy_activo llega a 3662,6 kcal/día", () => {
+    // El techo depende del modo: veganInput lleva lifestyle pasivo y
+    // con pasivo las densas (puerta activo/muy_activo) quedan fuera,
+    // así que el techo con pasivo sigue siendo 2579,4. El techo que
+    // importa para Muy activo se mide con lifestyle muy_activo:
+    // 548,4 + 588,4 + 872,8 + 804,4 + 848,6 = 3662,6 kcal/día en
+    // recetas, por encima de 3070; con boosters (~189 kcal/día
+    // medidos) el máximo teórico es ~3852. Medido: media 3070 kcal
+    // (100,0 %), 30/30 días dentro de ±5 % y 30/30 dentro de ±15 %.
+    const ceiling = maxAchievableDayKcal({ ...veganInput, lifestyle: "muy_activo" });
+    assert.ok(Math.abs(ceiling - 3662.6) < 1, `techo vegano muy_activo ${ceiling}, esperado 3662,6`);
+    assert.ok(ceiling > 3070, `techo vegano muy_activo ${ceiling} debería estar por encima de 3070`);
     const veryActive = generateMonthlyPlan({ ...veganInput, lifestyle: "muy_activo" });
     const mean = meanDailyKcal(veryActive);
     const pct = (mean / 3070) * 100;
     assert.ok(
-      pct >= 83 && pct <= 87,
-      `vegano muy_activo: media ${mean.toFixed(1)} (${pct.toFixed(1)} %) fuera de 83-87 % de 3070`,
+      pct >= 95 && pct <= 105,
+      `vegano muy_activo: media ${mean.toFixed(1)} (${pct.toFixed(1)} %) fuera de 95-105 % de 3070`,
     );
     const within15 = veryActive.days.filter(
       (day) => Math.abs(day.totals.calories - 3070) / 3070 <= 0.15,
     ).length;
-    assert.ok(within15 >= 15, `vegano muy_activo: solo ${within15}/30 días dentro de ±15 % de 3070`);
+    assert.ok(within15 >= 30, `vegano muy_activo: solo ${within15}/30 días dentro de ±15 % de 3070`);
   });
 
-  it("el plan sin gluten llega a ±5 % hasta poco_activo; activo y muy_activo quedan por debajo", () => {
-    // [0036] Sin gluten Pasivo 99,9 %, Poco activo 99,7 %, Activo 91,9 %
-    // y Muy activo 80,9 % (medidos): el mismo techo que el plan base
-    // (las recetas con pan quedan fuera, pero el techo en recetas es
-    // 2579,4 y los boosters ~190 kcal/día). En [0022] eran 100,0 %/
-    // 100,0 %/99,9 %/94,5 % con el catálogo airfryer antiguo. El pan sin
-    // gluten ya no existe (ver realism.test.ts): el modo funciona con
-    // las recetas sin pan (10/4/17/6/8 permitidas por franja).
+  it("el plan sin gluten llega a ±5 % en los 4 modos", () => {
+    // [0039] Sin gluten Pasivo 99,9 %, Poco activo 99,7 %, Activo
+    // 100,0 % y Muy activo 100,0 % (medidos). En [0036] eran 99,9 %/
+    // 99,7 %/91,9 %/80,9 %: el mismo techo que el plan base (las
+    // recetas con pan quedan fuera, pero las densas veganas y de huevo
+    // son sin gluten por sus alimentos —tofu, legumbres, patata,
+    // boniato, huevo, queso— y suben el techo sin gluten en
+    // muy_activo a 3672,9 kcal/día (548 + 588 + 873 + 804 + 859).
+    // El pan sin gluten ya no existe (ver realism.test.ts): el modo
+    // funciona con las recetas sin pan (10/4/12/4/8 permitidas por
+    // franja en pasivo).
     const expected: Array<[LifestyleMode, number, number]> = [
       ["pasivo", 95, 105],
       ["poco_activo", 95, 105],
-      ["activo", 89, 94],
-      ["muy_activo", 79, 83],
+      ["activo", 95, 105],
+      ["muy_activo", 95, 105],
     ];
     for (const [mode, pctMin, pctMax] of expected) {
       const input = {
@@ -871,14 +881,16 @@ describe("dietas restrictivas y techo del catálogo [0021, cifras [0036]]", () =
 //
 // Decisión del usuario (literal): todas las recetas en airfryer, aunque se
 // pierdan sopas, pastas y ensaladas; desayunos bajos porque apenas toma
-// nada en el desayuno. El catálogo tiene los mismos 68 IDs (no se rompen
-// los overrides del calendario), el helper recipe() añade el tag
-// "airfryer" automáticamente y cada paso menciona la airfryer con
-// temperatura en °C y minutos.
+// nada en el desayuno. El catálogo tiene 118 recetas: las 68 base
+// ([0022], IDs sin romper para no perder los overrides del calendario)
+// más 50 densas por modo ([0039]: 35 en la primera oleada y 15 en la
+// segunda, todas con puerta "activo"/"muy_activo" y tag "alta-energia").
+// El helper recipe() añade el tag "airfryer" automáticamente y cada paso
+// menciona la airfryer con temperatura en °C y minutos.
 
 describe("catálogo airfryer [0022]", () => {
-  it("las 68 recetas tienen el tag airfryer", () => {
-    assert.equal(recipes.length, 68);
+  it("las 118 recetas tienen el tag airfryer", () => {
+    assert.equal(recipes.length, 118);
     for (const recipe of recipes) {
       assert.ok(recipe.tags.includes("airfryer"), `${recipe.id} no tiene el tag airfryer`);
     }
@@ -911,15 +923,27 @@ describe("catálogo airfryer [0022]", () => {
     }
   });
 
-  it("ningún desayuno supera 250 kcal y la media está entre 150 y 210 kcal", () => {
-    const breakfasts = recipes.filter((recipe) => recipe.mealType === "desayuno");
-    assert.equal(breakfasts.length, 14);
-    const kcal = breakfasts.map((recipe) => ingredientsToNutrients(recipe.ingredients).calories);
-    for (let index = 0; index < breakfasts.length; index++) {
-      assert.ok(kcal[index] <= 250, `${breakfasts[index].id} tiene ${kcal[index].toFixed(0)} kcal, más de 250`);
+  it("los desayunos base no superan 250 kcal (media 150-210) y los densos solo existen para activo/muy_activo", () => {
+    // [0039] La regla de [0022] (desayunos ligeros porque David apenas
+    // desayuna) sigue valiendo para los 14 desayunos base, que son los
+    // únicos que ven Pasivo y Poco activo. Los 13 desayunos densos
+    // (272-548 kcal) existen solo para Activo y Muy activo: llevan
+    // puerta "lifestyles" y tag "alta-energia", y el generador no los
+    // sirve a Pasivo/Poco activo (ver el test de la puerta por modo).
+    const base = recipes.filter((recipe) => recipe.mealType === "desayuno" && !recipe.lifestyles);
+    assert.equal(base.length, 14);
+    const kcal = base.map((recipe) => ingredientsToNutrients(recipe.ingredients).calories);
+    for (let index = 0; index < base.length; index++) {
+      assert.ok(kcal[index] <= 250, `${base[index].id} tiene ${kcal[index].toFixed(0)} kcal, más de 250`);
     }
     const mean = kcal.reduce((sum, value) => sum + value, 0) / kcal.length;
     assert.ok(mean >= 150 && mean <= 210, `media de desayuno ${mean.toFixed(1)} fuera de 150-210 kcal`);
+    const dense = recipes.filter((recipe) => recipe.mealType === "desayuno" && recipe.lifestyles);
+    assert.equal(dense.length, 13);
+    for (const recipe of dense) {
+      assert.deepEqual(recipe.lifestyles, ["activo", "muy_activo"], `${recipe.id} debería tener puerta activo/muy_activo`);
+      assert.ok(recipe.tags.includes("alta-energia"), `${recipe.id} debería llevar el tag alta-energia`);
+    }
   });
 
   it("hay al menos 4 recetas permitidas por franja y dieta (vegana, vegetariana, sin gluten)", () => {
@@ -1025,8 +1049,10 @@ describe("boosters en la comida [0022]", () => {
     // La [0022] mueve los boosters a la comida y baja los desayunos a
     // ~184 kcal de media. [0036] La media diaria sigue dentro de ±5 %
     // en Pasivo (100,0 %) y Poco activo (99,6 %), con la media mañana
-    // ya activa; Activo (91,1 %) y Muy activo (79,8 %) quedan fuera por
-    // el techo del catálogo (ver el test de los 4 modos más arriba).
+    // ya activa. [0039] Activo (100,0 %) y Muy activo (100,0 %) también
+    // quedan dentro gracias a las recetas densas por modo (ver el test
+    // de los 4 modos más arriba); este test solo ancla Pasivo y Poco
+    // activo porque son los modos con desayunos ligeros.
     for (const mode of ["pasivo", "poco_activo"] as LifestyleMode[]) {
       const plan = generateMonthlyPlan({ ...defaultInput, lifestyle: mode });
       const mean = meanDailyKcal(plan);

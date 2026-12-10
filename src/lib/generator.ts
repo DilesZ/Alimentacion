@@ -217,8 +217,19 @@ export const sortRecipesByLifestyle = (
 };
 
 export const getAllowedRecipesByMeal = (input: GeneratorInput): Record<MealType, Recipe[]> => {
-  const filtered = recipes.filter((recipe) => isRecipeAllowed(recipe, input) && isRecipePlanCompliant(recipe));
   const mode = input.lifestyle ?? "pasivo";
+  // [0039] Recetas dirigidas a unos modos (campo `lifestyles`): solo se
+  // sirven en esos modos. Las densas ("alta-energia") solo existen para
+  // activo y muy_activo, así que el plan de Pasivo y el de Poco activo
+  // no ven ninguna receta nueva y no se mueven. El filtro vive aquí, el
+  // único punto de entrada del plan (generación y cambios manuales):
+  // la biblioteca de Recetas sigue mostrando todas las recetas.
+  const filtered = recipes.filter(
+    (recipe) =>
+      isRecipeAllowed(recipe, input) &&
+      isRecipePlanCompliant(recipe) &&
+      (!recipe.lifestyles || recipe.lifestyles.includes(mode))
+  );
   const groups = mealOrder.reduce(
     (accumulator, mealType) => {
       accumulator[mealType] = sortRecipesByLifestyle(

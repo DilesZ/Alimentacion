@@ -590,7 +590,7 @@ export default function CalendarPage() {
                         y nunca recipe.tags, donde vive "airfryer". Recetas
                         sí lo muestra porque renderiza los tags con
                         visibleTags. Se añade una sola vez, si la receta
-                        lleva el tag (las 68 lo llevan); los badges van en
+                        lleva el tag (las 118 lo llevan); los badges van en
                         un <p> para que queden en línea, como en Inicio. */}
                     <p>
                       <span className="badge">{mealLabels[meal.mealType]}</span>{" "}

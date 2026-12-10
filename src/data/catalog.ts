@@ -1,5 +1,6 @@
 import {
   FoodItem,
+  LifestyleMode,
   MealType,
   NutrientSet,
   Recipe,
@@ -552,7 +553,9 @@ const recipe = (
   tags: string[],
   ingredients: Array<[string, number]>,
   steps: string[],
-  cuisine = "mediterranea"
+  cuisine = "mediterranea",
+  // [0039] Modos a los que va dirigida la receta (ver Recipe.lifestyles).
+  lifestyles?: LifestyleMode[]
 ): Recipe => {
   const budget = buildBudgetInsight(ingredients, 1);
   const gallery = buildGallery(id, title, mealType, ingredients[0]?.[0] ?? "", steps);
@@ -571,7 +574,8 @@ const recipe = (
     ingredients: ingredients.map(([foodId, grams]) => ({ foodId, grams })),
     gallery,
     video: buildVideoConfig(id, title, mealType, steps),
-    budget
+    budget,
+    ...(lifestyles ? { lifestyles } : {})
   };
 };
 
@@ -773,6 +777,249 @@ export const recipes: Recipe[] = [
       "Saca de la airfryer y sirve caliente."
     ]
   ),
+  // [0039] DESAYUNOS DENSOS (solo activo y muy_activo): el techo de
+  // desayuno era 238 kcal y el presupuesto de Muy activo es 307 kcal
+  // (Activo 269). Estas 6 recetas (277-363 kcal, <= 0,88 €/ración)
+  // suben el techo y dan profundidad al rung alto sin tocar Pasivo ni
+  // Poco activo (campo `lifestyles`). Dentro de los topes de porción
+  // de la [0036] (huevo 100 g, pan 60 g, avena sin tope de gramos).
+  recipe(
+    "breakfast-avena-leche",
+    "Avena horneada en airfryer con leche",
+    "desayuno",
+    15,
+    ["vegetariano", "alta-energia"],
+    [["oats", 70], ["milk", 150]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Mezcla la avena con la leche en un molde apto para airfryer.",
+      "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] OLEADA BARATA (solo activo y muy_activo): la primera oleada
+  // llegó a Activo (99,9 %) pero Muy activo se quedó en 90,2 % y el
+  // coste en 262,56 €: el rung alto era poco profundo y caro (pollo y
+  // queso, 2,35-3,13 €/ración), así que el optimizador mezclaba con
+  // recetas medias. Esta oleada usa legumbres, huevo, patata y aceite
+  // (las kcal más baratas del catálogo, 0,05-0,15 €/100 kcal) para dar
+  // profundidad barata al rung alto: 1 desayuno más, 2 medias mañanas,
+  // 3 comidas, 2 meriendas y 4 cenas, todas <= 1,42 €/ración.
+  // [0039] La pastilla decía "vegano", pero la avena no lleva el tag
+  // "vegano" en el catálogo de alimentos (decisión [0023]: la avena no
+  // vale como vegana) y el filtro vegano mira los alimentos, no la
+  // pastilla: la receta nunca se servía a veganos y la pastilla mentía.
+  // Se corrige a "vegetariano"; las veganas densas de desayuno son de
+  // tofu (más abajo), no de avena.
+  recipe(
+    "breakfast-avena-platano",
+    "Avena en airfryer con plátano",
+    "desayuno",
+    10,
+    ["vegetariano", "alta-energia"],
+    [["oats", 80], ["banana", 80]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon la avena con el plátano en rodajas en un molde apto para airfryer con un poco de agua.",
+      "Cocina 8 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-avena-platano-almendras",
+    "Avena horneada en airfryer con plátano y almendras",
+    "desayuno",
+    15,
+    ["vegetariano", "alta-energia"],
+    [["oats", 60], ["banana", 80], ["almonds", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Mezcla la avena con el plátano en rodajas y las almendras en un molde apto para airfryer.",
+      "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-huevo-pan-leche",
+    "Huevo en molde en airfryer con pan y leche",
+    "desayuno",
+    12,
+    ["vegetariano", "alta-energia"],
+    [["egg", 100], ["whole_bread", 40], ["milk", 100]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Casca el huevo en un molde apto para airfryer y añade la leche; pon la rebanada de pan al lado en la cesta.",
+      "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-tostada-queso-tomate",
+    "Tostada gratinada en airfryer con queso y tomate",
+    "desayuno",
+    10,
+    ["vegetariano", "alta-energia"],
+    [["whole_bread", 60], ["cheese", 40], ["tomato", 50]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon el pan en la cesta de la airfryer con el tomate en rodajas y el queso por encima.",
+      "Cocina 7 minutos en la airfryer a 180 °C sin darle la vuelta, para que no se caiga la cobertura.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-avena-leche-platano",
+    "Avena horneada en airfryer con leche y plátano",
+    "desayuno",
+    15,
+    ["vegetariano", "alta-energia"],
+    [["oats", 50], ["milk", 150], ["banana", 80]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Mezcla la avena con la leche y el plátano en rodajas en un molde apto para airfryer.",
+      "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-huevo-queso-tomate",
+    "Huevo en molde en airfryer con queso y tomate",
+    "desayuno",
+    12,
+    ["vegetariano", "sin_gluten", "alta-energia"],
+    [["egg", 100], ["cheese", 40], ["tomato", 50]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Casca el huevo en un molde apto para airfryer y añade el tomate en dados con el queso por encima.",
+      "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] DESAYUNOS DENSOS VEGANOS Y SIN GLUTEN (solo activo y
+  // muy_activo): el vegano-Muy activo se quedaba en 89 % porque su
+  // desayuno más alto era 220 kcal (la avena no es vegana en este
+  // catálogo, decisión [0023]) y el sin-gluten-Muy en 94,9 % porque su
+  // desayuno más alto era 272 kcal. Dos revueltos de tofu (390-402 kcal,
+  // veganos, con 35-36 g de proteína) y dos de huevo con patata/boniato
+  // y queso (417-435 kcal, sin gluten) suben ambos techos por encima del
+  // presupuesto de Muy activo (307 kcal) con profundidad.
+  recipe(
+    "breakfast-tofu-tomate",
+    "Tofu revuelto en airfryer con tomate",
+    "desayuno",
+    12,
+    ["vegano", "alta-energia"],
+    [["tofu", 200], ["tomato", 80], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Desmenuza el tofu en un molde apto para airfryer con el tomate en dados y el aceite por encima.",
+      "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-tofu-espinacas-tomate",
+    "Tofu revuelto en airfryer con espinacas y tomate",
+    "desayuno",
+    12,
+    ["vegano", "alta-energia"],
+    [["tofu", 200], ["spinach", 50], ["tomato", 80], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Desmenuza el tofu en un molde apto para airfryer con las espinacas y el tomate en dados y el aceite por encima.",
+      "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-tortilla-queso",
+    "Tortilla de patata en airfryer con queso",
+    "desayuno",
+    15,
+    ["vegetariano", "sin_gluten", "alta-energia"],
+    [["egg", 100], ["potato", 200], ["cheese", 40]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la patata en dados finos y caliéntalos 4 minutos en el microondas; bate el huevo con la patata ya blanda y el queso en un molde apto para airfryer.",
+      "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-huevo-boniato-queso",
+    "Huevo en molde en airfryer con boniato y queso",
+    "desayuno",
+    12,
+    ["vegetariano", "sin_gluten", "alta-energia"],
+    [["egg", 100], ["sweet_potato", 200], ["cheese", 40]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta el boniato en dados finos y caliéntalos 4 minutos en el microondas; casca el huevo en un molde apto para airfryer con el boniato ya blando y el queso por encima.",
+      "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] Segunda oleada vegana (solo activo y muy_activo): con la
+  // primera oleada el vegano-Muy activo subió del 89 % al 95,9 %, pero
+  // el desayuno vegano seguía siendo el hueco más bajo (máx. 402 kcal
+  // frente a 435 del resto). Dos revueltos de tofu con patata/boniato
+  // (530-548 kcal) suben el techo vegano de desayuno y dan profundidad
+  // al rung alto. Son también sin gluten por sus alimentos (tofu,
+  // patata, boniato, aceite), así que ayudan al sin-gluten-Muy.
+  recipe(
+    "breakfast-tofu-patata",
+    "Tofu revuelto en airfryer con patata",
+    "desayuno",
+    14,
+    ["vegano", "alta-energia"],
+    [["tofu", 200], ["potato", 200], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la patata en dados finos y caliéntalos 4 minutos en el microondas; desmenuza el tofu en un molde apto para airfryer con la patata ya blanda y el aceite por encima.",
+      "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "breakfast-tofu-boniato",
+    "Tofu revuelto en airfryer con boniato",
+    "desayuno",
+    14,
+    ["vegano", "alta-energia"],
+    [["tofu", 200], ["sweet_potato", 200], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta el boniato en dados finos y caliéntalos 4 minutos en el microondas; desmenuza el tofu en un molde apto para airfryer con el boniato ya blando y el aceite por encima.",
+      "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
   // SNACKS / MEDIA MAÑANA - en airfryer
   // [0023] snack-yogurt: título duplicado con snack-barrita-leche (360 g,
   // merienda); esta es la ración pequeña de media mañana (150 g, para picar).
@@ -849,6 +1096,169 @@ export const recipes: Recipe[] = [
       "Cocina 13 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
       "Saca de la airfryer y sirve caliente."
     ]
+  ),
+  // [0039] MEDIAS MAÑANAS DENSAS (solo activo y muy_activo): el techo
+  // era 290 kcal y el presupuesto de Muy activo es 368 kcal (Activo
+  // 323). Estas 5 recetas (334-411 kcal, <= 1,38 €/ración) suben el
+  // techo y dan profundidad al rung alto. Solo 5 recetas en el hueco
+  // antes; ahora 10 en el catálogo, 5 de ellas densas.
+  recipe(
+    "snack-garbanzos-aceite",
+    "Garbanzos crujientes en airfryer con aceite",
+    "media_manana",
+    12,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["chickpeas", 150], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre los garbanzos, sécalos bien y mézclalos con el aceite. Ponlos en la cesta de la airfryer sin amontonar.",
+      "Cocina 10 minutos en la airfryer a 200 °C; agita la cesta a mitad para que queden crujientes por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] snack-tostada-huevo-queso era una copia exacta de la receta
+  // base snack-galletas-leche (mismo título, ingredientes y pasos): se
+  // diferencia con tomate y aceite (513 kcal, sigue en el rung denso).
+  recipe(
+    "snack-tostada-huevo-queso",
+    "Tostada en airfryer con huevo, queso y tomate",
+    "media_manana",
+    12,
+    ["vegetariano", "alta-energia"],
+    [["whole_bread", 60], ["egg", 100], ["cheese", 40], ["tomato", 80], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon el pan en la cesta; casca el huevo en un molde apto para airfryer pequeño con el queso por encima y el tomate en rodajas al lado.",
+      "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] Segunda oleada vegana (solo activo y muy_activo): la media
+  // mañana vegana era el segundo hueco más bajo (máx. 424 kcal). Dos
+  // medias mañanas de legumbres con boniato (492-588 kcal) suben su
+  // techo y dan profundidad al rung alto vegano. También sin gluten por
+  // sus alimentos.
+  recipe(
+    "snack-garbanzos-boniato-aceite",
+    "Garbanzos en airfryer con boniato y aceite",
+    "media_manana",
+    16,
+    ["vegano", "alta-energia"],
+    [["chickpeas", 200], ["sweet_potato", 200], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados; escurre los garbanzos. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "snack-lentejas-boniato-aceite",
+    "Lentejas en airfryer con boniato y aceite",
+    "media_manana",
+    16,
+    ["vegano", "alta-energia"],
+    [["lentils", 200], ["sweet_potato", 200], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados; escurre las lentejas. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] El título era idéntico al de la receta base snack-fruta-seca
+  // (merienda): esta densa lleva aceite y no nueces, así que el título
+  // refleja sus ingredientes reales.
+  recipe(
+    "snack-boniato-almendras",
+    "Boniato en dados en airfryer con almendras y aceite",
+    "media_manana",
+    15,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["sweet_potato", 200], ["almonds", 15], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados y ponlo con las almendras por encima. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 13 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "snack-platano-avena-almendras",
+    "Plátano asado en airfryer con avena y almendras",
+    "media_manana",
+    12,
+    ["vegetariano", "alta-energia"],
+    [["banana", 150], ["oats", 40], ["almonds", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pela el plátano, córtalo por la mitad y ponlo con la avena y las almendras por encima. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 10 minutos en la airfryer a 180 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "snack-tostada-hummus",
+    "Tostada en airfryer con hummus",
+    "media_manana",
+    10,
+    ["vegetariano", "alta-energia"],
+    [["hummus", 80], ["whole_bread", 60], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon la rebanada de pan en la cesta de la airfryer.",
+      "Tuesta 6 minutos en la airfryer a 180 °C; dale la vuelta a mitad. Al sacarlo, unta el hummus y añade el aceite por encima.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] OLEADA BARATA (solo activo y muy_activo): 2 medias mañanas
+  // baratas (lentejas y boniato con garbanzos, <= 0,40 €/ración) para
+  // dar profundidad al rung alto de media mañana.
+  recipe(
+    "snack-lentejas-aceite",
+    "Lentejas crujientes en airfryer con aceite",
+    "media_manana",
+    12,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["lentils", 200], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre las lentejas, sécalas bien y mézclalas con el aceite. Ponlas en la cesta de la airfryer sin amontonar.",
+      "Cocina 10 minutos en la airfryer a 200 °C; agita la cesta a mitad para que queden crujientes por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "snack-boniato-garbanzos",
+    "Boniato en dados en airfryer con garbanzos",
+    "media_manana",
+    15,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["sweet_potato", 200], ["chickpeas", 100], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados y ponlo con los garbanzos. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 13 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
   ),
   // COMIDAS - en airfryer
   recipe(
@@ -1173,6 +1583,111 @@ export const recipes: Recipe[] = [
       "Saca de la airfryer y sirve caliente."
     ]
   ),
+  // [0039] OLEADA BARATA (solo activo y muy_activo): 3 comidas densas
+  // y baratas (garbanzos/lentejas con patata o boniato, <= 1,39 €) para
+  // cubrir el presupuesto de comida de Muy activo (793 kcal tras
+  // reservar los boosters) sin subir el coste mensual.
+  recipe(
+    "lunch-garbanzos-boniato-huevo",
+    "Garbanzos con boniato y huevo en airfryer",
+    "comida",
+    16,
+    ["vegetariano", "sin_gluten", "alta-energia"],
+    [["chickpeas", 200], ["sweet_potato", 200], ["egg", 100], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados; escurre los garbanzos y casca el huevo en un molde apto para airfryer. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 14 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual y comprueba que el huevo cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "lunch-lentejas-patata-huevo",
+    "Lentejas con patata y huevo en airfryer",
+    "comida",
+    16,
+    ["vegetariano", "sin_gluten", "alta-energia"],
+    [["lentils", 200], ["potato", 200], ["egg", 100], ["olive_oil", 15], ["tomato", 150]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta la patata y el tomate en dados; escurre las lentejas y casca el huevo en un molde apto para airfryer. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 14 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual y comprueba que el huevo cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "lunch-garbanzos-patata-bacon",
+    "Garbanzos con patata y bacon en airfryer",
+    "comida",
+    18,
+    ["alta-energia"],
+    [["chickpeas", 200], ["potato", 200], ["bacon", 50], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla con los garbanzos y el bacon. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] COMIDAS DENSAS VEGANAS (solo activo y muy_activo): el
+  // vegano-Muy activo se quedaba en 89 % también por la comida: su
+  // techo era 763 kcal y solo tenía profundidad en el rung bajo. Tres
+  // comidas de legumbres con tofu (735-873 kcal, 48-56 g de proteína)
+  // suben el techo y dan profundidad al rung alto vegano.
+  recipe(
+    "lunch-garbanzos-patata-tofu",
+    "Garbanzos en airfryer con patata y tofu",
+    "comida",
+    18,
+    ["vegano", "alta-energia"],
+    [["chickpeas", 200], ["potato", 200], ["tofu", 150], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y el tofu en trozos; escurre los garbanzos. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "lunch-lentejas-patata-tofu",
+    "Lentejas en airfryer con patata y tofu",
+    "comida",
+    18,
+    ["vegano", "alta-energia"],
+    [["lentils", 200], ["potato", 200], ["tofu", 150], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y el tofu en trozos; escurre las lentejas. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "lunch-tofu-patata-garbanzos-tomate",
+    "Tofu en airfryer con patata, garbanzos y tomate",
+    "comida",
+    18,
+    ["vegano", "alta-energia"],
+    [["tofu", 200], ["potato", 200], ["chickpeas", 200], ["tomato", 80], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el tofu en dados y la patata en dados y ponlos con los garbanzos y el tomate. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
   // MERIENDAS - en airfryer
   recipe(
     "snack-merienda-yogurt",
@@ -1348,6 +1863,148 @@ export const recipes: Recipe[] = [
       "Cocina 10 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
       "Saca de la airfryer y sirve caliente."
     ]
+  ),
+  // [0039] MERIENDAS DENSAS (solo activo y muy_activo): el techo era
+  // 571 kcal y el presupuesto de Muy activo es 614 kcal (Activo 538).
+  // Estas 5 recetas (563-653 kcal, <= 1,93 €/ración) suben el techo y
+  // dan profundidad al rung alto.
+  recipe(
+    "snack-tostada-gratinada-huevo",
+    "Tostada gratinada en airfryer con huevo y queso",
+    "merienda",
+    12,
+    ["vegetariano", "alta-energia"],
+    [["whole_bread", 80], ["egg", 100], ["cheese", 60], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Pon el pan en la cesta; casca el huevo en un molde apto para airfryer pequeño con el queso por encima.",
+      "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "snack-patata-queso-bacon",
+    "Patata en airfryer con queso y bacon",
+    "merienda",
+    18,
+    ["alta-energia"],
+    [["potato", 200], ["cheese", 60], ["bacon", 50]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla con el queso y el bacon por encima. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "snack-garbanzos-queso",
+    "Garbanzos crujientes en airfryer con queso",
+    "merienda",
+    14,
+    ["vegetariano", "sin_gluten", "alta-energia"],
+    [["chickpeas", 200], ["olive_oil", 15], ["cheese", 40]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Escurre los garbanzos, sécalos bien y mézclalos con el aceite. Ponlos en la cesta de la airfryer sin amontonar.",
+      "Cocina 12 minutos en la airfryer a 200 °C; agita la cesta a mitad para que queden crujientes por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] El título era idéntico al de la receta base lunch-pasta-
+  // brocoli (comida, con leche): esta densa lleva aceite y más queso
+  // (60 g) y no lleva leche, así que el título refleja sus ingredientes.
+  recipe(
+    "snack-patata-huevo-queso",
+    "Patata en airfryer con huevo, queso y aceite",
+    "merienda",
+    16,
+    ["vegetariano", "sin_gluten", "alta-energia"],
+    [["potato", 200], ["egg", 100], ["cheese", 60], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla en la cesta; casca el huevo en un molde apto para airfryer con el queso por encima.",
+      "Cocina 14 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] Segunda oleada vegana (solo activo y muy_activo): la
+  // merienda vegana tenía solo 8 recetas y su rung alto dependía de
+  // dos (637 y 615 kcal). Esta merienda (804 kcal) da un tercer rung
+  // alto vegano en merienda. También sin gluten por sus alimentos.
+  recipe(
+    "snack-garbanzos-tofu-boniato",
+    "Garbanzos en airfryer con tofu y boniato",
+    "merienda",
+    16,
+    ["vegano", "alta-energia"],
+    [["chickpeas", 200], ["tofu", 150], ["sweet_potato", 200], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en dados; escurre los garbanzos. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "snack-tofu-boniato-almendras",
+    "Tofu en dados en airfryer con boniato y almendras",
+    "merienda",
+    16,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["tofu", 150], ["sweet_potato", 200], ["almonds", 15], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en dados y ponlos con las almendras por encima. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 14 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] OLEADA BARATA (solo activo y muy_activo): 2 meriendas
+  // veganas y baratas (garbanzos con patata o boniato, <= 0,55 €) para
+  // dar profundidad al rung alto de merienda.
+  recipe(
+    "snack-garbanzos-patata",
+    "Garbanzos en airfryer con patata",
+    "merienda",
+    16,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["chickpeas", 200], ["potato", 200], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla con los garbanzos. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 14 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "snack-garbanzos-boniato",
+    "Garbanzos en airfryer con boniato",
+    "merienda",
+    16,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["chickpeas", 200], ["sweet_potato", 200], ["olive_oil", 10], ["chia", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados y ponlo con los garbanzos; espolvorea la chía por encima. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 13 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
   ),
   // CENAS - en airfryer
   recipe(
@@ -1546,4 +2203,247 @@ export const recipes: Recipe[] = [
       "Saca de la airfryer y sirve caliente."
     ]
   ),
+  // [0039] CENAS DENSAS (solo activo y muy_activo): el techo era 734
+  // kcal y el presupuesto de Muy activo es 890 kcal (Activo 780).
+  // Estas 6 recetas (757-850 kcal, <= 2,97 €/ración) suben el techo y
+  // dan profundidad al rung alto; además aportan 45-70 g de proteína
+  // por ración, lo que acerca la proteína de Muy activo a su objetivo
+  // (136 g/día; hoy 132,6 g). Una de ellas es vegana (tofu).
+  recipe(
+    "dinner-pollo-patata-huevo",
+    "Pollo en airfryer con patata, huevo y queso",
+    "cena",
+    20,
+    ["alta-energia"],
+    [["chicken", 150], ["potato", 200], ["cheese", 40], ["egg", 100], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y la patata en dados; casca el huevo en un molde apto para airfryer con el queso por encima. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 18 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual y comprueba que el huevo cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-pollo-boniato-huevo",
+    "Pollo en airfryer con boniato, huevo y queso",
+    "cena",
+    20,
+    ["alta-energia"],
+    [["chicken", 150], ["sweet_potato", 200], ["cheese", 40], ["egg", 100], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y el boniato en dados; casca el huevo en un molde apto para airfryer con el queso por encima. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 18 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual y comprueba que el huevo cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-bacon-huevo-patata",
+    "Bacon en airfryer con huevo, patata y queso",
+    "cena",
+    18,
+    ["alta-energia"],
+    [["bacon", 80], ["egg", 100], ["potato", 200], ["cheese", 40]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla con el bacon en la cesta; casca el huevo en un molde apto para airfryer con el queso por encima.",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual y comprueba que el huevo cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-tofu-boniato-garbanzos",
+    "Tofu en airfryer con boniato y garbanzos",
+    "cena",
+    18,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["tofu", 200], ["sweet_potato", 200], ["chickpeas", 100], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en dados; escurre los garbanzos. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-pollo-patata-bacon",
+    "Pollo en airfryer con patata y bacon",
+    "cena",
+    20,
+    ["alta-energia"],
+    [["chicken", 150], ["potato", 200], ["bacon", 50], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el pollo en trozos y la patata en dados y ponlos con el bacon. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 18 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-tortilla-queso-bacon",
+    "Tortilla de patata en airfryer con queso y bacon",
+    "cena",
+    18,
+    ["alta-energia"],
+    [["egg", 100], ["cheese", 60], ["potato", 200], ["bacon", 50], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 180 °C durante 3 minutos.",
+      "Corta la patata en dados finos y caliéntalos 4 minutos en el microondas; bate el huevo con la patata ya blanda, el queso y el bacon en un molde apto para airfryer.",
+      "Cocina 14 minutos en la airfryer a 180 °C sin remover ni darle la vuelta; comprueba que cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] OLEADA BARATA (solo activo y muy_activo): 4 cenas densas y
+  // baratas (garbanzos/lentejas con patata o boniato, <= 1,42 €) para
+  // cubrir el presupuesto de cena de Muy activo (890 kcal) sin subir
+  // el coste mensual; dos son veganas.
+  recipe(
+    "dinner-garbanzos-patata-huevo",
+    "Garbanzos en airfryer con patata y huevo",
+    "cena",
+    18,
+    ["vegetariano", "sin_gluten", "alta-energia"],
+    [["chickpeas", 200], ["potato", 200], ["egg", 100], ["olive_oil", 20]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados; escurre los garbanzos y casca el huevo en un molde apto para airfryer. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual y comprueba que el huevo cuaje antes de sacar.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-garbanzos-patata-bacon",
+    "Garbanzos en airfryer con patata y bacon",
+    "cena",
+    18,
+    ["alta-energia"],
+    [["chickpeas", 200], ["potato", 200], ["bacon", 50], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla con los garbanzos y el bacon. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-lentejas-patata-bacon",
+    "Lentejas en airfryer con patata y bacon",
+    "cena",
+    18,
+    ["alta-energia"],
+    [["lentils", 200], ["potato", 200], ["bacon", 50], ["olive_oil", 10], ["flaxseed", 15]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta la patata en dados y ponla con las lentejas y el bacon; espolvorea el lino por encima. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-garbanzos-boniato-bacon",
+    "Garbanzos en airfryer con boniato y bacon",
+    "cena",
+    18,
+    ["alta-energia"],
+    [["chickpeas", 200], ["sweet_potato", 200], ["bacon", 50], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 200 °C durante 3 minutos.",
+      "Corta el boniato en dados y ponlo con los garbanzos y el bacon. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 16 minutos en la airfryer a 200 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] CENA VEGANA DENSA (solo activo y muy_activo): el vegano
+  // solo tenía una cena densa (tofu-boniato-garbanzos, 757 kcal) y el
+  // vegano-Muy activo se quedaba en 85,1 %. Esta cena (849 kcal,
+  // 1,87 €) da un segundo rung alto vegano en cena.
+  recipe(
+    "dinner-garbanzos-boniato-tofu",
+    "Garbanzos en airfryer con boniato y tofu",
+    "cena",
+    18,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["chickpeas", 200], ["sweet_potato", 200], ["tofu", 150], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en dados; escurre los garbanzos. Ponlo en la cesta de la airfryer sin amontonar.",
+      "Cocina 16 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  // [0039] CENAS DENSAS VEGANAS (solo activo y muy_activo): el
+  // generador solo servía 1 cena distinta en vegano-Muy activo (la
+  // única que llegaba al presupuesto de cena): con estas 3 cenas
+  // (786-825 kcal, 48-57 g de proteína) el rung alto vegano en cena
+  // pasa de 2 a 5 recetas.
+  recipe(
+    "dinner-tofu-patata-garbanzos",
+    "Tofu en airfryer con patata y garbanzos",
+    "cena",
+    18,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["tofu", 150], ["potato", 200], ["chickpeas", 200], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y la patata en dados; escurre los garbanzos. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-lentejas-boniato-tofu",
+    "Lentejas en airfryer con boniato y tofu",
+    "cena",
+    18,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["lentils", 200], ["sweet_potato", 200], ["tofu", 200], ["olive_oil", 15]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el tofu en dados y el boniato en dados; escurre las lentejas. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  ),
+  recipe(
+    "dinner-garbanzos-boniato-lentejas",
+    "Garbanzos en airfryer con boniato y lentejas",
+    "cena",
+    18,
+    ["vegano", "sin_gluten", "alta-energia"],
+    [["chickpeas", 200], ["sweet_potato", 200], ["lentils", 200], ["olive_oil", 10]],
+    [
+      "Precalienta la airfryer a 190 °C durante 3 minutos.",
+      "Corta el boniato en dados; escurre los garbanzos y las lentejas. Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Cocina 16 minutos en la airfryer a 190 °C; agita la cesta a mitad para que se dore por igual.",
+      "Saca de la airfryer y sirve caliente."
+    ],
+    "mediterranea",
+    ["activo", "muy_activo"]
+  )
 ];

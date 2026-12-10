@@ -79,7 +79,7 @@ export default function RecipesPage() {
   const deepLinkedId = recipeDetailIdFromSearchParams(searchParams, recipeIds);
   const [selectedRecipeId, setSelectedRecipeId] = useState<string>(deepLinkedId ?? recipes[0].id);
   const [servings, setServings] = useState(1);
-  // [0026-C-c] El detalle vive debajo de las 68 tarjetas: al elegir
+  // [0026-C-c] El detalle vive debajo de las 118 tarjetas: al elegir
   // una tarjeta la vista NO bajaba hasta él (comprobación visual de
   // la C-b) y había que buscarlo a mano. Al pulsar una tarjeta se
   // desplaza la vista al detalle; al filtrar o al entrar en la página

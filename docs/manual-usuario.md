@@ -33,7 +33,7 @@ El modo de vida ajusta el plan a tu nivel de actividad habitual. Cambia el objet
 | Activo (ejercicio 3-5 días a la semana) | 2690 | 119 g | 351 g | 90 g |
 | Muy activo (entrenamiento intenso casi a diario) | 3070 | 136 g | 400 g | 103 g |
 
-La fibra (30 g al día) y los micronutrientes tienen el mismo objetivo en todos los modos. En cuanto a las recetas: en modo Pasivo el menú no cambia; en Poco activo aparecen antes las recetas más energéticas; en Activo y Muy activo aparecen antes las recetas con más proteína por cada 100 kcal. El modo activo se muestra en la parte superior de Inicio y del Calendario.
+La fibra (30 g al día) y los micronutrientes tienen el mismo objetivo en todos los modos. En cuanto a las recetas: en modo Pasivo el menú no cambia; en Poco activo aparecen antes las recetas más energéticas; en Activo y Muy activo aparecen antes las recetas con más proteína por cada 100 kcal **y recetas más energéticas con el tag «alta-energia» que solo existen para esos dos modos** (50 recetas densas: desayunos de 272-548 kcal, comidas de hasta 873 kcal y cenas de hasta 859 kcal; en Pasivo y Poco activo nunca se sirven, así que el desayuno sigue siendo ligero). El modo activo se muestra en la parte superior de Inicio y del Calendario.
 
 ## Comer fuera (día libre)
 
@@ -66,11 +66,11 @@ Cada receta lleva su ilustración en la parte superior de su tarjeta (en Inicio,
 
 - **Son ilustraciones, no fotos**: se dibujan en la propia app, así que todas las recetas tienen la suya y no hace falta descargar nada. Un día libre de comer fuera no lleva un plato, lleva una bolsa de comida para llevar, porque el plato de fuera no es uno concreto (puede ser chino, Burger King, Telepizza o lo que pongas a mano).
 - **El dibujo es del ingrediente principal**: si una receta es «Tostada en airfryer con huevo y tomate», el dibujo es una tostada (el pan es su ingrediente principal), no un huevo.
-- **Fotos reales**: de momento no hay. Solo unos pocos platos genéricos (tortilla de patatas, hummus, sardinas) tienen foto libre, y ninguna se parece al plato concreto tal como se cocina en airfryer; por eso se optó por la ilustración para las 68 por igual. Si algún día se añaden fotos, serán de esos platos primero.
+- **Fotos reales**: de momento no hay. Solo unos pocos platos genéricos (tortilla de patatas, hummus) tienen foto libre, y ninguna se parece al plato concreto tal como se cocina en airfryer; por eso se optó por la ilustración para las 118 por igual. Si algún día se añaden fotos, serán de esos platos primero.
 
 ## Galería por pasos y vídeo
 
-En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su miniatura al lado: la ilustración del plato con el número del paso en grande y, junto a la miniatura, el número visible en una pastilla. Son las 68 recetas (272 pasos, todos con su imagen). No son fotos: son las ilustraciones que ya genera la propia app. Antes la miniatura llevaba el texto del paso dentro, pero a ese tamaño no se leía y los 4 pasos se veían iguales; ahora cada paso se distingue por su número.
+En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su miniatura al lado: la ilustración del plato con el número del paso en grande y, junto a la miniatura, el número visible en una pastilla. Son las 118 recetas (472 pasos, todos con su imagen). No son fotos: son las ilustraciones que ya genera la propia app. Antes la miniatura llevaba el texto del paso dentro, pero a ese tamaño no se leía y los 4 pasos se veían iguales; ahora cada paso se distingue por su número.
 
 - **Vídeo**: de momento ninguna receta tiene vídeo. El catálogo traía un único vídeo de YouTube, pero se comprobó que es un vídeo privado y no se puede ver, así que no se muestra ningún reproductor ni ningún botón que no funcione. Cuando haya un vídeo público y adecuado, aparecerá en el detalle con un botón «Ver vídeo»: el vídeo solo se cargará al pulsarlo, no al abrir la receta.
 - **Llegar al detalle**: al pulsar una tarjeta de receta, la página baja sola hasta su detalle. Al entrar en Recetas o al usar los filtros no se mueve nada.

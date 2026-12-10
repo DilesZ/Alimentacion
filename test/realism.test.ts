@@ -193,10 +193,20 @@ describe("topes por ración [0036]", () => {
         `${recipe.id} cuesta ${recipe.budget.costPerServing} €/ración, más de 3,5 €`,
       );
     }
-    // Ancla de los valores medidos (medidas-0036.txt): máx. 814 kcal
-    // (lunch-pasta-tomate) y 2,99 €/ración (lunch-ensalada).
-    assert.ok(maxKcal <= 820, `máx. kcal/ración ${maxKcal.toFixed(1)}, esperado <= 820`);
-    assert.ok(maxCost <= 3, `máx. coste/ración ${maxCost} €, esperado <= 3 €`);
+    // Ancla de los valores medidos (medidas-0039.txt): máx. 872,8 kcal
+    // (lunch-tofu-patata-garbanzos-tomate, densa vegana) y 3,13 €/ración
+    // (dinner-pollo-boniato-huevo). [0039] El ancla sube de 820 a 880
+    // kcal y de 3 a 3,2 € porque las recetas densas necesitan raciones
+    // grandes para llegar a 3070 kcal/día en 5 comidas: la ración más
+    // energética es una comida vegana de 690 g (tofu 200 + patata 200
+    // + garbanzos 200 + tomate 80 + aceite 10) y la más cara sigue
+    // siendo la cena de pollo con boniato y huevo. Los topes duros de
+    // [0036] NO cambian (900 kcal y 3,5 €/ración): 872,8 y 3,13 siguen
+    // dentro, y ninguna ración supera 770 g. Si una receta futura
+    // supera 880 kcal o 3,2 € sin ser una densa justificada, este test
+    // lo detecta.
+    assert.ok(maxKcal <= 880, `máx. kcal/ración ${maxKcal.toFixed(1)}, esperado <= 880`);
+    assert.ok(maxCost <= 3.2, `máx. coste/ración ${maxCost} €, esperado <= 3,2 €`);
   });
 });
 

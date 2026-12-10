@@ -138,6 +138,86 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
+## [0039] 2026-12-10 - Activo y Muy activo llegan a su objetivo con recetas densas por modo (sin sexta ingesta, sin ayuno)
+
+### Contexto previo
+
+La [0038] quedó en main (head `3d3a9c6c`, UN solo envío grande por espejo) y en vivo el 2026-12-10 (259 tests). El plan en Pasivo (2149,4 kcal, 100 %, 30/30 días, 187,62 €) y Poco activo (2371,4 kcal, 99,6 %, 27/30, 208,17 €) cumplía el objetivo, pero Activo (2451 kcal, 91,1 %, 7/30) y Muy activo (2451 kcal, 79,8 %, 0/30) no llegaban: el techo del catálogo realista de [0036] era 2647,4 kcal/día en recetas (máx. por hueco 237,6 + 290,2 + 814 + 571,2 + 734,4) + 220 de boosters = 2867,4, el 93,4 % de 3070, así que Muy activo era matemáticamente imposible. David eligió arreglarlo el 2026-12-10 a las 06:59 CET y rechazó la sexta ingesta a las 07:14 CET («Sexta ingesta?? No»), pidiendo investigar antes sobre el ayuno y los beneficios de la autofagia; a las 07:16 CET ordenó aplicar lo descubierto a toda la dieta («Si, aplica lo que descubras a toda nuestra dieta»). Base: main HEAD `3d3a9c6c` ([0038]).
+
+### Cambios realizados
+
+- Archivo: `src/types.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: campo opcional `lifestyles?: LifestyleMode[]` en `Recipe` (puerta por modo): una receta con puerta solo se sirve a los modos listados; sin puerta, a todos. Es el mismo mecanismo que las restricciones de dieta, pero por modo de vida.
+
+- Archivo: `src/data/catalog.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: 50 recetas densas nuevas (68 → 118 recetas), todas con tag «alta-energia», 9.º parámetro del helper `recipe()` con `["activo", "muy_activo"]`, ≤5 ingredientes, ≤20 min, dentro de los topes de porción de [0036], sin pescado, sin harina, pasos por tipo. Primera oleada (35): 7 desayunos (272-382 kcal), 7 medias mañanas (334-514 kcal), 3 comidas (689-841 kcal), 7 meriendas (563-637 kcal), 11 cenas (757-859 kcal). Segunda oleada (15): 2 desayunos veganos de tofu (391-402 kcal: `breakfast-tofu-tomate`, `breakfast-tofu-espinacas-tomate`), 2 desayunos sin gluten de huevo con patata/boniato y queso (417-435 kcal: `breakfast-tortilla-queso`, `breakfast-huevo-boniato-queso`), 3 comidas veganas (735-873 kcal), 3 cenas veganas (786-825 kcal), 2 desayunos de tofu con patata/boniato (530-548 kcal: `breakfast-tofu-patata`, `breakfast-tofu-boniato`), 2 medias mañanas veganas de legumbres con boniato (492-588 kcal: `snack-garbanzos-boniato-aceite`, `snack-lentejas-boniato-aceite`) y 1 merienda vegana (804 kcal: `snack-garbanzos-tofu-boniato`). Correcciones del catálogo: `breakfast-avena-platano` pasa de tag «vegano» a «vegetariano» (la avena no lleva el tag vegano en el catálogo de alimentos, decisión [0023], y el filtro vegano mira los alimentos, no la pastilla: nunca se servía a veganos y la pastilla mentía); `snack-tostada-huevo-queso` era copia exacta de la base `snack-galletas-leche` (ahora con tomate 80 g y aceite 10 g, «Tostada en airfryer con huevo, queso y tomate», 514 kcal); `snack-boniato-almendras` repetía el título de la base `snack-fruta-seca` (ahora «Boniato en dados en airfryer con almendras y aceite»); `snack-patata-huevo-queso` repetía el de la base `lunch-pasta-brocoli` (ahora «Patata en airfryer con huevo, queso y aceite»). El test de títulos no había llegado a ver los dos últimos duplicados porque se paraba en el primero.
+
+- Archivo: `src/lib/generator.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: filtro de la puerta por modo en `getAllowedRecipesByMeal`: las recetas con `lifestyles` solo entran si el modo del input está en la lista. La biblioteca de Recetas sigue mostrando las 118 recetas: el filtro solo afecta a la generación y a los cambios manuales. Sin cambios en pesos por franja, topes de boosters, días libres ni reequilibrio.
+
+- Archivo: `src/lib/recipeArt.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: pictograma «bacon» nuevo (miembro del tipo `RecipePictogram`, entrada en `FOOD_PICTOGRAM` y SVG de dos tiras en `PICTOGRAMS`): `dinner-bacon-huevo-patata` lo encabeza y caía en el genérico, que el test prohíbe. Son 17 pictogramas en el tipo (16 propios + genérico) y 15 propios en uso; «pizza» es un resto de [0026] sin uso desde que `lunch-pizza` cambió de concepto en [0036] (ningún alimento apunta a él). Corrección de comentarios con «68 tarjetas/recetas» a 118 (también en `src/lib/recipeLinks.ts`, `src/pages/CalendarPage.tsx` y `src/pages/RecipesPage.tsx`).
+
+- Archivo: `test/generator.test.ts`, `test/realism.test.ts`, `test/recipeArt.test.ts`, `test/recipeMedia.test.ts`, `test/stepGallery.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: `generator.test.ts`: los 4 modos anclan ahora el objetivo ±5 % (antes Activo 89-93 % y Muy 78-82 %); el techo vegano se mide con lifestyle muy_activo (3662,6 kcal/día: 548,4 + 588,4 + 872,8 + 804,4 + 848,6) y no con pasivo (2579,4); el test vegano cubre los 4 modos (antes solo 3); el sin-gluten cubre los 4 modos (antes activo 89-94 % y muy 79-83 %); el test de desayunos ≤250 kcal se acota a los 14 base y ancla 13 densos con puerta activo/muy_activo; 68 → 118 recetas. `realism.test.ts`: el ancla sube de ≤820 kcal/≤3 € a ≤880 kcal/≤3,2 € (la ración más energética es una comida vegana de 690 g; los topes duros de [0036], 900 kcal y 3,5 €/ración, NO cambian). Los otros tres: 68 → 118 recetas (y 17 pictogramas en arte).
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/tecnica.md`, `docs/manual-usuario.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0039] en los 5 docs con la causa raíz y las medidas; la técnica añade la sección [0039] (puerta por modo, techos nuevos, investigación de ayuno/autofagia y su aplicación, corrección del dato de pictogramas de la sección C-b); el manual actualiza los modos de vida (recetas densas solo en Activo/Muy activo) y los conteos 68 → 118 (472 pasos); el README actualiza la línea de validación a 259 tests.
+
+- Archivo (fuera del repo): `~/workspace/goals/alimentaci-n-nutrition-planner-improvement/hidden_files/dietas-investigacion/base-conocimiento.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada fechada 2026-12-10 «Ayuno y autofagia» (extra, no sustituye ningún tema del temario rotativo): hallazgos, limitaciones, implicación para el plan y fuentes (Singh y Sargeant 2026, Espinoza 2026, Cochrane 2026, Harvard/BMJ 2025, Mayo Clinic, Sutton 2018, Blake 2025, Blazey 2023, NICE NG246, OMS, Lin 2024, Senderovich 2023, AHA 2024, Areta 2013). Informe completo en `~/workspace/research_notes/ayuno-autofagia-20261210-0614/report.md`.
+
+### Razones del cambio
+
+- Investigación antes de decidir: David pidió investigar el ayuno y la autofagia antes de arreglar Activo/Muy activo, y la investigación dice que no hay un número de horas probado en humanos para activar la autofagia (Singh y Sargeant 2026), que comer 5 veces al día no está demostrado que la impida y que el ayuno intermitente pierde peso más o menos igual que comer menos todos los días (Cochrane 2026, Harvard/BMJ 2025). Una ventana de 8-10 h es compatible en principio con 2690-3070 kcal/día (Blake et al. 2025: ~3090 kcal en 8 h, 8 semanas, n=17), pero con menos volumen de entrenamiento y menos energía subjetiva. Por eso la pieza NO impone ninguna ventana de ayuno ni añade una sexta ingesta (que David rechazó y que no cabe en el día: solo quedaría 23:00–23:30, y comer tan tarde contradice el posicionamiento de salud).
+- Recetas densas con puerta por modo, no subir los topes ni cambiar los pesos: el problema era el techo del catálogo, no el ajuste del generador. Subir los topes de porción habría roto el realismo de [0036]; cambiar los pesos por franja habría movido Pasivo y Poco activo, que ya cumplen. La puerta deja Pasivo y Poco activo byte a byte idénticos y abre el rung alto solo donde hace falta.
+- Dos oleadas porque la primera dejó dos cabos medidos, no escondidos: vegano-Muy 95,9 % (19/30) y sin-gluten-Muy 98,7 % (26/30). La segunda oleada ataca los huecos más bajos de cada uno (desayuno vegano, máx. 402 kcal; media mañana vegana, máx. 424 kcal; desayuno sin gluten, máx. 272 kcal) y los cierra a 100 % (30/30).
+- La avena no es vegana en este catálogo por decisión documentada ([0023], comentario en `snack-barrita`): el filtro vegano comprueba los tags de los alimentos, no los de la receta, así que corregir la pastilla de `breakfast-avena-platano` no cambia ningún plan, solo deja de mentir. Las veganas densas de desayuno son de tofu por eso.
+- El ancla de realismo sube con justificación, no por comodidad: 872,8 kcal es una comida vegana de 690 g dentro de los topes de porción (tofu 200 + patata 200 + garbanzos 200 + tomate 80 + aceite 10) y 3,13 € sigue siendo la cena de pollo con boniato y huevo de [0036]; los topes duros (900 kcal, 3,5 €) no se tocan, así que el test sigue cazando raciones desproporcionadas.
+
+### Problemas resueltos
+
+- Activo no llegaba al objetivo (2451 kcal, 91,1 %, 7/30 días): ahora 2689,9 kcal (100,0 %, 30/30), 203,52 €.
+- Muy activo no llegaba al objetivo (2451 kcal, 79,8 %, 0/30 días; matemáticamente imposible con el techo de [0036]): ahora 3069,6 kcal (100,0 %, 30/30), 227,77 €.
+- Vegano-Muy activo (89 %, 1/30) y sin-gluten-Muy activo (94,9 %, 13/30) quedaban cortos: ahora 3070 kcal (100 %, 30/30), 235,15 € y 3069,8 kcal (100 %, 30/30), 231,88 €.
+- Tres títulos duplicados en el catálogo (el test solo veía el primero) y una pastilla «vegano» engañosa en `breakfast-avena-platano`.
+- `dinner-bacon-huevo-patata` caía en el pictograma genérico por falta de pictograma de bacon.
+
+### Decisiones tecnicas tomadas
+
+- La puerta por modo es un campo opcional en `Recipe`, no un filtro nuevo en la UI: no hay selector de «recetas densas» ni pastilla nueva en la biblioteca; el tag «alta-energia» ya existe y marca las 50. La biblioteca muestra las 118 recetas a todos los modos; la puerta solo gobierna qué se sirve.
+- Las recetas densas usan los alimentos más baratos por kcal (legumbres, patata, boniato, huevo, aceite, tofu): el coste sube poco (Activo 203,52 € frente a 224,67 € en [0036] con el plan corto; Muy activo 227,77 €) y queda dentro de los 250 €.
+- La ración más energética (872,8 kcal) y la merienda vegana de 804 kcal son comidas grandes, no snacks: se sirven solo en Activo/Muy activo, donde el presupuesto por hueco las admite (comida 890 kcal y merienda 614 kcal en Muy activo). En Pasivo/Poco activo nunca aparecen.
+- EPA+DHA sigue en 0 en todos los modos (sin pescado ni aceite de algas): la [0039] no lo toca; la decisión del aceite de algas sigue pendiente de David.
+
+### Dependencias anadidas o eliminadas
+
+- Ninguna.
+
+### Configuraciones alteradas
+
+- Ninguna.
+
+### Proximos pasos pendientes
+
+- Aprobación de subida de David (el plan SE MUEVE en Activo y Muy activo: es el objetivo de la pieza; Pasivo y Poco activo byte a byte idénticos).
+- Verificación tras la subida: archivos servidos con el catálogo nuevo (118 recetas, chunk de Inicio con las densas) y comprobación visual en escritorio sin regresiones (5 filas con horario, anillo 2149/2150 kcal, 188 €, cero pescado, porciones realistas).
+- Decisión pendiente de David: aceite de algas para EPA+DHA (0 en todos los modos sin pescado).
+- El onboarding en instalación nueva sigue sin verse en móvil (no apareció en contexto limpio ni en las auditorías).
+
+### Estado del proyecto
+
+- Pieza [0039] lista en local, pendiente de subir con la aprobación de David. El plan SE MUEVE respecto a [0038] (es el objetivo): Pasivo 2149,4 kcal (100,0 %, 30/30 días), 187,62 €, byte a byte idéntico; Poco activo 2371,4 kcal (99,6 %, 27/30), 208,17 €, idéntico; Activo 2689,9 kcal (100,0 %, 30/30), 203,52 €, proteína 121,3/119 g; Muy activo 3069,6 kcal (100,0 %, 30/30), 227,77 €, proteína 145,5/136 g; vegano-Activo 2690 kcal (100 %, 30/30), 199,70 €; vegano-Muy activo 3070 kcal (100 %, 30/30), 235,15 €, proteína 157,8/136 g; sin-gluten-Activo 2690 kcal (100 %, 30/30), 200,28 €; sin-gluten-Muy activo 3069,8 kcal (100 %, 30/30), 231,88 €, proteína 150,1/136 g; vegano-Pasivo 2149,7 kcal (100 %, 30/30), 145,55 €; sin-gluten-Pasivo 2148,2 kcal (99,9 %, 30/30), 180,88 €. ALA: Pasivo 1,61 g/día, Activo 1,71, Muy activo 1,45; EPA+DHA 0 en todos. Máx. por ración: 872,8 kcal, 3,13 €, 770 g. BK día 1 intacto (día 1 en 2650 kcal) y al quitarlo el mes vuelve exacto día a día. Tests 259/259 en verde y build OK. Medidas en `~/workspace/alimentacion-0039/medidas-0039.txt`.
+
+---
+
 ## [0038] 2026-12-09 - corrección: la vista móvil a 390 px ya cabe (barra inferior, pie y héroe del Calendario)
 
 ### Contexto previo

@@ -37,10 +37,10 @@ const textFontSizes = (svg: string): number[] =>
   [...svg.matchAll(/<text[^>]*font-size="(\d+)"[^>]*>/g)].map((match) => Number(match[1]));
 
 describe("miniaturas de paso [0034]", () => {
-  it("(a) las 68 recetas tienen galería con una imagen por paso, sin microtexto: el único texto es el número de paso, en grande", () => {
-    assert.equal(recipes.length, 68);
+  it("(a) las 118 recetas tienen galería con una imagen por paso, sin microtexto: el único texto es el número de paso, en grande", () => {
+    assert.equal(recipes.length, 118);
     for (const recipe of recipes) {
-      assert.equal(recipe.gallery.length, 4, `${recipe.id}: las 68 recetas tienen 4 pasos`);
+      assert.equal(recipe.gallery.length, 4, `${recipe.id}: las 118 recetas tienen 4 pasos`);
       recipe.gallery.forEach((media, index) => {
         const svg = decodeStepSvg(media.image);
         // El único texto de la imagen es el número de paso.

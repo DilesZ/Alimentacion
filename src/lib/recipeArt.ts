@@ -11,8 +11,8 @@
 // Wikimedia Commons solo existen para una minoría de platos genéricos
 // (tortilla de patatas, hummus, sardinas...) y ninguna se parece al plato
 // concreto en airfryer ("Pollo en airfryer con boniato, brócoli y pan");
-// curar 68 fotos con licencia, descarga y recorte es trabajo futuro, no
-// de esta pieza. La ilustración cubre las 68 recetas por igual.
+// curar 118 fotos con licencia, descarga y recorte es trabajo futuro, no
+// de esta pieza. La ilustración cubre las 118 recetas por igual.
 //
 // La paleta por hueco es la misma que `buildRecipeCardSvg` en
 // src/data/catalog.ts (galería por pasos); si cambia una, cambia la otra.
@@ -45,16 +45,19 @@ export type RecipePictogram =
   | "brocoli"
   | "hummus"
   | "calabaza"
+  | "bacon"
   | "generico";
 
 // Ingrediente principal (primer ingrediente de la receta) -> pictograma.
-// Solo aparecen los 14 ingredientes que realmente encabezan alguna de
-// las 68 recetas. Cualquier otro ingrediente cae en
+// Solo aparecen los 15 ingredientes que realmente encabezan alguna de
+// las recetas. Cualquier otro ingrediente cae en
 // "generico" (ensalada): la ilustración nunca falla por un ingrediente
 // nuevo. [0036] Los alias de alimentos eliminados (pavo -> pollo,
 // salmón -> pescado, pan sin gluten -> tostada) se quitaron con el
 // catálogo sin pescado; los pictogramas "pescado" y "sardinas" también
 // se eliminaron de la biblioteca (ninguna receta los usa ya).
+// [0039] "bacon": dinner-bacon-huevo-patata lo encabeza y caía en el
+// genérico; ahora tiene pictograma propio (dos tiras).
 const FOOD_PICTOGRAM: Record<string, RecipePictogram> = {
   whole_bread: "tostada",
   egg: "huevo",
@@ -69,7 +72,8 @@ const FOOD_PICTOGRAM: Record<string, RecipePictogram> = {
   oats: "avena",
   broccoli: "brocoli",
   hummus: "hummus",
-  pumpkin: "calabaza"
+  pumpkin: "calabaza",
+  bacon: "bacon"
 };
 
 export const recipePictogramForFood = (foodId: string): RecipePictogram =>
@@ -96,6 +100,7 @@ const PICTOGRAMS: Record<RecipePictogram, string> = {
   brocoli: `<g><rect x="344" y="248" width="16" height="52" rx="7" fill="#16a34a" /><rect x="392" y="252" width="16" height="52" rx="7" fill="#16a34a" /><rect x="440" y="248" width="16" height="52" rx="7" fill="#16a34a" /><circle cx="352" cy="216" r="36" fill="#22c55e" /><circle cx="400" cy="204" r="38" fill="#4ade80" /><circle cx="448" cy="216" r="36" fill="#22c55e" /></g><g fill="#15803d"><circle cx="340" cy="204" r="6" /><circle cx="412" cy="192" r="6" /><circle cx="458" cy="206" r="6" /></g>`,
   hummus: `<g><path d="M296 218 A104 62 0 0 0 504 218 Z" fill="#f5e6c8" /><ellipse cx="400" cy="218" rx="104" ry="20" fill="#fff7e6" stroke="#e5d3a8" stroke-width="3" /><ellipse cx="400" cy="218" rx="86" ry="14" fill="#f0dcae" /><path d="M360 218 q20 -8 40 0 t40 0" fill="none" stroke="#e0a458" stroke-width="4" stroke-linecap="round" /><circle cx="380" cy="214" r="5" fill="#dc2626" /><circle cx="424" cy="220" r="5" fill="#dc2626" /></g>`,
   calabaza: `<g><path d="M400 148 L470 300 L330 300 Z" fill="#f97316" /><path d="M400 168 L448 292 L352 292 Z" fill="#fb923c" /><ellipse cx="400" cy="252" rx="8" ry="14" fill="#fde68a" /><ellipse cx="382" cy="272" rx="7" ry="12" fill="#fde68a" transform="rotate(-15 382 272)" /><ellipse cx="418" cy="272" rx="7" ry="12" fill="#fde68a" transform="rotate(15 418 272)" /></g>`,
+  bacon: `<g><g transform="rotate(-8 400 215)"><rect x="306" y="196" width="188" height="34" rx="17" fill="#dc2626" /><rect x="306" y="208" width="188" height="10" rx="5" fill="#fca5a5" /></g><g transform="rotate(6 400 265)"><rect x="306" y="248" width="188" height="34" rx="17" fill="#b91c1c" /><rect x="306" y="260" width="188" height="10" rx="5" fill="#fca5a5" /></g></g>`,
   // Genérico (ensalada): el fallback cuando el ingrediente principal no
   // tiene pictograma propio. Nunca se ve un rectángulo vacío ni un plato
   // sin nada.
@@ -157,7 +162,7 @@ export const getStepArt = (mealType: MealType, firstFoodId: string, stepNumber: 
 
 // Caché por (hueco, pictograma): la misma receta genera la misma
 // ilustración en Inicio, Calendario y Recetas sin re-codificar el SVG en
-// cada render (68 tarjetas en Recetas). Pura y determinista: sin Date,
+// cada render (118 tarjetas en Recetas). Pura y determinista: sin Date,
 // sin Math.random, sin red.
 const cache = new Map<string, string>();
 

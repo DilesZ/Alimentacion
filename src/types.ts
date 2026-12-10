@@ -169,6 +169,12 @@ export interface Recipe {
   gallery: RecipeStepMedia[];
   video: RecipeVideoConfig;
   budget: RecipeBudgetInsight;
+  // [0039] Modos de vida a los que va dirigida la receta. Sin este campo
+  // la receta vale para todos los modos; con él, solo para los listados.
+  // Las recetas densas ("alta-energia") solo existen para activo y
+  // muy_activo: son las que permiten llegar a 2690/3070 kcal sin tocar
+  // el plan de Pasivo (que no debe moverse) ni el de Poco activo.
+  lifestyles?: LifestyleMode[];
 }
 
 export interface Restrictions {

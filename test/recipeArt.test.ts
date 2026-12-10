@@ -33,8 +33,8 @@ const MEAL_COLORS: Record<MealType, [string, string]> = {
 };
 
 describe("ilustraciones de plato [0026-C-b]", () => {
-  it("(a) las 68 recetas tienen ilustración: data URI SVG, sin URLs externas, con el color de su hueco", () => {
-    assert.equal(recipes.length, 68);
+  it("(a) las 118 recetas tienen ilustración: data URI SVG, sin URLs externas, con el color de su hueco", () => {
+    assert.equal(recipes.length, 118);
     for (const recipe of recipes) {
       const art = getRecipeCardArt(recipe);
       assert.ok(art.startsWith("data:image/svg+xml"), `${recipe.id}: no es data URI SVG`);
@@ -66,9 +66,12 @@ describe("ilustraciones de plato [0026-C-b]", () => {
       pictograms.add(pictogram);
       assert.notEqual(pictogram, "generico", `${recipe.id}: ingrediente principal sin pictograma`);
     }
-    // 17 pictogramas distintos cubren las 68 (pollo comparte pavo, pescado
-    // comparte salmón; el resto es uno por ingrediente principal).
-    assert.ok(pictograms.size >= 14, `solo ${pictograms.size} pictogramas distintos`);
+    // 17 pictogramas en el tipo (16 propios + genérico); 15 propios en
+    // uso, uno por ingrediente principal. [0039] añade "bacon":
+    // dinner-bacon-huevo-patata lo encabeza y antes caía en el genérico.
+    // "pizza" es un resto de [0026] sin uso desde que lunch-pizza
+    // cambió de concepto en [0036]; ningún alimento apunta a él.
+    assert.ok(pictograms.size >= 15, `solo ${pictograms.size} pictogramas distintos`);
   });
 
   it("(d) comer fuera tiene su propia ilustración (bolsa para llevar), distinta por hueco y distinta de cualquier receta", () => {
