@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { usePageMeta } from "../app/usePageMeta";
 import { foodMap, mealLabels, recipes } from "../data/catalog";
 import { formatNumber, ingredientsToNutrients } from "../lib/nutrition";
+import { recipeMatchesSearch } from "../lib/recipeSearch";
 import { getRecipeCardArt } from "../lib/recipeArt";
 import {
   RECIPE_DETAIL_PARAM,
@@ -105,8 +106,6 @@ export default function RecipesPage() {
   });
 
   const filteredRecipes = useMemo(() => {
-    const searchValue = search.trim().toLowerCase();
-
     return recipes.filter((recipe) => {
       if (mealTypeFilter !== "todas" && recipe.mealType !== mealTypeFilter) {
         return false;
@@ -116,13 +115,9 @@ export default function RecipesPage() {
         return false;
       }
 
-      if (!searchValue) {
-        return true;
-      }
-
-      const ingredientNames = recipe.ingredients.map((ingredient) => foodMap[ingredient.foodId].name.toLowerCase());
-      const haystack = `${recipe.title} ${recipe.cuisine} ${recipe.tags.join(" ")} ${ingredientNames.join(" ")}`.toLowerCase();
-      return haystack.includes(searchValue);
+      // [0046-L1] La búsqueda (título, etiqueta, ingrediente, id) vive
+      // en recipeMatchesSearch; aquí solo se combinan los filtros.
+      return recipeMatchesSearch(recipe, search, foodMap);
     });
   }, [dietFilter, mealTypeFilter, search]);
 

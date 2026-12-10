@@ -14,7 +14,64 @@ Historial secuencial del proyecto para reanudar el trabajo sin depender del cont
 
 Cada entrada se numera de forma secuencial, incluye timestamp, contexto previo, cambios realizados, razon tecnica, impacto y estado resultante. Cuando el detalle completo es demasiado extenso, este archivo resume y delega el desglose exhaustivo a `docs/registro-continuidad.md`.
 
-## [0045] 2026-12-10 - Nutrición: vegano-Poco activo y nutrientes a vigilar (pendiente de aprobación de subida)
+## [0046] 2026-12-10 - Buscador por título y márgenes de proteína (pendiente de aprobación de subida)
+
+### Contexto previo
+
+La [0045] quedó en main (head `261305c9`, UN solo envío grande por espejo) y en vivo el 2026-12-10 a las 16:18 CET (295 tests). Quedaban dos cabos: la observación menor de la comprobación visual de la [0045] (el buscador de Recetas filtra por ingrediente: «tofu» da 5 resultados con chip, pero «ensalada» y «vegana» dan 0 pese a existir una ensalada en la lista) y los márgenes de proteína justos que dejó la [0045] (vegetariano–Pasivo 95,4/95 g, vegano–Pasivo 95,8/95 g). David aprobó la pieza el 2026-12-10 a las 16:37 CET («Sí, [0046] buscador y proteína»). Base: main HEAD `261305c9` ([0045]). Trabajo en dos líneas paralelas en `~/workspace/alimentacion-0046/line1/` (buscador) y `line2/` (proteína), integradas en `work/`. Pendiente de aprobación de subida por separado: nada subido a GitHub ni a Vercel.
+
+### Diseño elegido
+
+- **Línea 1 — Buscador** (nuevo `src/lib/recipeSearch.ts`; `src/pages/RecipesPage.tsx` delega el filtro): la premisa inicial era parcialmente incorrecta — el buscador ya buscaba por título, cocina, etiquetas e ingredientes, solo con `toLowerCase()` y subcadena. Medido con sonda contra el catálogo real antes de tocar nada, había tres huecos: (1) «ensalada» no está en ningún título, etiqueta, cocina ni ingrediente — la [0036] retiró el pescado y retituló las recetas conservando los ids heredados (`lunch-ensalada` es hoy «Pollo en airfryer con tomate y queso», `dinner-ensalada-vegana` es «Garbanzos en airfryer con calabaza y zanahoria»); la «Ensalada completa con huevo y atún» que recordaba la comprobación visual ya no existe como título (grep de todo `src/` y `test/`). «ensalada» solo sobrevive en 4 slugs heredados, que no se indexaban. (2) Las etiquetas internas son masculinas («vegano» 52 recetas, «vegetariano» 43) y la búsqueda es por subcadena: «vegana» no es subcadena de «vegano». (3) Sin normalizar tildes ni guiones bajos: «platano» → 0 frente a «plátano» → 11; «sin gluten» → 0 porque la etiqueta es `sin_gluten`. El arreglo: `normalizeSearchText` (minúsculas, NFD sin tildes, `_`/`-` como espacios), `tagSearchForms` (cada etiqueta genera sus formas de género y número) y `recipeMatchesSearch` (misma semántica de subcadena; vacía = todas). Decisión clave, documentada en el código: NO se indexa el id entero — probado, resucitaba conceptos falsos («pollo» 13 → 14 por `lunch-pasta-pollo`; «pescado» y «sardinas» volverían a dar resultados; «arroz»/«pasta»/«quinoa»/«pizza» devolverían platos que ya no son eso). En su lugar, lista explícita `LEGACY_SLUG_WORDS = ["ensalada"]` con el porqué en el comentario. Aviso honesto: las 4 recetas que devuelve «ensalada» son 2 de pollo y 2 de garbanzos; ninguna se titula «ensalada» — es lo mejor sin tocar el catálogo; si se esperan ensaladas de verdad, la solución real sería retitular/crear una receta, no del buscador. Huecos adyacentes no tocados (misma clase, fuera del encargo): «sopa» → 0 (2 slugs) y «fruta» → 0 (7 slugs); si se decide admitirlas, basta añadirlas a `LEGACY_SLUG_WORDS`, pero es una decisión de catálogo.
+- **Línea 2 — Proteína** (`src/data/catalog.ts`, 5 recetas, todas ≤5 ingredientes, pasos de una acción): refuerzo con tofu 50 g (permitido, 2,20 €/250 g, rico en calcio). Callejón sin salida documentado: el primer intento con levadura nutricional (+10 g en 4 recetas) hizo que las 4 recetas desaparecieran del plan y la proteína cayera (vegetariano 94,7 / vegano 92,6): `disallowedFoodIds` en `generator.ts:66` bloquea la levadura a propósito (revisión 2026-12-08: más cara por gramo, disponibilidad media, B12 demasiado concentrada) — revertido, no se levanta el bloqueo. Cambios: `breakfast-batido-soja` garbanzos 100 → 60 g + tofu 50 g (173 → 179,4 kcal, proteína 9,4 → 14,4 g/ración); `snack-yogurt` garbanzos 150 → 100 g + tofu 50 g (334,4 → 324,4 kcal, 13,4 → 17,6 g); `dinner-ensalada-vegana` lino 10 g → tofu 50 g (606 → 624,6 kcal, 23,7 → 30,5 g); `dinner-garbanzos-espinacas` tomate 150 g → tofu 50 g, lino 10 g intacto (530,8 → 575,8 kcal, 23,8 → 31,1 g); `dinner-omelette` mantequilla 10 g → tofu 50 g (383,9 → 384,2 kcal, proteína 19,7 → 28,2 g/ración — el informe de la línea decía 28,3 por redondeo; el valor calculado es 28,23 g y el detalle lo muestra como 28,2). Iteración delicada: con los 4 primeros cambios vegano-Poco quedó 29/30 días (día 30 a +6,4 % por deriva acumulada); subir el yogur a 340,8 kcal lo arregló pero tumbó vegetariano a 95,7 (el yogur pasó de ×15 a ×6 en media mañana). La solución final fue yogur de vuelta a 324,4 + batido neutralizado (179,4 kcal) + omelette con tofu (kcal-neutra, solo vegetariano/general): día 30 de vegano-Poco en 2404,1 kcal (+1,0 %).
+- **No se toca**: boosters, generador, pesos, topes, persistencia, onboarding, pictogramas ni CSS.
+
+### Medido
+
+Buscador (sonda contra el catálogo real, antes/después; «tofu» se mide en 22 en la base y 27 tras la integración porque la L2 añade tofu a 5 recetas — el buscador por sí solo no lo mueve: 22 → 22 en la base):
+
+| Término | antes | después |
+|---|---|---|
+| ensalada | 0 | 4 |
+| vegana | 0 | 52 |
+| vegetariana | 0 | 43 |
+| platano | 0 | 11 |
+| sin gluten | 0 | 65 |
+| tofu | 22 | 27 |
+| tortilla | 6 | 6 |
+| patata | 37 | 37 |
+| garbanzos | 34 | 34 |
+| pollo | 13 | 13 |
+| huevo | 30 | 30 |
+| airfryer | 118 | 118 |
+| (vacía) | 118 | 118 |
+| xyzqq | 0 | 0 |
+| pescado / sardinas / atún | 0 | 0 |
+
+Proteína (medidas en `~/workspace/alimentacion-0046/medidas-0046.txt`, reproducidas byte a byte sobre la copia integrada; `medidas-0046.ts` es copia de `medidas-0045.ts`), antes/después por los 16 modos/variantes (kcal, días ±5 %, coste, proteína, ALA):
+
+| Modo / variante | días ±5 % | coste | proteína | ALA |
+|---|---|---|---|---|
+| base–pasivo | 30/30 | 192,31 → 198,21 € | 99,1 → 102,0 g | 2,34 → 2,59 g |
+| base–poco_activo | 30/30 | 197,02 → 205,71 € | 114,5 → 118,5 g | 2,76 → 2,71 g |
+| base–activo | 30/30 | 200,97 → 199,16 € | 122,3 → 121,5 g | 2,74 → 2,64 g |
+| base–muy_activo | 30/30 | 239,57 → 243,62 € | 147,2 → 149,0 g | 2,01 → 1,94 g |
+| vegano–pasivo | 30/30 | 153,17 → 156,13 € | 95,8 → 99,3 g | 3,87 → 4,07 g |
+| vegano–poco_activo | 30/30 | 167,33 → 170,44 € | 108,8 → 109,2 g | 3,01 → 2,83 g |
+| vegano–activo | 30/30 | 201,89 → 208,44 € | 133,0 → 134,5 g | 2,67 → 2,58 g |
+| vegano–muy_activo | 30/30 | 244,39 → 246,49 € | 160,7 → 160,9 g | 2,05 → 1,97 g |
+| vegetariano–pasivo | 30/30 | 176,95 → 188,80 € | 95,4 → 99,9 g | 2,30 → 2,33 g |
+| vegetariano–poco_activo | 30/30 | 187,65 → 199,36 € | 108,2 → 112,4 g | 2,92 → 2,83 g |
+| vegetariano–activo | 30/30 | 201,51 → 204,26 € | 123,6 → 124,9 g | 2,38 → 2,34 g |
+| vegetariano–muy_activo | 30/30 | 242,32 → 242,97 € | 150,6 → 152,1 g | 1,64 g (=) |
+| sin-gluten–pasivo | 30/30 | 177,61 → 189,24 € | 105,1 → 102,2 g | 2,25 → 2,43 g |
+| sin-gluten–poco_activo | 30/30 | 191,48 → 203,63 € | 117,7 → 122,0 g | 2,95 → 2,76 g |
+| sin-gluten–activo | 30/30 | 201,03 → 205,93 € | 126,8 → 127,8 g | 2,96 → 2,92 g |
+| sin-gluten–muy_activo | 30/30 | 235,88 → 235,93 € | 150,8 → 151,5 g | 2,24 → 2,42 g |
+
+Comprobaciones: los 16 modos/variantes en 30/30 días; proteína sin bajar de objetivo en ningún modo (márgenes finales: vegetariano–Pasivo +4,9 g, vegano–Pasivo +4,3 g — objetivo orientativo ≥+2 g superado en ambas); ALA ≥1,6 g/día en todos (mínimo vegetariano–Muy activo 1,64 g, igual que en [0045]); costes ≤250 € (máx. vegano–Muy activo 246,49 €, margen 3,51 €); Pasivo vitC 122,0 → 129,2 %, vitD 61,8 → 62,9 %, zinc 85,5 → 87,5 % (calcio 99,2 → 95,6 % y B12 151 → 114 % por re-picking de boosters, siguen >100 %); vegano–Pasivo vitD 61,8 → 70,1 %, calcio 98,3 → 119,0 %, B12 54,0 → 66,1 %. Día 1 de base–Pasivo 2157 → 2129 kcal redondeado (2128,8 sin redondear; días 1–7: 2129/2161/2152/2155/2139/2144/2156; media mensual 2150,4 sin moverse). Escenario BK día 1 restaura exacto; BK día 10: mes 64508 (100 %), día 10 en 2574 kcal. Topes sin cambio: máx. 872,8 kcal, 3,13 €, 770 g por ración. 118 recetas, fáciles 118/118. EPA+DHA sigue en 0 (vía suplemento de algas, fuera de esta pieza, como en [0043]). Tests 311/311 en verde (295 + 16 nuevos de búsqueda) y build OK (bundle único `index-DVCpgg_X.js`, 379,03 kB, gzip 102,19 kB; CSS `index-DcbGrJ0D.css`, mismo hash que [0040]/[0041]/[0042]/[0043]/[0044]/[0045], sin cambios de CSS). Verificación visual integrada en local (build de `work/` + `vite preview` puerto 4179, `verify-0046.cjs`, `capturas-0046/informe-0046.json`): 68/68 en verde en escritorio 1920 y iPhone 13 390 (onboarding en instalación limpia y sin aparecer con plan guardado, anillo 2129/2150, 198 €, 5 comidas con horario, buscador con los 9 términos, las 5 recetas retocadas por enlace profundo con sus kcal/proteína, vista previa «Cambiar» con «Cancelar», modo cocina paso 1, tachado 0/31 → 1/31 → 0/31, exportar, copia de seguridad, sin desbordamiento horizontal). Incidencias de la verificación (ninguna es defecto de la app): la primera pasada dio 6 fallos — 2 por el coste («198 €» con espacio de no separación en la UI, el script buscaba espacio normal), 2 por la proteína del omelette (el informe L2 decía 28,3; el valor calculado es 28,23 g y el detalle muestra 28,2) y 2 por Compras (0/29 → 0/31: la lista semanal pasa de 29 a 31 productos por el re-picking de la L2, verificado también en el build de la línea 2); corregido el script, 68/68. El script de auditoría móvil (`mobile-audit-local.js`) escribe siempre en `~/workspace/verificacion-movil/informe-movil-0038.json` con nombre fijo: la pasada de la línea 1 lo reescribió (como ya pasó en la [0045]); el informe original en vivo de la [0038] sigue aparte como `informe-movil-0038-live.json` y la verificación integrada comprueba el overflow por `scrollWidth` sin re-ejecutar ese script. Contrapartidas y límites honestos: vegetariano–Muy activo ALA = 1,64 g/día, exactamente en el suelo de 1,6, igual que en [0045] (no se tocó: pieza de proteína, no de ALA); vegano–Muy activo 246,49 € (margen 3,51 € hasta 250 €); los márgenes dependen del re-picking del optimizador (caótico ante cambios pequeños de kcal): las cifras valen para esta combinación exacta de 5 recetas; si otra pieza toca estas recetas, hay que re-medir.
+
+## [0045] 2026-12-10 - Nutrición: vegano-Poco activo y nutrientes a vigilar
 
 ### Contexto previo
 

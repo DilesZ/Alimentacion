@@ -269,6 +269,13 @@ describe("regenerar sin cambios no borra nada ni mueve el anclaje [0026-C-a, H4]
     // dinner-sopa (champiñones) y dinner-garbanzos-espinacas
     // (brócoli). La media mensual no se mueve (2150,4 kcal,
     // 100,0 %, 30/30 días ±5 %).
-    assert.equal(Math.round(first.days[0].totals.calories), 2157);
+    // [0046-L2] El día 1 es 2129 kcal redondeado (2128,8 sin
+    // redondear): baja 27,7 kcal porque el generador re-pickea al
+    // añadir tofu a breakfast-batido-soja, snack-yogurt,
+    // dinner-ensalada-vegana, dinner-garbanzos-espinacas y
+    // dinner-omelette (proteína de vegetariano/vegano-Pasivo).
+    // La media mensual no se mueve (2150,4 kcal, 100,0 %,
+    // 30/30 días ±5 %) y el escenario BK sigue restaurando exacto.
+    assert.equal(Math.round(first.days[0].totals.calories), 2129);
   });
 });

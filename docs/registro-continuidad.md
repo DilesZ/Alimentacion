@@ -138,7 +138,43 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
-## [0045] 2026-12-10 - Nutrición: vegano-Poco activo y nutrientes a vigilar (pendiente de aprobación de subida)
+## [0046] 2026-12-10 - Buscador por título y márgenes de proteína (pendiente de aprobación de subida)
+
+### Contexto previo
+
+La [0045] quedó en main (head `261305c9`, UN solo envío grande por espejo) y en vivo el 2026-12-10 a las 16:18 CET (295 tests). Quedaban dos cabos: la observación menor de la comprobación visual de la [0045] (el buscador de Recetas filtra por ingrediente: «tofu» da 5 resultados con chip, pero «ensalada» y «vegana» dan 0 pese a existir una ensalada en la lista) y los márgenes de proteína justos que dejó la [0045] (vegetariano–Pasivo 95,4/95 g, vegano–Pasivo 95,8/95 g). David aprobó la pieza el 2026-12-10 a las 16:37 CET («Sí, [0046] buscador y proteína»). Base: main HEAD `261305c9` ([0045]). Trabajo en dos líneas paralelas en `~/workspace/alimentacion-0046/line1/` (buscador) y `line2/` (proteína), integradas en `work/`; el `diff` de `work/` contra la base es exactamente 5 archivos (2 creados, 3 modificados) y las medidas reproducidas byte a byte sobre la copia integrada. Pendiente de aprobación de subida por separado: nada subido a GitHub ni a Vercel.
+
+### Cambios realizados
+
+- Archivo: `src/lib/recipeSearch.ts`
+- Tipo de cambio: creacion
+- Detalle tecnico: toda la lógica de búsqueda, pura y testeable. `normalizeSearchText` (minúsculas, NFD sin tildes, `_`/`-` como espacios), `tagSearchForms` (cada etiqueta genera sus formas de género y número: vegano → vegana/veganos/veganas; `sin_gluten` → «sin gluten»), `recipeSearchHaystack` y `recipeMatchesSearch` (misma semántica de subcadena de antes; búsqueda vacía = todas). Lista explícita `LEGACY_SLUG_WORDS = ["ensalada"]` con el porqué en el comentario: NO se indexa el id entero (probado: «pollo» 13 → 14 por `lunch-pasta-pollo`; «pescado» y «sardinas» volverían a dar resultados; «arroz»/«pasta»/«quinoa»/«pizza» devolverían platos que ya no son eso).
+
+- Archivo: `src/pages/RecipesPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: solo el import y el cuerpo del filtro, que ahora delega en `recipeMatchesSearch` (diff mínimo verificado contra main). Sin tocar catálogo, generador, persistencia, onboarding, pictogramas ni CSS.
+
+- Archivo: `test/recipeSearch.test.ts`
+- Tipo de cambio: creacion
+- Detalle tecnico: 16 tests (casos observados: «ensalada» ≥1, «vegana» ≥1, «tofu», «tortilla»/«patata»/«garbanzos» sin moverse, «pollo» sigue en 13 sin `lunch-pasta-pollo`; normalización: «platano» = «plátano», «sin gluten» = 65, mayúsculas, «pescado» en 0; bordes: vacía 118, sin resultados 0). En la integración, los anclajes de «tofu» pasaron de 22 a 27: la L2 añade tofu 50 g a 5 recetas, así que el valor integrado correcto es 27 (en la base el buscador no lo mueve: 22 → 22).
+
+- Archivo: `src/data/catalog.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: 5 recetas con tofu 50 g (ver CHANGELOG para la tabla completa): `breakfast-batido-soja` garbanzos 100 → 60 g + tofu 50 g (173 → 179,4 kcal, 9,4 → 14,4 g); `snack-yogurt` garbanzos 150 → 100 g + tofu 50 g (334,4 → 324,4 kcal, 13,4 → 17,6 g); `dinner-ensalada-vegana` lino 10 g → tofu 50 g (606 → 624,6 kcal, 23,7 → 30,5 g); `dinner-garbanzos-espinacas` tomate 150 g → tofu 50 g, lino 10 g intacto (530,8 → 575,8 kcal, 23,8 → 31,1 g); `dinner-omelette` mantequilla 10 g → tofu 50 g (383,9 → 384,2 kcal, 19,7 → 28,2 g — el informe de la línea decía 28,3 por redondeo; el valor calculado es 28,23 g y el detalle lo muestra como 28,2). Todas ≤5 ingredientes, pasos de una acción. Callejón sin salida: la levadura nutricional hizo desaparecer las 4 recetas del plan (`disallowedFoodIds` la bloquea a propósito) — revertido, no se levanta el bloqueo.
+
+- Archivo: `test/dates.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: anclaje del día 1 de base–Pasivo 2157 → 2129 (2128,8 sin redondear; días 1–7: 2129/2161/2152/2155/2139/2144/2156; media mensual 2150,4 sin moverse) + comentario [0046-L2].
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/tecnica.md`, `docs/registro-continuidad.md` (esta entrada)
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0046] en los 4 docs, con la tabla del buscador, la tabla antes/después de los 16 modos/variantes y las correcciones de integración (tofu 22 → 27, omelette 28,3 → 28,2, Compras 29 → 31).
+
+- No se toca: boosters, generador, pesos, topes, persistencia, onboarding, pictogramas ni CSS.
+
+Medidas en `~/workspace/alimentacion-0046/medidas-0046.txt` (con `medidas-0046.ts`, copia de `medidas-0045.ts`; reproducidas byte a byte sobre la copia integrada con esbuild + node, `diff` limpio contra `line2/medidas-0046.txt`). Los 16 modos/variantes en 30/30 días; vegetariano–Pasivo 95,4 → 99,9 g (+4,9) y vegano–Pasivo 95,8 → 99,3 g (+4,3); Pasivo 2150,4 kcal (100 %, 30/30), 198,21 €, proteína 102,0/95 g, ALA 2,59 g/día, vitC 129,2 %, vitD 62,9 %, zinc 87,5 %. ALA ≥1,6 g/día en todos (mínimo vegetariano–Muy activo 1,64 g, igual que en [0045]). Costes ≤250 € (máximo vegano–Muy activo 246,49 €, margen 3,51 €). Día 1 de base–Pasivo 2157 → 2129 kcal redondeado. Escenario BK día 1 restaura exacto; BK día 10: mes 64508 (100 %), día 10 en 2574 kcal. Topes sin cambio: máx. 872,8 kcal, 3,13 €, 770 g por ración. 118 recetas, fáciles 118/118. EPA+DHA sigue en 0 (vía suplemento de algas, fuera de esta pieza, como en [0043]). Tests 311/311 en verde (295 + 16 nuevos de búsqueda) y build OK (bundle único `index-DVCpgg_X.js`, 379,03 kB, gzip 102,19 kB; CSS `index-DcbGrJ0D.css`, mismo hash que [0040]/[0041]/[0042]/[0043]/[0044]/[0045], sin cambios de CSS). Verificación visual integrada en local (build de `work/` + `vite preview` puerto 4179, `verify-0046.cjs`, `capturas-0046/informe-0046.json`): 68/68 en verde en escritorio 1920 y iPhone 13 390 (onboarding en instalación limpia y sin aparecer con plan guardado, anillo 2129/2150, 198 €, 5 comidas con horario, buscador con los 9 términos, las 5 recetas retocadas por enlace profundo con sus kcal/proteína, vista previa «Cambiar» con «Cancelar», modo cocina paso 1, tachado 0/31 → 1/31 → 0/31, exportar, copia de seguridad, sin desbordamiento horizontal). Incidencias de la verificación (ninguna es defecto de la app): la primera pasada dio 6 fallos — 2 por el coste («198 €» con espacio de no separación en la UI, el script buscaba espacio normal), 2 por la proteína del omelette (el informe L2 decía 28,3; el valor calculado es 28,23 g y el detalle muestra 28,2) y 2 por Compras (0/29 → 0/31: la lista semanal pasa de 29 a 31 productos por el re-picking de la L2, verificado también en el build de la línea 2 con preview en 4180); corregido el script, 68/68. El script de auditoría móvil (`mobile-audit-local.js`) escribe siempre en `~/workspace/verificacion-movil/informe-movil-0038.json` con nombre fijo: la pasada de la línea 1 lo reescribió (como ya pasó en la [0045]); el informe original en vivo de la [0038] sigue aparte como `informe-movil-0038-live.json` y la verificación integrada comprueba el overflow por `scrollWidth` sin re-ejecutar ese script. Contrapartidas y límites honestos: vegetariano–Muy activo ALA = 1,64 g/día, exactamente en el suelo de 1,6, igual que en [0045] (no se tocó: pieza de proteína, no de ALA); vegano–Muy activo 246,49 € (margen 3,51 € hasta 250 €); los márgenes dependen del re-picking del optimizador (caótico ante cambios pequeños de kcal): las cifras valen para esta combinación exacta de 5 recetas; si otra pieza toca estas recetas, hay que re-medir. Aviso honesto del buscador: las 4 recetas que devuelve «ensalada» son 2 de pollo y 2 de garbanzos; ninguna se titula «ensalada» — es lo mejor sin tocar el catálogo.
+
+## [0045] 2026-12-10 - Nutrición: vegano-Poco activo y nutrientes a vigilar
 
 ### Contexto previo
 
