@@ -13,6 +13,7 @@ import {
   getEatOutCardArt,
   getRecipeArtPictogram,
   getRecipeCardArt,
+  getRecipeCardPictogram,
   recipePictogramForFood
 } from "../src/lib/recipeArt";
 import type { MealType, Recipe } from "../src/types";
@@ -149,5 +150,73 @@ describe("ilustraciones de plato [0026-C-b]", () => {
     const svg = decodeArt(arts[0]);
     assert.ok(!svg.includes('x="162"'), "sigue el tenedor antiguo en x=162");
     assert.ok(!svg.includes('x="611"'), "sigue el cuchillo antiguo en x=611");
+  });
+
+  it("(g) [0043] las 16 recetas de tostada se distinguen por su cobertura", () => {
+    // Las 16 recetas encabezadas por whole_bread usaban la misma
+    // tostada; ahora la tarjeta muestra la cobertura (segundo
+    // ingrediente, tercero si el segundo es mantequilla). 8
+    // coberturas distintas: plátano, huevo, queso, jamón, mermelada,
+    // tomate, pollo y chocolate.
+    const tostadas = recipes.filter((recipe) => recipe.ingredients[0]?.foodId === "whole_bread");
+    assert.equal(tostadas.length, 16);
+    // 8 pictogramas de cobertura distintos. (Las artes difieren
+    // además por hueco —el degradado—, así que se cuentan
+    // pictogramas, no data URIs.)
+    const pictograms = new Set(tostadas.map((recipe) => getRecipeCardPictogram(recipe)));
+    assert.equal(pictograms.size, 8, `las 16 tostadas deberían dar 8 pictogramas distintos, dan ${pictograms.size}`);
+    for (const pictogram of ["tostada-platano", "tostada-huevo", "tostada-queso", "tostada-jamon", "tostada-mermelada", "tostada-tomate", "tostada-pollo", "tostada-chocolate"]) {
+      assert.ok(pictograms.has(pictogram), `falta la variante ${pictogram}`);
+    }
+    const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+    const expected: Record<string, string> = {
+      "breakfast-milk": "tostada-platano",
+      "breakfast-tostada-huevo": "tostada-huevo",
+      "snack-galletas": "tostada-queso",
+      "lunch-sandwich": "tostada-jamon",
+      "breakfast-pan-mermelada": "tostada-mermelada",
+      // La mermelada va tercera (segundo: mantequilla).
+      "snack-tostada-mermelada": "tostada-mermelada",
+      "lunch-pizza": "tostada-tomate",
+      "lunch-wrap": "tostada-pollo",
+      "snack-chocolate-leche": "tostada-chocolate"
+    };
+    for (const [id, pictogram] of Object.entries(expected)) {
+      assert.equal(getRecipeCardPictogram(byId.get(id)!), pictogram, `${id}: cobertura esperada ${pictogram}`);
+    }
+    // La tostada sola (sin cobertura conocida) sigue existiendo como
+    // variante, y el pictograma base por ingrediente no cambia: la
+    // galería de pasos sigue usando la tostada base.
+    assert.equal(getRecipeArtPictogram(byId.get("breakfast-milk")!), "tostada");
+    assert.equal(recipePictogramForFood("whole_bread"), "tostada");
+  });
+
+  it("(h) [0043] boniato, patata, pollo y cuenco de avena llevan sus marcas identificadoras", () => {
+    // Cada pictograma redibujado lleva colores/formas que solo él
+    // tiene en su hueco, así que la comprobación es por contenido del
+    // SVG, no por el nombre. Los huecos elegidos son desayuno/comida
+    // para que el degradado no aporte los colores buscados.
+    const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+    const svgOf = (id: string): string => decodeArt(getRecipeCardArt(byId.get(id)!));
+    // Boniato: piel pardo-anaranjada + pulpa naranja de la mitad cortada.
+    const boniato = svgOf("breakfast-quinoa-fruta");
+    assert.ok(boniato.includes("#b45309"), "boniato: falta la piel pardo-anaranjada");
+    assert.ok(boniato.includes("#ea580c"), "boniato: falta la pulpa naranja de la mitad cortada");
+    // Patata: piel tostada pálida + cuña de pulpa pálida; ojos oscuros.
+    const patata = svgOf("lunch-pasta-brocoli");
+    assert.ok(patata.includes("#d9a441"), "patata: falta la piel tostada pálida");
+    assert.ok(patata.includes("#fde68a"), "patata: falta la cuña de pulpa pálida");
+    assert.ok(patata.includes("#8a5a1e"), "patata: faltan los ojos");
+    // Pollo: hueso claro con dos nudillos + marcas de plancha.
+    const pollo = svgOf("lunch-arroz-pollo");
+    assert.ok(pollo.includes("#f5e6d3"), "pollo: falta el hueso claro");
+    assert.ok(pollo.includes('stroke="#7c2d12"'), "pollo: faltan las marcas de plancha");
+    // Avena: cuenco terracota con superficie de avena + cuchara.
+    const avena = svgOf("breakfast-avena");
+    assert.ok(avena.includes("#ecd9a7"), "avena: falta la superficie de avena del cuenco");
+    assert.ok(avena.includes("#cbd5e1"), "avena: falta la cuchara");
+    // Los cuatro son distintos entre sí y distintos de la tostada.
+    const arts = new Set([boniato, patata, pollo, avena, svgOf("breakfast-milk")]);
+    assert.equal(arts.size, 5, "boniato, patata, pollo, avena y tostada comparten ilustración");
   });
 });

@@ -241,6 +241,14 @@ describe("regenerar sin cambios no borra nada ni mueve el anclaje [0026-C-a, H4]
     // garbanzos de media mañana y subir la proteína vegana (sopa con
     // lentejas, barrita-leche con 200 g de garbanzos); la media
     // mensual no se mueve (2150,1 kcal, 100,0 %, 30/30 días ±5 %).
-    assert.equal(Math.round(first.days[0].totals.calories), 2150);
+    // [0043-L1] El día 1 es 2172 kcal redondeado (2172,4 sin
+    // redondear): sube 21,9 kcal porque el generador re-pickea al
+    // añadir lino a lunch-garbanzos-tomate y dinner-garbanzos-espinacas
+    // (las dos recetas quedan más cerca de su presupuesto de hueco y
+    // la rotación cambia: el día 1 ni siquiera sirve las dos recetas
+    // tocadas). La media mensual no se mueve (2150,4 kcal,
+    // 100,0 %, 30/30 días ±5 %) y el escenario BK sigue restaurando
+    // exacto.
+    assert.equal(Math.round(first.days[0].totals.calories), 2172);
   });
 });

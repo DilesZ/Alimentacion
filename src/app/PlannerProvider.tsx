@@ -171,11 +171,17 @@ const storedInput: GeneratorInput = (() => {
 // Anclaje guardado [0026-C-a]: se resuelve al arrancar (guardado válido y
 // no futuro, o hoy) y se escribe de vuelta si el valor guardado no era
 // válido, para que la próxima lectura ya lo encuentre resuelto.
+// [0043] En instalación nueva (sin valor guardado) NO se escribe nada:
+// escribir el anclaje por defecto crearía una clave de plan antes de que
+// OnboardingGate pregunte (el import del módulo corre antes que el
+// primer render) y shouldShowOnboarding creería que ya hay plan, así
+// que el onboarding no aparecería nunca. Solo se reescribe cuando había
+// un valor guardado que no era válido.
 const initialStartDate: string = (() => {
   try {
     const raw = window.localStorage.getItem(PLAN_START_STORAGE_KEY);
     const resolved = resolveAnchor(raw, todayISODate());
-    if (raw !== resolved) {
+    if (raw !== null && raw !== resolved) {
       window.localStorage.setItem(PLAN_START_STORAGE_KEY, JSON.stringify(resolved));
     }
     return resolved;

@@ -1433,7 +1433,7 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Aplasta las lentejas con un tenedor junto con el huevo, forma una hamburguesa.",
       "Ponla junto a la patata en dados en la cesta de la airfryer.",
-      "Espolvorea el lino por encima.",
+      "Espolvorea el lino molido por encima.",
       "Cocina 14 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Saca de la airfryer.",
@@ -1650,17 +1650,25 @@ export const recipes: Recipe[] = [
       "Sirve caliente."
     ]
   ),
+  // [0043-L1] Lino en vez de zanahoria: la zanahoria salía del hueco
+  // (no está en el título) y 10 g de lino molido espolvoreado aportan
+  // 2,28 g de ALA por ración con +12,4 kcal y +0,93 g de proteína
+  // (zanahoria 100 g: 41 kcal; lino 10 g: 53,4 kcal). Mantiene 5
+  // ingredientes: con 6 la receta saldría del plan
+  // (isRecipePlanCompliant exige <= 5). Precedente: lunch-lentejas y
+  // lunch-tofu-verduras ya espolvorean el lino por encima.
   recipe(
     "lunch-garbanzos-tomate",
     "Garbanzos en airfryer con tomate y cebolla",
     "comida",
     16,
     ["vegano", "sin_gluten"],
-    [["chickpeas", 200], ["tomato_sauce", 150], ["onion", 80], ["carrot", 100], ["olive_oil", 10]],
+    [["chickpeas", 200], ["tomato_sauce", 150], ["onion", 80], ["olive_oil", 10], ["flaxseed", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Escurre los garbanzos.",
-      "Mézclalos con la salsa de tomate, la cebolla y la zanahoria en un molde apto para airfryer.",
+      "Mézclalos con la salsa de tomate y la cebolla en un molde apto para airfryer.",
+      "Espolvorea el lino molido por encima.",
       "Cocina 13 minutos en la airfryer a 190 °C sin remover ni darle la vuelta.",
       "Comprueba que esté bien caliente y la salsa burbujeante antes de sacar de la airfryer.",
       "Saca de la airfryer.",
@@ -2544,19 +2552,26 @@ export const recipes: Recipe[] = [
       "Sirve caliente."
     ]
   ),
+  // [0043-L1] Lino en vez de cebolla: la cebolla no está en el título
+  // ni en los pasos (solo como aromático) y 10 g de lino espolvoreado
+  // aportan 2,28 g de ALA por ración con +33,4 kcal y +1,28 g de
+  // proteína (cebolla 50 g: 20 kcal; lino 10 g: 53,4 kcal), acercando
+  // la ración al presupuesto de la cena. Mantiene 5 ingredientes: con
+  // 6 la receta saldría del plan (isRecipePlanCompliant exige <= 5).
   recipe(
     "dinner-garbanzos-espinacas",
     "Garbanzos en airfryer con espinacas y tomate",
     "cena",
     16,
     ["vegano", "sin_gluten"],
-    [["chickpeas", 200], ["spinach", 100], ["tomato", 150], ["onion", 50], ["olive_oil", 10]],
+    [["chickpeas", 200], ["spinach", 100], ["tomato", 150], ["olive_oil", 10], ["flaxseed", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
       "Escurre los garbanzos.",
       "Sécalos bien.",
       "Corta el tomate en gajos.",
       "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Espolvorea el lino molido por encima.",
       "Cocina 13 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Saca de la airfryer.",
@@ -2749,7 +2764,7 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
       "Corta la patata en dados.",
       "Ponla con las lentejas y el bacon.",
-      "Espolvorea el lino por encima.",
+      "Espolvorea el lino molido por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",

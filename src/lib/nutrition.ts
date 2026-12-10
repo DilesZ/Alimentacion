@@ -159,3 +159,108 @@ export const formatNumber = (value: number): string => {
 };
 
 export const round = (value: number): number => Math.round(value * 100) / 100;
+
+// ---------------------------------------------------------------------------
+// Omega-3 [0043-L1]
+// ---------------------------------------------------------------------------
+// El catálogo no guarda omega-3 por alimento: la estimación es externa y
+// conservadora (solo los 4 alimentos con ALA relevante del catálogo; el
+// resto aporta trazas). Valores USDA por 100 g, los mismos que usan los
+// scripts de medidas desde la [0041].
+//
+// ALA (ácido alfa-linolénico, omega-3 vegetal): AI 1,6 g/día en hombres
+// y 1,1 g/día en mujeres (IOM/EFSA). EPA+DHA (omega-3 de cadena larga):
+// AI EFSA 250 mg/día en adultos. El ALA NO sustituye al EPA+DHA: la
+// conversión ALA→EPA es ~5-10 % y a DHA <1 %. David no come pescado
+// (decisión firme desde 2026-12-09), así que sin suplemento el EPA+DHA
+// del plan es 0 en todos los modos.
+//
+// Aceite de algas como ingrediente: NO encaja. El aceite de algas que se
+// vende en España es en cápsulas (no hay aceite líquido de cocina a
+// precio razonable) y no es un ingrediente de airfryer: no se cocina con
+// él ni se espolvorea en una receta. La vía realista es el suplemento
+// diario en cápsulas, visible como línea propia del día (pendiente de
+// UI), fuera de las recetas. Producto de referencia verificado el
+// 2026-12-10 en farmacia online española (Farmacia Barata):
+// Omegor Veg (Uga Nutraceuticals), 60 cápsulas por 26,02 €, 1 cápsula
+// al día = 250 mg DHA + 125 mg EPA = 375 mg EPA+DHA, 0,43 €/día,
+// 13,01 €/mes. Alternativa más barata por mes: IVB Vegan Omega 3+
+// Duplo, 36,91 € por 180 cápsulas, 2 al día = 750 mg EPA+DHA,
+// 0,41 €/día, 12,30 €/mes. No consta aceite de algas en Mercadona
+// (su omega-3 es de pescado, no vegano): se compra en farmacia,
+// parafarmacia online o herbolario. El suplemento NO entra en el coste
+// de la compra de la app (totalEstimatedCost): se suma aparte y se
+// comprueba contra el mismo presupuesto de 250 €/persona (ver
+// monthlyCostWithAlgaeOil y test/omega3.test.ts).
+export const ALA_PER_100G: Record<string, number> = {
+  flaxseed: 22.8,
+  chia: 17.8,
+  walnuts: 9.1,
+  olive_oil: 0.76
+};
+
+export const ALA_ADEQUATE_INTAKE_G_PER_DAY = 1.6;
+export const EPA_DHA_ADEQUATE_INTAKE_MG_PER_DAY = 250;
+
+export const alaInGrams = (ingredients: RecipeIngredient[]): number =>
+  round(
+    ingredients.reduce(
+      (total, ingredient) => total + ((ALA_PER_100G[ingredient.foodId] ?? 0) * ingredient.grams) / 100,
+      0
+    )
+  );
+
+export interface AlgaeOilSupplement {
+  productName: string;
+  brand: string;
+  capsulesPerPack: number;
+  priceEur: number;
+  capsulesPerDay: number;
+  epaMgPerDay: number;
+  dhaMgPerDay: number;
+  monthlyCostEur: number;
+  whereToBuy: string;
+  sourceUrl: string;
+  verifiedOn: string;
+}
+
+export const ALGAE_OIL_SUPPLEMENT: AlgaeOilSupplement = {
+  productName: "Omegor Veg Omega 3 Vegetal",
+  brand: "Uga Nutraceuticals",
+  capsulesPerPack: 60,
+  priceEur: 26.02,
+  capsulesPerDay: 1,
+  epaMgPerDay: 125,
+  dhaMgPerDay: 250,
+  monthlyCostEur: 13.01,
+  whereToBuy:
+    "Farmacia / parafarmacia online en España (verificado en Farmacia Barata); no consta en Mercadona",
+  sourceUrl: "https://www.farmaciabarata.es/omega-3/omegorvegomega3vegetal60cap.html",
+  verifiedOn: "2026-12-10"
+};
+
+export const ALGAE_OIL_ALTERNATIVE: AlgaeOilSupplement = {
+  productName: "IVB Vegan Omega 3+ Duplo",
+  brand: "IVB Wellness Lab",
+  capsulesPerPack: 180,
+  priceEur: 36.91,
+  capsulesPerDay: 2,
+  epaMgPerDay: 250,
+  dhaMgPerDay: 500,
+  monthlyCostEur: 12.3,
+  whereToBuy: "Farmacia / parafarmacia online en España (verificado en Farmacia Market)",
+  sourceUrl: "https://www.farmaciamarket.es/ivb-vegan-omega-3-90-90-capsulas-duplo-promocion.html",
+  verifiedOn: "2026-12-10"
+};
+
+// EPA+DHA diarios que aporta el suplemento de referencia (mg/día).
+export const algaeOilEpaDhaMgPerDay = (supplement: AlgaeOilSupplement = ALGAE_OIL_SUPPLEMENT): number =>
+  supplement.epaMgPerDay + supplement.dhaMgPerDay;
+
+// Coste mensual total (comida del plan + suplemento diario de algas).
+// El suplemento se suma aparte: no es un ingrediente de ninguna receta
+// ni entra en totalEstimatedCost del generador.
+export const monthlyCostWithAlgaeOil = (
+  foodCostEur: number,
+  supplement: AlgaeOilSupplement = ALGAE_OIL_SUPPLEMENT
+): number => round(foodCostEur + supplement.monthlyCostEur);

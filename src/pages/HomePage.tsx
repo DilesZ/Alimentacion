@@ -16,8 +16,12 @@ import { recipeDetailUrl } from "../lib/recipeLinks";
 import { dateISOForDay, formatLongDate, formatShortDate, previewReanchor, reanchorConfirmMessage, todayISODate } from "../lib/dates";
 import { getPageIllustration } from "../lib/media";
 import {
+  ALGAE_OIL_SUPPLEMENT,
+  algaeOilEpaDhaMgPerDay,
+  EPA_DHA_ADEQUATE_INTAKE_MG_PER_DAY,
   formatNumber,
   ingredientsToNutrients,
+  monthlyCostWithAlgaeOil,
   nutrientLabels,
   nutrientUnits,
   percentage,
@@ -879,6 +883,21 @@ export default function HomePage() {
           Los alimentos que añaden vitaminas y minerales tienen un límite por día para no pasarse de kcal, así que
           algunos nutrientes quedan por debajo del objetivo. No es un error: es el equilibrio elegido entre kcal y
           nutrientes.
+        </p>
+        {/* OMEGA-3 (EPA+DHA) — [0043-L1]: sin pescado la comida no aporta
+            EPA+DHA. La línea visible del suplemento diario de aceite de
+            algas (cápsulas, no ingrediente: no hay aceite líquido de
+            cocina a precio razonable en España). El suplemento va aparte
+            de la compra; si compra + suplemento superan el presupuesto
+            del modo, se marca como opcional (Muy activo). */}
+        <p>
+          Omega-3 (EPA+DHA): sin pescado, la comida no aporta EPA+DHA. Una cápsula al día de aceite de algas (
+          {ALGAE_OIL_SUPPLEMENT.productName}, {algaeOilEpaDhaMgPerDay()} mg de EPA+DHA) cubre la ingesta
+          adecuada de {EPA_DHA_ADEQUATE_INTAKE_MG_PER_DAY} mg/día y cuesta{" "}
+          {formatNumber(ALGAE_OIL_SUPPLEMENT.monthlyCostEur)} €/mes por persona, aparte de la compra.
+          {monthlyCostWithAlgaeOil(monthlyPerPerson) > plan.input.monthlyBudget
+            ? " En este modo la compra + el suplemento superan el presupuesto, así que es opcional."
+            : null}
         </p>
         <button
           className="btn btn--ghost"

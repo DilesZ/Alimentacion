@@ -97,3 +97,32 @@ describe("buildOnboardingInput", () => {
     assert.equal(input.monthlyBudget, 250);
   });
 });
+
+// Orden de inicialización [0043]: el onboarding nunca aparecía en
+// instalación limpia porque importar PlannerProvider (antes del primer
+// render, y por tanto antes de que OnboardingGate preguntase) escribía
+// la clave de anclaje `alimentacion:plan-start-v1` con la fecha de hoy,
+// y shouldShowOnboarding la interpretaba como «ya hay plan». Estos
+// tests importan el proveedor con un localStorage falso y comprueban
+// que el arranque no deja rastro en instalación nueva, sin perder la
+// reescritura del anclaje inválido en usuarios que ya tienen plan.
+describe("arranque sin rastro en instalación nueva", () => {
+  const recordingStorage = (entries: Record<string, string> = {}) => {
+    const store = { ...entries };
+    return {
+      getItem: (key: string) => (key in store ? store[key] : null),
+      setItem: (key: string, value: string) => {
+        store[key] = value;
+      },
+      snapshot: () => ({ ...store })
+    };
+  };
+
+  it("importar PlannerProvider con el almacenamiento vacío no crea ninguna clave de plan", async () => {
+    const storage = recordingStorage();
+    (globalThis as unknown as { window: unknown }).window = { localStorage: storage };
+    await import("../src/app/PlannerProvider");
+    assert.deepEqual(storage.snapshot(), {}, "el arranque no debe escribir nada en instalación limpia");
+    assert.equal(shouldShowOnboarding(storage), true, "tras el arranque, la puerta debe seguir viendo instalación nueva");
+  });
+});
