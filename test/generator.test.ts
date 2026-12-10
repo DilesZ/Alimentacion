@@ -816,17 +816,24 @@ describe("dietas restrictivas y techo del catálogo [0021, cifras [0039]]", () =
     }
   });
 
-  it("el techo vegano en muy_activo llega a 3662,6 kcal/día", () => {
+  it("el techo vegano en muy_activo llega a 3634,4 kcal/día", () => {
     // El techo depende del modo: veganInput lleva lifestyle pasivo y
     // con pasivo las densas (puerta activo/muy_activo) quedan fuera,
     // así que el techo con pasivo sigue siendo 2579,4. El techo que
     // importa para Muy activo se mide con lifestyle muy_activo:
-    // 548,4 + 588,4 + 872,8 + 804,4 + 848,6 = 3662,6 kcal/día en
-    // recetas, por encima de 3070; con boosters (~189 kcal/día
-    // medidos) el máximo teórico es ~3852. Medido: media 3070 kcal
+    // 548,4 + 588,4 + 872,8 + 804,4 + 820,4 = 3634,4 kcal/día en
+    // recetas, por encima de 3070; con boosters (~164 kcal/día
+    // medidos) el máximo teórico es ~3798. Medido: media 3070 kcal
     // (100,0 %), 30/30 días dentro de ±5 % y 30/30 dentro de ±15 %.
+    // [0040] El techo baja de 3662,6 a 3634,4 (-28,2) porque el
+    // redondeo del aceite (15 -> 10 g) quita 45 kcal a las dos cenas
+    // veganas más energéticas (dinner-garbanzos-boniato-tofu 848,6 y
+    // dinner-lentejas-boniato-tofu 824,6) y el máximo de cena pasa a
+    // ser dinner-garbanzos-boniato-lentejas (820,4, sin aceite que
+    // redondear); el resto de huecos no se mueve. Sigue sobrando
+    // margen sobre 3070.
     const ceiling = maxAchievableDayKcal({ ...veganInput, lifestyle: "muy_activo" });
-    assert.ok(Math.abs(ceiling - 3662.6) < 1, `techo vegano muy_activo ${ceiling}, esperado 3662,6`);
+    assert.ok(Math.abs(ceiling - 3634.4) < 1, `techo vegano muy_activo ${ceiling}, esperado 3634,4`);
     assert.ok(ceiling > 3070, `techo vegano muy_activo ${ceiling} debería estar por encima de 3070`);
     const veryActive = generateMonthlyPlan({ ...veganInput, lifestyle: "muy_activo" });
     const mean = meanDailyKcal(veryActive);
@@ -897,12 +904,29 @@ describe("catálogo airfryer [0022]", () => {
   });
 
   it("todos los pasos mencionan la airfryer y al menos uno lleva temperatura en °C", () => {
+    // [0040] Al partir los pasos multi-acción en una acción por paso,
+    // los pasos de preparación (cortar, pelar, escurrir, mezclar,
+    // espolvorear, añadir, montar) y de servir ya no mencionan la
+    // airfryer: no cocinan nada, solo preparan o sirven, y forzar la
+    // palabra ("Corta la patata en dados para la airfryer") suena
+    // forzado. Lo que la regla [0022] protege es que TODA la cocción
+    // sea en airfryer: eso lo garantizan el tag, que al menos un paso
+    // lleve temperatura, que ningún paso mencione otro método (test
+    // siguiente, que sigue prohibiendo sartén/horno/hervir/cocer) y
+    // que cada paso de cocción o comprobación mencione la airfryer
+    // (la cesta, el molde y el "sacar de la airfryer" se dicen
+    // explícitos al partir). Los pasos sin la palabra solo pueden
+    // empezar por un verbo de preparación o de servir de esta lista
+    // cerrada; el microondas que aparece en "Corta ... y caliéntalos
+    // 4 minutos en el microondas" es solo el ablandado previo de la
+    // patata/boniato, deliberado desde [0036], no el método de cocción.
+    const prepVerbs = /^(Corta|Escurre|Espolvorea|Añade|Mézclalos|Mézclalas|Pela|Sírvela|Ponlos|Ponlas)\b/;
     for (const recipe of recipes) {
       assert.ok(recipe.steps.length >= 3, `${recipe.id} debería tener al menos 3 pasos`);
       for (const step of recipe.steps) {
         assert.ok(
-          step.toLowerCase().includes("airfryer"),
-          `${recipe.id}: el paso "${step}" no menciona la airfryer`,
+          step.toLowerCase().includes("airfryer") || prepVerbs.test(step),
+          `${recipe.id}: el paso "${step}" no menciona la airfryer ni es preparación/servir`,
         );
       }
       assert.ok(

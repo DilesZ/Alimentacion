@@ -231,6 +231,11 @@ describe("regenerar sin cambios no borra nada ni mueve el anclaje [0026-C-a, H4]
     // mañana activa, pesos rederivados, topes de boosters nuevos) y el
     // día 1 baja 9 kcal. Lo que no se mueve es la garantía: dos
     // generaciones con el mismo input son idénticas.
-    assert.equal(Math.round(first.days[0].totals.calories), 2149);
+    // [0040] El día 1 es 2148 kcal redondeado (2148,1 sin redondear):
+    // baja 0,8 kcal porque el generador re-pickea al cambiar la
+    // chía de breakfast-bol-fruta (10 -> 20 g, ALA) y añadir lino
+    // a lunch-lentejas; la media mensual no se mueve (2150,3 kcal,
+    // 100,0 %, 30/30 días ±5 %).
+    assert.equal(Math.round(first.days[0].totals.calories), 2148);
   });
 });

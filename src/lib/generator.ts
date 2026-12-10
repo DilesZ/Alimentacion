@@ -77,8 +77,14 @@ const preferredCuisineBonus = (recipe: Recipe, preferences: string[]) => {
     : 0;
 };
 
+// [0040] El tope de tiempo sube de 20 a 25 min: los tiempos declarados
+// ahora son la suma de los minutos citados en los pasos (antes el
+// declarado era menor que la suma en 96 recetas) y el máximo honesto es
+// 25 min (tortilla de patata: 3 precalentar + 4 microondas + 18 cocinar).
+// Sin este cambio, 13 recetas quedarían fuera del plan aunque sus pasos
+// no hayan cambiado: solo se corrige el número que se muestra.
 const isRecipePlanCompliant = (recipe: Recipe) =>
-  recipe.preparationMinutes <= 20 &&
+  recipe.preparationMinutes <= 25 &&
   recipe.ingredients.length <= 5 &&
   recipe.budget.costPerServing <= 3.5 &&
   recipe.ingredients.every((ingredient) => !disallowedFoodIds.has(ingredient.foodId));

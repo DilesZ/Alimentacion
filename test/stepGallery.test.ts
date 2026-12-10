@@ -37,10 +37,15 @@ const textFontSizes = (svg: string): number[] =>
   [...svg.matchAll(/<text[^>]*font-size="(\d+)"[^>]*>/g)].map((match) => Number(match[1]));
 
 describe("miniaturas de paso [0034]", () => {
-  it("(a) las 118 recetas tienen galería con una imagen por paso, sin microtexto: el único texto es el número de paso, en grande", () => {
+  it("(a) las 118 recetas tienen galería con una imagen por paso (máx. 6), sin microtexto: el único texto es el número de paso, en grande", () => {
+    // [0040] Los pasos pasan de 4 a 5-8 (media 6,1) al partir cada
+    // paso multi-acción en una acción por paso; la galería se genera
+    // con steps.slice(0, 6), así que tiene mín(pasos, 6) imágenes y
+    // los pasos 7-8 usan la pastilla de número sola. Cada imagen
+    // sigue siendo el SVG con un único texto grande: el número.
     assert.equal(recipes.length, 118);
     for (const recipe of recipes) {
-      assert.equal(recipe.gallery.length, 4, `${recipe.id}: las 118 recetas tienen 4 pasos`);
+      assert.equal(recipe.gallery.length, Math.min(recipe.steps.length, 6), `${recipe.id}: la galería debería tener mín(pasos, 6) imágenes (pasos: ${recipe.steps.length})`);
       recipe.gallery.forEach((media, index) => {
         const svg = decodeStepSvg(media.image);
         // El único texto de la imagen es el número de paso.
@@ -57,10 +62,12 @@ describe("miniaturas de paso [0034]", () => {
     }
   });
 
-  it("(b) los 4 pasos de una misma receta se distinguen entre sí: sus imágenes son distintas", () => {
+  it("(b) los pasos con imagen de una misma receta se distinguen entre sí: sus imágenes son distintas", () => {
+    // [0040] Con pasos 5-8 la galería tiene hasta 6 imágenes (antes
+    // 4); la regla es la misma: una imagen distinta por paso.
     for (const recipe of recipes) {
       const images = recipe.gallery.map((media) => media.image);
-      assert.equal(new Set(images).size, 4, `${recipe.id}: los 4 pasos comparten la misma imagen`);
+      assert.equal(new Set(images).size, recipe.gallery.length, `${recipe.id}: los pasos con imagen comparten la misma imagen`);
     }
   });
 
@@ -68,7 +75,7 @@ describe("miniaturas de paso [0034]", () => {
     const recipe = recipes[0];
     const pictogram = getRecipeArtPictogram(recipe);
     assert.ok(pictogram.length > 0, "la receta de ejemplo debe tener pictograma");
-    for (let step = 1; step <= 4; step++) {
+    for (let step = 1; step <= 6; step++) {
       const image = getStepArt(recipe.mealType, recipe.ingredients[0].foodId, step);
       assert.ok(image.startsWith("data:image/svg+xml"), `paso ${step}: no es data URI SVG`);
       assert.ok(!image.includes("http://") && !image.includes("https://"), `paso ${step}: contiene una URL externa`);

@@ -138,6 +138,30 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
+## [0040] 2026-12-10 - Recetas más fáciles y realistas: cada paso una sola acción, tiempos que cuadran, cantidades redondas y proteína repartida
+
+### Contexto previo
+
+La [0039] quedó en main (head `d319cc49`, UN solo envío grande por espejo) y en vivo el 2026-12-10 (259 tests). El plan cumplía en los 4 modos (Pasivo 2149,4 kcal, 100 %, 30/30 días, 187,62 €; Poco activo 2371,4 kcal, 99,6 %, 27/30, 208,17 €; Activo 2689,9 kcal, 100 %, 30/30, 203,52 €; Muy activo 3069,6 kcal, 100 %, 30/30, 227,77 €), pero la auditoría de facilidad/realismo de las 118 recetas encontró 6 defectos: 202 pasos multi-acción en 111 recetas, tiempos de preparación incoherentes en 96 recetas, 46 cantidades no redondas, «comprueba que cuaje» en 10 recetas sin huevo, lenguaje vago en 1 receta y la proteína concentrada en comida y cena (desayuno 8,2 g y media mañana 10,9 g de media). David pidió seguir mejorando el 2026-12-10 a las 08:07 CET («trata de conseguir que las recetas sean fáciles y realistas») y a las 08:24 CET ordenó aplicar a la dieta la edición 2 de la investigación diaria (proteínas). Base: main HEAD `d319cc49` ([0039]).
+
+### Cambios realizados
+
+- Archivo: `src/data/catalog.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: los 202 pasos multi-acción se parten por «;» y por frase (472 → 724 pasos; media 4 → 6,1, máx 4 → 8). `preparationMinutes` = suma de los minutos citados en los pasos; cambia en 98 recetas (media 14,9 → 16 min, máx 20 → 25 min). 46 redondeos al múltiplo de 10 más cercano (aceite/mantequilla 15 g → 10 g y 5 g → 10 g; frutos secos y semillas 15 g → 20 g; pollo/tofu/zanahoria al múltiplo más cercano). «Cuaje» sin huevo corregido en 10 recetas con su criterio propio (avena: firme y superficie dorada; tofu: dorado y caliente por dentro; garbanzos con tomate: bien caliente y salsa burbujeante), todos terminados en «…antes de sacar de la airfryer.». «Un poco de agua» → «50 ml de agua» en `breakfast-avena-platano`. Proteína: 17 ingredientes añadidos (leche o bebida de soja 100 g en vaso en desayunos, medias mañanas y meriendas sin fuente clara; tofu 50 g o garbanzos 100 g como parte del plato en 3 medias mañanas/meriendas) y 4 ajustes de cantidad (plátano 150 → 100 g en cereales, manzana 100 → 80 g en el bol de fruta, boniato 200 → 150 g en la chía con soja); solo 3 títulos cambian (`snack-chia-soja`, `snack-boniato-almendras`, `snack-fruta-seca`). ALA: chía de vuelta a 20 g en `breakfast-bol-fruta` (plátano 80 → 60 g) y lino 10 g en `lunch-lentejas` (paso «Espolvorea el lino por encima.»). Seis pasos que eran dos acciones unidas por «y» se parten en dos; los pasos de mitad de cocción/comprobación y el pan se reescriben para mencionar la airfryer. Transformación reproducible con `~/workspace/alimentacion-0040/transform-0040.py` (restaura el catálogo desde `catalog-0040-antes.ts` y re-aplica todo).
+
+- Archivo: `src/lib/generator.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: el tope de tiempo de `isRecipePlanCompliant` sube de 20 a 25 min con comentario [0040] (máximo honesto; sin ese cambio 13 recetas quedarían fuera del plan). Sin cambios en pesos por franja, topes de boosters, días libres ni reequilibrio.
+
+- Archivo: `test/generator.test.ts`, `test/stepGallery.test.ts`, `test/dates.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: `generator.test.ts`: el techo vegano-Muy baja de 3662,6 a 3634,4 kcal/día (el aceite 15 → 10 g quita 45 kcal a las dos cenas veganas más energéticas; el máximo de cena pasa a ser `dinner-garbanzos-boniato-lentejas`, 820,4; sigue por encima de 3070 con margen); el test «todos los pasos mencionan la airfryer» permite pasos de preparación/servir con una lista cerrada de verbos (Corta, Escurre, Espolvorea, Añade, Mézclalos, Mézclalas, Pela, Sírvela, Ponlos, Ponlas) porque no cocinan nada; la regla [0022] sigue protegida por el tag, el paso con °C y el test que prohíbe sartén/horno/hervir/cocer. `stepGallery.test.ts`: galería = mín(pasos, 6) imágenes (677 en total) e imágenes distintas = nº de imágenes de la galería; el bucle de `getStepArt` llega al paso 6. `dates.test.ts`: el día 1 pasa de 2149 a 2148 kcal redondeado (2148,1 sin redondear; baja 0,8 kcal por el re-picking tras el arreglo del ALA).
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/tecnica.md`, `docs/manual-usuario.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0040] en los 5 docs con la causa raíz y las medidas; la técnica añade la sección [0040] (criterio fácil nuevo, tope de tiempo 20 → 25, proteína por comida, ALA); el manual actualiza el conteo de pasos (472 → 724, con miniatura hasta el paso 6) y aclara que cada paso es una sola acción y que el tiempo es la suma de los minutos de los pasos; el README actualiza la línea de validación a 259 tests con los anclajes [0040].
+
 ## [0039] 2026-12-10 - Activo y Muy activo llegan a su objetivo con recetas densas por modo (sin sexta ingesta, sin ayuno)
 
 ### Contexto previo

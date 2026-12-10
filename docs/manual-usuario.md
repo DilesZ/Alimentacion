@@ -70,7 +70,7 @@ Cada receta lleva su ilustración en la parte superior de su tarjeta (en Inicio,
 
 ## Galería por pasos y vídeo
 
-En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su miniatura al lado: la ilustración del plato con el número del paso en grande y, junto a la miniatura, el número visible en una pastilla. Son las 118 recetas (472 pasos, todos con su imagen). No son fotos: son las ilustraciones que ya genera la propia app. Antes la miniatura llevaba el texto del paso dentro, pero a ese tamaño no se leía y los 4 pasos se veían iguales; ahora cada paso se distingue por su número.
+En el detalle de cada receta (Recetas), la Preparación muestra cada paso con su miniatura al lado: la ilustración del plato con el número del paso en grande y, junto a la miniatura, el número visible en una pastilla. Son las 118 recetas (724 pasos; cada paso lleva su miniatura hasta el paso 6 y los pasos 7 y 8 muestran solo el número en una pastilla, sin imagen). No son fotos: son las ilustraciones que ya genera la propia app. Antes la miniatura llevaba el texto del paso dentro, pero a ese tamaño no se leía y los 4 pasos se veían iguales; ahora cada paso se distingue por su número.
 
 - **Vídeo**: de momento ninguna receta tiene vídeo. El catálogo traía un único vídeo de YouTube, pero se comprobó que es un vídeo privado y no se puede ver, así que no se muestra ningún reproductor ni ningún botón que no funcione. Cuando haya un vídeo público y adecuado, aparecerá en el detalle con un botón «Ver vídeo»: el vídeo solo se cargará al pulsarlo, no al abrir la receta.
 - **Llegar al detalle**: al pulsar una tarjeta de receta, la página baja sola hasta su detalle. Al entrar en Recetas o al usar los filtros no se mueve nada.
@@ -135,7 +135,7 @@ En Compras, cada producto tiene una casilla a la izquierda: al marcarla, el prod
 - Detalle del dia seleccionado, con sus 5 comidas (desayuno, media mañana, comida, merienda y cena) y sus recetas, y su fecha real («martes, 8 de diciembre de 2026»).
 - Las líneas de datos (días, personas, coste, preferencias, minutos, kcal, precio) separan los datos solo con espacios: ninguna línea empieza ni termina con un separador suelto al partir en dos líneas.
 - El pie de página dice de qué plan se trata (del primer al último día del ciclo) y enlaza a la configuración.
-- Todas las recetas se cocinan en airfryer: cada paso indica la temperatura en °C y los minutos. El desayuno es ligero (unas 150-200 kcal), pensado para quien apenas toma nada por la mañana.
+- Todas las recetas se cocinan en airfryer: cada paso es una sola acción clara y en orden, y el tiempo de preparación es la suma de los minutos que dicen los pasos (como mucho 25 min). El desayuno es ligero (unas 150-200 kcal), pensado para quien apenas toma nada por la mañana.
 - Cobertura por nutriente con barras simples y porcentajes frente al objetivo (no son graficos de recharts ni hay una tabla de validacion como tal).
 - Disponibilidad del ingrediente en Mercadona y Consum de Paiporta.
 - Lista de la compra agrupada por secciones (en la pagina de compras).
