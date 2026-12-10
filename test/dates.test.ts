@@ -102,6 +102,20 @@ describe("anclaje del plan: día 1 = hoy [0026-C-a]", () => {
     assert.equal(resolveAnchor(undefined, "2026-12-08"), "2026-12-08");
     assert.equal(resolveAnchor("2026-02-30", "2026-12-08"), "2026-12-08"); // inválido -> hoy
   });
+
+  it("resolveAnchor [0044-L1]: el valor guardado es JSON con comillas y se acepta", () => {
+    // Así lo guardan usePersistentState y backup.ts (JSON.stringify):
+    // antes isValidISODate rechazaba las comillas y el anclaje se
+    // reescribía a hoy en cada carga, sin sobrevivir ni un día.
+    assert.equal(resolveAnchor('"2026-12-01"', "2026-12-08"), "2026-12-01"); // ayer entrecomillado no es hoy
+    assert.equal(resolveAnchor('"2026-12-08"', "2026-12-08"), "2026-12-08"); // hoy entrecomillado
+    assert.equal(resolveAnchor('"2026-12-01"', "2026-12-09"), "2026-12-01"); // sigue el mismo al día siguiente
+    assert.equal(resolveAnchor('"2026-12-20"', "2026-12-08"), "2026-12-08"); // futuro entrecomillado -> hoy
+    assert.equal(resolveAnchor('"2026-02-30"', "2026-12-08"), "2026-12-08"); // inválido entrecomillado -> hoy
+    assert.equal(resolveAnchor('"no-es-fecha"', "2026-12-08"), "2026-12-08"); // basura entrecomillada -> hoy
+    assert.equal(resolveAnchor('""', "2026-12-08"), "2026-12-08"); // cadena vacía entrecomillada -> hoy
+    assert.equal(resolveAnchor('"2026-12-01', "2026-12-08"), "2026-12-08"); // comilla sin cerrar -> hoy
+  });
 });
 
 describe("formato de fechas en español [0026-C-a]", () => {

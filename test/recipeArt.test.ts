@@ -219,4 +219,39 @@ describe("ilustraciones de plato [0026-C-b]", () => {
     const arts = new Set([boniato, patata, pollo, avena, svgOf("breakfast-milk")]);
     assert.equal(arts.size, 5, "boniato, patata, pollo, avena y tostada comparten ilustración");
   });
+
+  it("(i) [0044 línea 3] las tortillas de patata enseñan una tortilla con patata, no un huevo frito", () => {
+    // Las 4 recetas de tortilla de patata se encabezan por huevo y la
+    // tarjeta mostraba el huevo frito (nota menor de la comprobación
+    // visual de la [0043]). Ahora su pictograma es "tortilla-patata":
+    // tortilla dorada con dados de patata a la vista. La «Mini
+    // tortilla de huevo» no lleva patata y se queda con el huevo.
+    const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+    const tortillas = ["breakfast-tortilla", "breakfast-tortilla-queso", "dinner-tortilla-patata", "dinner-tortilla-queso-bacon"];
+    for (const id of tortillas) {
+      const recipe = byId.get(id)!;
+      assert.equal(getRecipeCardPictogram(recipe), "tortilla-patata", `${id}: debería usar el pictograma de tortilla de patata`);
+      // El pictograma base por ingrediente no cambia: sigue siendo
+      // huevo (primer ingrediente); la tortilla solo vive en la
+      // tarjeta y en la galería de pasos.
+      assert.equal(getRecipeArtPictogram(recipe), "huevo", `${id}: el pictograma base debería seguir siendo huevo`);
+      const svg = decodeArt(getRecipeCardArt(recipe));
+      assert.ok(svg.includes("#e6a817"), `${id}: la tarjeta no lleva la tortilla dorada`);
+      assert.notEqual(
+        getRecipeCardArt(recipe),
+        getRecipeCardArt(byId.get("breakfast-panqueques")!),
+        `${id}: la tortilla de patata comparte ilustración con la tortilla de huevo`
+      );
+      // La galería de pasos (modo cocina) enseña la misma tortilla.
+      const stepSvg = decodeURIComponent(recipe.gallery[0].image.split(",")[1] ?? "");
+      assert.ok(stepSvg.includes("#e6a817"), `${id}: la galería del paso 1 no lleva la tortilla dorada`);
+    }
+    assert.equal(
+      getRecipeCardPictogram(byId.get("breakfast-panqueques")!),
+      "huevo",
+      "la mini tortilla de huevo (sin patata) debería seguir con el huevo frito"
+    );
+    // Las recetas de patata propiamente dichas no se tocan.
+    assert.equal(getRecipeCardPictogram(byId.get("lunch-pasta-brocoli")!), "patata");
+  });
 });

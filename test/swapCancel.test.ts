@@ -47,4 +47,15 @@ describe("swapCancel [0031]", () => {
       "el «Cancelar» del selector se sigue viendo duplicado con el de la vista previa"
     );
   });
+
+  it("[0044 línea 3] en Inicio, el botón de «Cambiar» dice «Cancelar» cuando el selector está abierto, no «Cerrar»", () => {
+    // Observación pendiente desde la [0037]: el botón de cierre del
+    // selector de «Cambiar» decía «Cerrar» mientras la vista previa
+    // del mismo flujo ya dice «Cancelar» (SwapPreviewPanel). En
+    // Calendario el cierre ya era «Cancelar»; solo Inicio tenía el
+    // «Cerrar».
+    const source = read("src/pages/HomePage.tsx");
+    assert.ok(source.includes('{swapOpen ? "Cancelar" : "Cambiar"}'), "el botón Cambiar/Cancelar de Inicio no dice «Cancelar» al abrir");
+    assert.ok(!source.includes('"Cerrar"'), "Inicio aún tiene un botón «Cerrar»");
+  });
 });

@@ -8,7 +8,7 @@ import {
   RecipeStepMedia,
   RecipeVideoConfig
 } from "../types";
-import { getStepArt } from "../lib/recipeArt";
+import { getStepArt, isTortillaDePatata } from "../lib/recipeArt";
 
 const zeroNutrients: NutrientSet = {
   calories: 0,
@@ -529,12 +529,20 @@ const buildBudgetInsight = (ingredients: Array<[string, number]>, servings: numb
 // plato de recipeArt con su número grande en una pastilla (getStepArt),
 // sin texto del paso; el texto del paso ya está en el detalle, junto a
 // la miniatura, y el número también va en HTML. El pictograma es el del
-// ingrediente principal de la receta (primer ingrediente).
-const buildGallery = (id: string, title: string, mealType: MealType, firstFoodId: string, steps: string[]): RecipeStepMedia[] =>
+// ingrediente principal de la receta (primer ingrediente), salvo la
+// tortilla de patata [0044 línea 3]: se encabeza por huevo pero su
+// pictograma es la tortilla con patata (isTortillaDePatata), el mismo
+// que la tarjeta, para que el modo cocina no enseñe un huevo frito.
+const buildGallery = (id: string, title: string, mealType: MealType, ingredients: Array<[string, number]>, steps: string[]): RecipeStepMedia[] =>
   steps.slice(0, 6).map((_, index) => ({
     id: `${id}-step-${index + 1}`,
     title: `Paso ${index + 1}`,
-    image: getStepArt(mealType, firstFoodId, index + 1),
+    image: getStepArt(
+      mealType,
+      ingredients[0]?.[0] ?? "",
+      index + 1,
+      isTortillaDePatata(title, ingredients.map(([foodId]) => foodId)) ? "tortilla-patata" : undefined
+    ),
     alt: `Ilustración del paso ${index + 1} para ${title}`
   }));
 
@@ -558,7 +566,7 @@ const recipe = (
   lifestyles?: LifestyleMode[]
 ): Recipe => {
   const budget = buildBudgetInsight(ingredients, 1);
-  const gallery = buildGallery(id, title, mealType, ingredients[0]?.[0] ?? "", steps);
+  const gallery = buildGallery(id, title, mealType, ingredients, steps);
 
   return {
     id,

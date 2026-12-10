@@ -181,7 +181,12 @@ const initialStartDate: string = (() => {
   try {
     const raw = window.localStorage.getItem(PLAN_START_STORAGE_KEY);
     const resolved = resolveAnchor(raw, todayISODate());
-    if (raw !== null && raw !== resolved) {
+    // [0044-L1] El valor guardado es JSON (`"2026-12-08"` con comillas):
+    // se compara con la forma canónica JSON.stringify(resolved), no con
+    // la fecha pelada, para no reescribir el anclaje en cada carga. Solo
+    // se normaliza cuando el valor guardado no es ya el canónico (p. ej.
+    // un valor legado sin comillas o uno inválido que resuelve a hoy).
+    if (raw !== null && raw !== JSON.stringify(resolved)) {
       window.localStorage.setItem(PLAN_START_STORAGE_KEY, JSON.stringify(resolved));
     }
     return resolved;

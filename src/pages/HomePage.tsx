@@ -726,7 +726,7 @@ export default function HomePage() {
                       aria-expanded={swapOpen}
                       aria-controls={`swap-${row.mealType}`}
                     >
-                      {swapOpen ? "Cerrar" : "Cambiar"}
+                      {swapOpen ? "Cancelar" : "Cambiar"}
                     </button>
                     {row.isSwapped ? (
                       <button className="btn btn--ghost" type="button" onClick={() => restoreOriginal(row.mealType)}>

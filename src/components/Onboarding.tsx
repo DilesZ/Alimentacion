@@ -1,34 +1,49 @@
-// Onboarding corto de primera visita [0030-B1] (nivel B, propuesta
-// [0026] B1, hallazgo G1).
-//
-// 3 pasos en menos de 1 minuto (personas, modo de vida, presupuesto)
-// y el plan se genera con esos valores. Después, «Configura tu plan»
-// es el mismo formulario: todo se puede cambiar luego (el pie de cada
-// paso lo dice). Se puede saltar: con «Saltar» se usa el plan por
-// defecto y no vuelve a aparecer.
-//
-// Solo se enseña en una instalación nueva (ver shouldShowOnboarding
-// en src/lib/onboarding.ts): si ya existe un plan, este componente no
-// se monta y el plan actual no se toca. Vive dentro de PlannerProvider
-// (usa generatePlanFromInput) y dentro de la puerta OnboardingGate
-// (ver App.tsx): la puerta decide si se enseña; aquí solo va el flujo.
-import { ReactNode, useState } from "react";
+// BORRADOR [0044-L2] — src/components/Onboarding.tsx completo (se aplica cuando la base esté confirmada).
+// Cambios respecto a la [0043]:
+// - El paso y las respuestas se restauran del progreso guardado y se persisten en cada cambio
+//   (incluido el montaje): una recarga a mitad del flujo reanuda en el mismo paso con los datos.
+// - Al terminar o saltar se borra el progreso, además de marcar «done»/«skipped».
+// Sin tocar nada más: ni la puerta, ni el generador, ni el anclaje.
+import { ReactNode, useEffect, useState } from "react";
 import { usePlanner } from "../app/PlannerProvider";
 import { LIFESTYLE_MODES, type LifestyleMode } from "../types";
 import {
   buildOnboardingInput,
+  clearOnboardingProgress,
   markOnboardingSeen,
-  shouldShowOnboarding
+  ONBOARDING_DEFAULTS,
+  readOnboardingProgress,
+  shouldShowOnboarding,
+  writeOnboardingProgress
 } from "../lib/onboarding";
 
 const STEP_TITLES = ["¿Cuántas personas comen?", "¿Cómo es tu día a día?", "¿Cuánto presupuesto por persona y mes?"];
 
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const { generatePlanFromInput } = usePlanner();
-  const [step, setStep] = useState(0);
-  const [people, setPeople] = useState(1);
-  const [lifestyle, setLifestyle] = useState<LifestyleMode>("pasivo");
-  const [budget, setBudget] = useState(250);
+  // [0044-L2] El flujo sobrevive a una recarga: el paso y las respuestas
+  // se restauran del progreso guardado (o de los valores por defecto en
+  // la primera visita) y se persisten en cada cambio, incluido el
+  // montaje, para que una recarga sin haber tocado nada también reanude.
+  // Antes vivían solo en `useState` y la recarga los perdía (y la
+  // puerta ya no enseñaba el onboarding: ver shouldShowOnboarding).
+  const [initialProgress] = useState(() => {
+    try {
+      return readOnboardingProgress(window.localStorage);
+    } catch {
+      return null;
+    }
+  });
+  const [step, setStep] = useState(initialProgress?.step ?? 0);
+  const [people, setPeople] = useState(initialProgress?.people ?? ONBOARDING_DEFAULTS.people);
+  const [lifestyle, setLifestyle] = useState<LifestyleMode>(
+    initialProgress?.lifestyle ?? ONBOARDING_DEFAULTS.lifestyle
+  );
+  const [budget, setBudget] = useState(initialProgress?.monthlyBudget ?? ONBOARDING_DEFAULTS.monthlyBudget);
+
+  useEffect(() => {
+    writeOnboardingProgress(window.localStorage, { step, people, lifestyle, monthlyBudget: budget });
+  }, [step, people, lifestyle, budget]);
 
   const finish = () => {
     const input = buildOnboardingInput({ people, lifestyle, monthlyBudget: budget });
@@ -40,6 +55,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       // volvería a enseñar el onboarding en la próxima visita, pero el
       // plan seguiría siendo el elegido.
     }
+    clearOnboardingProgress(window.localStorage);
     onDone();
   };
 
@@ -49,6 +65,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     } catch {
       // Sin almacenamiento no se puede recordar el salto.
     }
+    clearOnboardingProgress(window.localStorage);
     onDone();
   };
 

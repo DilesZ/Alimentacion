@@ -54,6 +54,7 @@ export type RecipePictogram =
   | "platano"
   | "lentejas"
   | "patata"
+  | "tortilla-patata"
   | "avena"
   | "pizza"
   | "brocoli"
@@ -102,7 +103,9 @@ export const getRecipeArtPictogram = (recipe: Recipe): RecipePictogram =>
 // en snack-tostada-mermelada el segundo es mantequilla y la
 // mermelada va tercera). Sin cobertura conocida, tostada sola. La
 // galería de pasos (getStepArt) no usa esta función: solo recibe el
-// primer ingrediente y distingue los pasos por el número.
+// primer ingrediente y distingue los pasos por el número, salvo la
+// excepción de la tortilla de patata [0044 línea 3], que llega como
+// pictograma explícito desde buildGallery.
 const TOSTADA_TOPPING_FOR_FOOD: Record<string, RecipePictogram> = {
   banana: "tostada-platano",
   egg: "tostada-huevo",
@@ -115,7 +118,20 @@ const TOSTADA_TOPPING_FOR_FOOD: Record<string, RecipePictogram> = {
   chocolate: "tostada-chocolate"
 };
 
+// [0044 línea 3] Tortilla de patata: las 4 recetas de tortilla de
+// patata se encabezan por huevo y la tarjeta mostraba el huevo
+// frito, no la patata (nota menor de la comprobación visual de la
+// [0043]). La «Mini tortilla de huevo» no lleva patata y se queda
+// con el huevo: el discriminante es la patata en los ingredientes,
+// no solo el título. La regla vive aquí para que la usen tanto la
+// tarjeta (getRecipeCardPictogram) como la galería de pasos
+// (buildGallery en catalog.ts -> getStepArt): el modo cocina enseña
+// la misma tortilla, no el huevo frito.
+export const isTortillaDePatata = (title: string, foodIds: string[]): boolean =>
+  title.toLowerCase().includes("tortilla") && foodIds.includes("potato");
+
 export const getRecipeCardPictogram = (recipe: Recipe): RecipePictogram => {
+  if (isTortillaDePatata(recipe.title, recipe.ingredients.map((ingredient) => ingredient.foodId))) return "tortilla-patata";
   const base = getRecipeArtPictogram(recipe);
   if (base !== "tostada") return base;
   const topping = recipe.ingredients
@@ -191,6 +207,13 @@ const PICTOGRAMS: Record<RecipePictogram, string> = {
   // cuña cortada con la pulpa pálida a la vista. El color pálido y
   // los ojos la separan del boniato (naranja, alargado).
   patata: `<g><ellipse cx="362" cy="208" rx="58" ry="44" fill="#d9a441" transform="rotate(-14 362 208)" /><ellipse cx="362" cy="208" rx="58" ry="44" fill="none" stroke="#a16207" stroke-width="3" transform="rotate(-14 362 208)" /><ellipse cx="452" cy="272" rx="56" ry="42" fill="#e0b45c" transform="rotate(18 452 272)" /><ellipse cx="452" cy="272" rx="56" ry="42" fill="none" stroke="#a16207" stroke-width="3" transform="rotate(18 452 272)" /><g fill="#8a5a1e"><circle cx="340" cy="196" r="5" /><circle cx="382" cy="222" r="5" /><circle cx="436" cy="258" r="4" /><circle cx="470" cy="286" r="5" /></g><path d="M392 300 L462 296 L430 342 Z" fill="#fde68a" stroke="#c98f2e" stroke-width="3" /></g>`,
+  // [0044 línea 3] Tortilla de patata: una tortilla redonda dorada
+  // (elipse grande, borde tostado, manchas de dorado) con tres dados
+  // de patata pálidos a la vista encima. Se distingue del huevo
+  // frito (clara blanca + yema) y de la patata sola (dos patatas
+  // enteras con ojos + cuña): aquí la patata está dentro de la
+  // tortilla, que es lo que es el plato.
+  "tortilla-patata": `<g><ellipse cx="400" cy="240" rx="104" ry="68" fill="#e6a817" transform="rotate(-8 400 240)" /><ellipse cx="400" cy="240" rx="104" ry="68" fill="none" stroke="#b45309" stroke-width="3" transform="rotate(-8 400 240)" /><ellipse cx="400" cy="240" rx="84" ry="52" fill="#f2c14e" opacity="0.8" transform="rotate(-8 400 240)" /><g fill="#fde68a" stroke="#c98f2e" stroke-width="2"><rect x="348" y="204" width="34" height="30" rx="6" transform="rotate(-10 365 219)" /><rect x="402" y="228" width="34" height="30" rx="6" transform="rotate(8 419 243)" /><rect x="438" y="198" width="30" height="28" rx="6" transform="rotate(-6 453 212)" /></g><g fill="#b45309"><circle cx="372" cy="252" r="5" /><circle cx="424" cy="214" r="4" /><circle cx="446" cy="260" r="5" /></g></g>`,
   // [0043] Avena (cuenco del desayuno): antes era solo una media
   // elipse con tres bolitas, un cuenco mínimo que no se leía como
   // desayuno. Ahora un cuenco entero (cuerpo terracota con la
@@ -270,10 +293,14 @@ const buildPlateSvg = (mealType: MealType, inner: string, extra = ""): string =>
 // ilustración del plato es la misma en los 4 porque es el mismo plato.
 // El detalle añade además el número en HTML junto a la miniatura, y el
 // modo cocina ya muestra «Paso X de N» en grande.
-export const getStepArt = (mealType: MealType, firstFoodId: string, stepNumber: number): string => {
+export const getStepArt = (mealType: MealType, firstFoodId: string, stepNumber: number, pictogram?: RecipePictogram): string => {
   const [primary] = PALETTE[mealType];
   const badge = `<g><circle cx="94" cy="82" r="56" fill="#ffffff" /><circle cx="94" cy="82" r="56" fill="none" stroke="${primary}" stroke-width="6" /><text x="94" y="82" text-anchor="middle" dominant-baseline="central" font-size="76" font-family="Arial, sans-serif" font-weight="800" fill="${primary}">${stepNumber}</text></g>`;
-  return buildPlateSvg(mealType, PICTOGRAMS[recipePictogramForFood(firstFoodId)], badge);
+  // [0044 línea 3] Sin pictograma explícito, el del ingrediente
+  // principal. buildGallery pasa "tortilla-patata" para las tortillas
+  // de patata (isTortillaDePatata): el modo cocina enseña la misma
+  // tortilla que la tarjeta, no el huevo frito.
+  return buildPlateSvg(mealType, PICTOGRAMS[pictogram ?? recipePictogramForFood(firstFoodId)], badge);
 };
 
 // Caché por (hueco, pictograma): la misma receta genera la misma

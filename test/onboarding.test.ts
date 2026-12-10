@@ -38,15 +38,25 @@ describe("shouldShowOnboarding", () => {
     assert.equal(shouldShowOnboarding(storage), false);
   });
 
-  it("con cualquiera de las claves de estado ya NO aparece", () => {
+  it("con cualquiera de las claves de estado con contenido ya NO aparece", () => {
+    // [0044-L2] Solo cuenta el CONTENIDO: los valores por defecto (`[]`,
+    // `{}`) que `usePersistentState` escribe en el primer montaje no son
+    // un plan (ver onboarding-reload.test.ts). La configuración generada
+    // cuenta por su mera presencia: solo se escribe al generar o restaurar.
+    const meaningful: Record<string, string> = {
+      "alimentacion:plan-input-v1": "{}",
+      "alimentacion:eat-out-v1": '[{"day":5,"preset":"chino"}]',
+      "alimentacion:calendar-overrides-v1": '{"1:desayuno":"breakfast-tostada"}',
+      "alimentacion:cart-v1": '{"pan":1}'
+    };
     for (const key of PLAN_EXISTENCE_KEYS) {
-      const storage = fakeStorage({ [key]: "{}" });
-      assert.equal(shouldShowOnboarding(storage), false, `con ${key} no debería aparecer`);
+      const storage = fakeStorage({ [key]: meaningful[key] });
+      assert.equal(shouldShowOnboarding(storage), false, `con ${key} con contenido no debería aparecer`);
     }
   });
 
-  it("con solo el carrito guardado tampoco aparece (ya es un usuario que vuelve)", () => {
-    const storage = fakeStorage({ "alimentacion:cart-v1": "{}" });
+  it("con solo el carrito con contenido tampoco aparece (ya es un usuario que vuelve)", () => {
+    const storage = fakeStorage({ "alimentacion:cart-v1": '{"pan":1}' });
     assert.equal(shouldShowOnboarding(storage), false);
   });
 

@@ -102,12 +102,35 @@ export function planEndISODate(anchorISO: string, days: number): string {
 }
 
 /**
+ * El anclaje se guarda con JSON.stringify (ver usePersistentState y
+ * backup.ts: la clave contiene `"2026-12-08"`, CON comillas), pero
+ * resolveAnchor recibía el valor crudo de localStorage y lo pasaba tal
+ * cual a isValidISODate, cuya regex `^YYYY-MM-DD$` rechaza las
+ * comillas: todo anclaje guardado se consideraba inválido y se
+ * reescribía a hoy en cada carga [0044-L1]. Se desenvuelve el JSON
+ * antes de validar; un valor sin comillas (legado) sigue valiendo.
+ */
+function unwrapStoredISODate(stored: string | null | undefined): string | null {
+  if (!stored) return null;
+  if (stored.length >= 2 && stored.startsWith('"') && stored.endsWith('"')) {
+    try {
+      const parsed: unknown = JSON.parse(stored);
+      return typeof parsed === "string" ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+  return stored;
+}
+
+/**
  * Anclaje efectivo al arrancar: el guardado si es válido y no es futuro;
  * si no hay, es inválido o es futuro (reloj cambiado), hoy. Un anclaje
  * futuro no puede ser «el día 1» de un plan ya empezado.
  */
 export function resolveAnchor(stored: string | null | undefined, todayISO: string): string {
-  if (stored && isValidISODate(stored) && stored <= todayISO) return stored;
+  const value = unwrapStoredISODate(stored);
+  if (value && isValidISODate(value) && value <= todayISO) return value;
   return todayISO;
 }
 
