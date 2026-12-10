@@ -37,13 +37,15 @@ const textFontSizes = (svg: string): number[] =>
   [...svg.matchAll(/<text[^>]*font-size="(\d+)"[^>]*>/g)].map((match) => Number(match[1]));
 
 describe("miniaturas de paso [0034]", () => {
-  it("(a) las 118 recetas tienen galería con una imagen por paso (máx. 6), sin microtexto: el único texto es el número de paso, en grande", () => {
+  it("(a) las 117 recetas tienen galería con una imagen por paso (máx. 6), sin microtexto: el único texto es el número de paso, en grande", () => {
     // [0040] Los pasos pasan de 4 a 5-8 (media 6,1) al partir cada
     // paso multi-acción en una acción por paso; la galería se genera
     // con steps.slice(0, 6), así que tiene mín(pasos, 6) imágenes y
     // los pasos 7-8 usan la pastilla de número sola. Cada imagen
     // sigue siendo el SVG con un único texto grande: el número.
-    assert.equal(recipes.length, 118);
+    // [0041] Al partir los pasos con "y" que quedaban, los pasos
+    // pasan a 5-10 (media 7,7); los pasos 7-10 usan la pastilla.
+    assert.equal(recipes.length, 117);
     for (const recipe of recipes) {
       assert.equal(recipe.gallery.length, Math.min(recipe.steps.length, 6), `${recipe.id}: la galería debería tener mín(pasos, 6) imágenes (pasos: ${recipe.steps.length})`);
       recipe.gallery.forEach((media, index) => {

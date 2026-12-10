@@ -2,7 +2,7 @@
 //
 // Las filas compactas de Inicio enlazan al detalle de la receta en
 // Recetas con `?receta=<id>`: antes el detalle solo se alcanzaba
-// buscando la receta entre las 118 tarjetas, así que «ver el detalle»
+// buscando la receta entre las 117 tarjetas, así que «ver el detalle»
 // desde Inicio no existía como acción. El parámetro se lee al entrar y
 // se sincroniza al elegir otra receta, así que la URL es compartible y
 // recargar no pierde la receta elegida. Un id desconocido o ausente se

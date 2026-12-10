@@ -236,6 +236,11 @@ describe("regenerar sin cambios no borra nada ni mueve el anclaje [0026-C-a, H4]
     // chía de breakfast-bol-fruta (10 -> 20 g, ALA) y añadir lino
     // a lunch-lentejas; la media mensual no se mueve (2150,3 kcal,
     // 100,0 %, 30/30 días ±5 %).
-    assert.equal(Math.round(first.days[0].totals.calories), 2148);
+    // [0041] El día 1 es 2150 kcal redondeado (2150,5 sin redondear):
+    // sube 2,4 kcal porque el generador re-pickea al fusionar los
+    // garbanzos de media mañana y subir la proteína vegana (sopa con
+    // lentejas, barrita-leche con 200 g de garbanzos); la media
+    // mensual no se mueve (2150,1 kcal, 100,0 %, 30/30 días ±5 %).
+    assert.equal(Math.round(first.days[0].totals.calories), 2150);
   });
 });

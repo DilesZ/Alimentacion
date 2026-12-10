@@ -590,9 +590,11 @@ export const recipes: Recipe[] = [
     [["whole_bread", 40], ["banana", 80], ["milk", 150]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta el plátano en rodajas y ponlo junto a la rebanada de pan en la cesta de la airfryer.",
+      "Corta el plátano en rodajas.",
+      "Ponlo junto a la rebanada de pan en la cesta de la airfryer.",
       "Cocina 5 minutos en la airfryer a 180 °C sin darle la vuelta, para que no se caiga la cobertura.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -604,10 +606,12 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["tomato", 50], ["milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Casca el huevo en un molde apto para airfryer y añade el tomate en dados.",
+      "Casca el huevo en un molde apto para airfryer.",
+      "Añade el tomate en dados.",
       "Cocina 8 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -635,11 +639,14 @@ export const recipes: Recipe[] = [
     [["banana", 100], ["almonds", 20], ["soy_milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Pela el plátano, córtalo por la mitad y ponlo con las almendras por encima.",
+      "Pela el plátano.",
+      "Córtalo por la mitad.",
+      "Ponlo con las almendras por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 8 minutos en la airfryer a 180 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvelo con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvelo con un vaso de bebida de soja."
     ]
   ),
   recipe(
@@ -655,7 +662,8 @@ export const recipes: Recipe[] = [
       "Casca el huevo en un molde apto para airfryer pequeño junto al tomate.",
       "Cocina 7 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -670,7 +678,8 @@ export const recipes: Recipe[] = [
       "Bate el huevo con las espinacas picadas en un molde apto para airfryer.",
       "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -682,11 +691,13 @@ export const recipes: Recipe[] = [
     [["apple", 150], ["almonds", 20], ["soy_milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la manzana en gajos y ponla con las almendras.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta la manzana en gajos.",
+      "Ponla con las almendras.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 10 minutos en la airfryer a 180 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvela con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvela con un vaso de bebida de soja."
     ]
   ),
   recipe(
@@ -702,7 +713,8 @@ export const recipes: Recipe[] = [
       "Espolvorea las semillas de lino por encima.",
       "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que esté firme y la superficie dorada antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -714,11 +726,13 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["potato", 50], ["milk", 50]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la patata en dados finos y caliéntalos 4 minutos en el microondas.",
+      "Corta la patata en dados finos.",
+      "Caliéntalos 4 minutos en el microondas.",
       "Bate el huevo con la patata ya blanda en un molde apto para airfryer.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -727,14 +741,17 @@ export const recipes: Recipe[] = [
     "desayuno",
     11,
     ["vegano", "sin_gluten"],
-    [["banana", 150], ["cocoa_powder", 10], ["soy_milk", 100]],
+    [["banana", 100], ["cocoa_powder", 10], ["soy_milk", 200]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Pela el plátano, córtalo por la mitad y espolvorea el cacao por encima.",
+      "Pela el plátano.",
+      "Córtalo por la mitad.",
+      "Espolvorea el cacao por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 8 minutos en la airfryer a 180 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvelo con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvelo con un vaso de bebida de soja."
     ]
   ),
   recipe(
@@ -746,11 +763,13 @@ export const recipes: Recipe[] = [
     [["apple", 80], ["banana", 60], ["chia", 20], ["soy_milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la manzana y el plátano en trozos y ponlos con la chía.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta la manzana y el plátano en trozos.",
+      "Ponlos con la chía.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 9 minutos en la airfryer a 180 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvelo con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvelo con un vaso de bebida de soja."
     ]
   ),
   recipe(
@@ -762,11 +781,13 @@ export const recipes: Recipe[] = [
     [["tofu", 100], ["tomato", 50]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta el tofu en dados, añade el tomate en trozos.",
+      "Corta el tofu en dados.",
+      "Añade el tomate en trozos.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 10 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -778,11 +799,14 @@ export const recipes: Recipe[] = [
     [["chickpeas", 100], ["tomato", 50]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre los garbanzos, sécalos bien y ponlos con el tomate.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Escurre los garbanzos.",
+      "Sécalos bien.",
+      "Ponlos con el tomate.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 10 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -794,11 +818,13 @@ export const recipes: Recipe[] = [
     [["sweet_potato", 150], ["almonds", 10], ["soy_milk", 100]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta el boniato en dados y ponlo con las almendras por encima.",
+      "Corta el boniato en dados.",
+      "Ponlo con las almendras por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 12 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvelo con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvelo con un vaso de bebida de soja."
     ]
   ),
   // [0039] DESAYUNOS DENSOS (solo activo y muy_activo): el techo de
@@ -819,7 +845,8 @@ export const recipes: Recipe[] = [
       "Mezcla la avena con la leche en un molde apto para airfryer.",
       "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que esté firme y la superficie dorada antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -850,7 +877,8 @@ export const recipes: Recipe[] = [
       "Pon la avena con el plátano en rodajas en un molde apto para airfryer con 50 ml de agua.",
       "Cocina 8 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que esté firme y la superficie dorada antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -867,7 +895,8 @@ export const recipes: Recipe[] = [
       "Mezcla la avena con el plátano en rodajas y las almendras en un molde apto para airfryer.",
       "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que esté firme y la superficie dorada antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -881,11 +910,13 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["whole_bread", 40], ["milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Casca el huevo en un molde apto para airfryer y añade la leche.",
+      "Casca el huevo en un molde apto para airfryer.",
+      "Añade la leche.",
       "Pon la rebanada de pan al lado en la cesta de la airfryer.",
       "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -901,7 +932,8 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
       "Pon el pan en la cesta de la airfryer con el tomate en rodajas y el queso por encima.",
       "Cocina 7 minutos en la airfryer a 180 °C sin darle la vuelta, para que no se caiga la cobertura.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -918,7 +950,8 @@ export const recipes: Recipe[] = [
       "Mezcla la avena con la leche y el plátano en rodajas en un molde apto para airfryer.",
       "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que esté firme y la superficie dorada antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -932,10 +965,12 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["cheese", 40], ["tomato", 50]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Casca el huevo en un molde apto para airfryer y añade el tomate en dados con el queso por encima.",
+      "Casca el huevo en un molde apto para airfryer.",
+      "Añade el tomate en dados con el queso por encima.",
       "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -960,7 +995,8 @@ export const recipes: Recipe[] = [
       "Desmenuza el tofu en un molde apto para airfryer con el tomate en dados y el aceite por encima.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que el tofu esté dorado y caliente por dentro antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -977,7 +1013,8 @@ export const recipes: Recipe[] = [
       "Desmenuza el tofu en un molde apto para airfryer con las espinacas y el tomate en dados y el aceite por encima.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que el tofu esté dorado y caliente por dentro antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -991,11 +1028,13 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["potato", 200], ["cheese", 40]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la patata en dados finos y caliéntalos 4 minutos en el microondas.",
+      "Corta la patata en dados finos.",
+      "Caliéntalos 4 minutos en el microondas.",
       "Bate el huevo con la patata ya blanda y el queso en un molde apto para airfryer.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1009,11 +1048,13 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["sweet_potato", 200], ["cheese", 40]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta el boniato en dados finos y caliéntalos 4 minutos en el microondas.",
+      "Corta el boniato en dados finos.",
+      "Caliéntalos 4 minutos en el microondas.",
       "Casca el huevo en un molde apto para airfryer con el boniato ya blando y el queso por encima.",
       "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1034,11 +1075,13 @@ export const recipes: Recipe[] = [
     [["tofu", 200], ["potato", 200], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la patata en dados finos y caliéntalos 4 minutos en el microondas.",
+      "Corta la patata en dados finos.",
+      "Caliéntalos 4 minutos en el microondas.",
       "Desmenuza el tofu en un molde apto para airfryer con la patata ya blanda y el aceite por encima.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que el tofu esté dorado y caliente por dentro antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1052,11 +1095,13 @@ export const recipes: Recipe[] = [
     [["tofu", 200], ["sweet_potato", 200], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta el boniato en dados finos y caliéntalos 4 minutos en el microondas.",
+      "Corta el boniato en dados finos.",
+      "Caliéntalos 4 minutos en el microondas.",
       "Desmenuza el tofu en un molde apto para airfryer con el boniato ya blando y el aceite por encima.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que el tofu esté dorado y caliente por dentro antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1073,11 +1118,14 @@ export const recipes: Recipe[] = [
     [["chickpeas", 150], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre los garbanzos, sécalos bien.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Escurre los garbanzos.",
+      "Sécalos bien.",
+      "Mézclalos con el aceite.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 12 minutos en la airfryer a 200 °C.",
-      "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Agita la cesta de la airfryer a mitad para que queden crujientes por igual.",
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1089,11 +1137,13 @@ export const recipes: Recipe[] = [
     [["apple", 200], ["almonds", 20], ["soy_milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la manzana en gajos y ponla con las almendras.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta la manzana en gajos.",
+      "Ponla con las almendras.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 10 minutos en la airfryer a 180 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvela con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvela con un vaso de bebida de soja."
     ]
   ),
   recipe(
@@ -1105,9 +1155,11 @@ export const recipes: Recipe[] = [
     [["whole_bread", 40], ["cheese", 30]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Pon el pan y coloca el queso por encima en la cesta de la airfryer.",
+      "Pon el pan.",
+      "Coloca el queso por encima en la cesta de la airfryer.",
       "Cocina 6 minutos en la airfryer a 180 °C sin darle la vuelta, para que no se caiga la cobertura.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   // [0023] snack-barrita: título e ingredientes idénticos a
@@ -1120,14 +1172,18 @@ export const recipes: Recipe[] = [
     "media_manana",
     11,
     ["vegano", "sin_gluten"],
-    [["banana", 150], ["cocoa_powder", 10], ["chia", 20], ["soy_milk", 100]],
+    [["banana", 100], ["cocoa_powder", 10], ["chia", 20], ["soy_milk", 200]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Pela el plátano, córtalo por la mitad, añade la chía y espolvorea el cacao por encima.",
+      "Pela el plátano.",
+      "Córtalo por la mitad.",
+      "Añade la chía.",
+      "Espolvorea el cacao por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 8 minutos en la airfryer a 180 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvelo con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvelo con un vaso de bebida de soja."
     ]
   ),
   recipe(
@@ -1144,7 +1200,8 @@ export const recipes: Recipe[] = [
       "Espolvorea la chía por encima.",
       "Cocina 13 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   // [0039] MEDIAS MAÑANAS DENSAS (solo activo y muy_activo): el techo
@@ -1152,24 +1209,7 @@ export const recipes: Recipe[] = [
   // 323). Estas 5 recetas (334-411 kcal, <= 1,38 €/ración) suben el
   // techo y dan profundidad al rung alto. Solo 5 recetas en el hueco
   // antes; ahora 10 en el catálogo, 5 de ellas densas.
-  recipe(
-    "snack-garbanzos-aceite",
-    "Garbanzos crujientes en airfryer con aceite",
-    "media_manana",
-    13,
-    ["vegano", "sin_gluten", "alta-energia"],
-    [["chickpeas", 150], ["olive_oil", 10]],
-    [
-      "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre los garbanzos, sécalos bien y mézclalos con el aceite.",
-      "Ponlos en la cesta de la airfryer sin amontonar.",
-      "Cocina 10 minutos en la airfryer a 200 °C.",
-      "Agita la cesta de la airfryer a mitad para que queden crujientes por igual.",
-      "Saca de la airfryer y sirve caliente."
-    ],
-    "mediterranea",
-    ["activo", "muy_activo"]
-  ),
+
   // [0039] snack-tostada-huevo-queso era una copia exacta de la receta
   // base snack-galletas-leche (mismo título, ingredientes y pasos): se
   // diferencia con tomate y aceite (513 kcal, sigue en el rung denso).
@@ -1186,7 +1226,8 @@ export const recipes: Recipe[] = [
       "Casca el huevo en un molde apto para airfryer pequeño con el queso por encima y el tomate en rodajas al lado.",
       "Cocina 9 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1207,10 +1248,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el boniato en dados.",
       "Escurre los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1229,7 +1271,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1246,11 +1289,13 @@ export const recipes: Recipe[] = [
     [["sweet_potato", 200], ["almonds", 20], ["olive_oil", 10], ["chickpeas", 100]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta el boniato en dados y ponlo con los garbanzos y las almendras por encima.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta el boniato en dados.",
+      "Ponlo con los garbanzos y las almendras por encima.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 13 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1264,11 +1309,14 @@ export const recipes: Recipe[] = [
     [["banana", 150], ["oats", 40], ["almonds", 10], ["soy_milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Pela el plátano, córtalo por la mitad y ponlo con la avena y las almendras por encima.",
+      "Pela el plátano.",
+      "Córtalo por la mitad.",
+      "Ponlo con la avena y las almendras por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 10 minutos en la airfryer a 180 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvelo con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvelo con un vaso de bebida de soja."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1285,8 +1333,10 @@ export const recipes: Recipe[] = [
       "Pon la rebanada de pan en la cesta de la airfryer.",
       "Tuesta 6 minutos en la airfryer a 180 °C.",
       "Dale la vuelta a mitad en la airfryer.",
-      "Al sacarlo de la airfryer, unta el hummus y añade el aceite por encima.",
-      "Saca de la airfryer y sirve caliente."
+      "Al sacarlo de la airfryer, unta el hummus.",
+      "Añade el aceite por encima.",
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1303,11 +1353,14 @@ export const recipes: Recipe[] = [
     [["lentils", 200], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre las lentejas, sécalas bien y mézclalas con el aceite.",
+      "Escurre las lentejas.",
+      "Sécalas bien.",
+      "Mézclalas con el aceite.",
       "Ponlas en la cesta de la airfryer sin amontonar.",
       "Cocina 10 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que queden crujientes por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1321,11 +1374,13 @@ export const recipes: Recipe[] = [
     [["sweet_potato", 200], ["chickpeas", 100], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta el boniato en dados y ponlo con los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta el boniato en dados.",
+      "Ponlo con los garbanzos.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 13 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1345,7 +1400,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1362,7 +1418,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1374,11 +1431,13 @@ export const recipes: Recipe[] = [
     [["lentils", 200], ["potato", 200], ["egg", 50], ["olive_oil", 10], ["flaxseed", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Aplasta las lentejas con un tenedor junto con el huevo, forma una hamburguesa y ponla junto a la patata en dados en la cesta de la airfryer.",
+      "Aplasta las lentejas con un tenedor junto con el huevo, forma una hamburguesa.",
+      "Ponla junto a la patata en dados en la cesta de la airfryer.",
       "Espolvorea el lino por encima.",
       "Cocina 14 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1395,7 +1454,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1409,10 +1469,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el tofu en dados y el boniato en trozos.",
       "Ponlos con el tomate y los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1428,7 +1489,8 @@ export const recipes: Recipe[] = [
       "Casca los huevos en un molde apto para airfryer junto a la patata.",
       "Cocina 16 minutos en la airfryer a 190 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1440,10 +1502,12 @@ export const recipes: Recipe[] = [
     [["whole_bread", 60], ["ham", 80], ["cheese", 40], ["tomato", 50], ["butter", 10]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Monta el sándwich con el jamón, el queso y el tomate, y úntalo por fuera con mantequilla en la cesta de la airfryer.",
+      "Monta el sándwich con el jamón, el queso y el tomate,.",
+      "Úntalo por fuera con mantequilla en la cesta de la airfryer.",
       "Cocina 7 minutos en la airfryer a 180 °C.",
       "Dale la vuelta a mitad en la airfryer para que se dore por los dos lados.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1455,9 +1519,11 @@ export const recipes: Recipe[] = [
     [["whole_bread", 80], ["tomato_sauce", 80], ["cheese", 40], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Pon el pan en la cesta de la airfryer y reparte por encima la salsa de tomate y el queso.",
+      "Pon el pan en la cesta de la airfryer.",
+      "Reparte por encima la salsa de tomate y el queso en la cesta de la airfryer.",
       "Cocina 7 minutos en la airfryer a 190 °C sin darle la vuelta, para que no se caiga la cobertura.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1469,12 +1535,14 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["potato", 200], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre y seca los garbanzos.",
+      "Escurre los garbanzos.",
+      "Sécalos bien.",
       "Corta la patata en dados.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1489,7 +1557,8 @@ export const recipes: Recipe[] = [
       "Monta el sándwich con el pollo, el queso y la lechuga en la cesta de la airfryer.",
       "Cocina 10 minutos en la airfryer a 190 °C.",
       "Dale la vuelta a mitad en la airfryer para que se dore por los dos lados.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1501,11 +1570,13 @@ export const recipes: Recipe[] = [
     [["broccoli", 180], ["potato", 200], ["carrot", 120], ["chickpeas", 200], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta las verduras en trozos y ponlas con los garbanzos escurridos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Corta las verduras en trozos.",
+      "Ponlas con los garbanzos escurridos.",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1522,7 +1593,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 18 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1539,7 +1611,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1555,7 +1628,8 @@ export const recipes: Recipe[] = [
       "Casca los huevos en un molde apto para airfryer con el tomate.",
       "Cocina 15 minutos en la airfryer a 190 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1572,7 +1646,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1584,10 +1659,12 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["tomato_sauce", 150], ["onion", 80], ["carrot", 100], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Escurre los garbanzos y mézclalos con la salsa de tomate, la cebolla y la zanahoria en un molde apto para airfryer.",
+      "Escurre los garbanzos.",
+      "Mézclalos con la salsa de tomate, la cebolla y la zanahoria en un molde apto para airfryer.",
       "Cocina 13 minutos en la airfryer a 190 °C sin remover ni darle la vuelta.",
       "Comprueba que esté bien caliente y la salsa burbujeante antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1604,7 +1681,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 18 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1622,7 +1700,8 @@ export const recipes: Recipe[] = [
       "Espolvorea las semillas de lino por encima.",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1634,13 +1713,15 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["tomato", 150], ["onion", 50], ["olive_oil", 10], ["walnuts", 20]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre y seca los garbanzos.",
+      "Escurre los garbanzos.",
+      "Sécalos bien.",
       "Corta el tomate en gajos.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Añade las nueces troceadas por encima.",
       "Cocina 13 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1656,7 +1737,8 @@ export const recipes: Recipe[] = [
       "Casca los huevos en un molde apto para airfryer con el queso por encima.",
       "Cocina 16 minutos en la airfryer a 190 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1672,7 +1754,8 @@ export const recipes: Recipe[] = [
       "Ponlos con la zanahoria en la cesta de la airfryer.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1688,7 +1771,8 @@ export const recipes: Recipe[] = [
       "Casca los huevos en un molde apto para airfryer con la patata y el tomate.",
       "Cocina 16 minutos en la airfryer a 190 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1702,10 +1786,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el boniato y la calabaza en dados.",
       "Ponlos con el brócoli y los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   // [0039] OLEADA BARATA (solo activo y muy_activo): 3 comidas densas
@@ -1722,12 +1807,14 @@ export const recipes: Recipe[] = [
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el boniato en dados.",
-      "Escurre los garbanzos y casca el huevo en un molde apto para airfryer.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Escurre los garbanzos.",
+      "Casca el huevo en un molde apto para airfryer.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 14 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Comprueba que el huevo cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1742,12 +1829,14 @@ export const recipes: Recipe[] = [
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta la patata y el tomate en dados.",
-      "Escurre las lentejas y casca el huevo en un molde apto para airfryer.",
+      "Escurre las lentejas.",
+      "Casca el huevo en un molde apto para airfryer.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 14 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Comprueba que el huevo cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1761,11 +1850,13 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["potato", 200], ["bacon", 50], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta la patata en dados y ponla con los garbanzos y el bacon.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta la patata en dados.",
+      "Ponla con los garbanzos y el bacon.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1786,10 +1877,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
       "Corta la patata en dados y el tofu en trozos.",
       "Escurre los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1808,7 +1900,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1822,11 +1915,13 @@ export const recipes: Recipe[] = [
     [["tofu", 200], ["potato", 200], ["chickpeas", 200], ["tomato", 80], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta el tofu en dados y la patata en dados y ponlos con los garbanzos y el tomate.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Corta el tofu en dados y la patata en dados.",
+      "Ponlos con los garbanzos y el tomate.",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -1844,7 +1939,8 @@ export const recipes: Recipe[] = [
       "Corta la patata en dados.",
       "Pon el pan con el queso y el tomate por encima en la cesta de la airfryer.",
       "Cocina 10 minutos en la airfryer a 180 °C sin darle la vuelta, para que no se caiga la cobertura.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1856,9 +1952,12 @@ export const recipes: Recipe[] = [
     [["whole_bread", 50], ["banana", 150], ["chocolate", 30], ["milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Pela el plátano, córtalo por la mitad y pon el chocolate por encima en la cesta de la airfryer.",
+      "Pela el plátano.",
+      "Córtalo por la mitad.",
+      "Pon el chocolate por encima en la cesta de la airfryer.",
       "Cocina 8 minutos en la airfryer a 180 °C sin darle la vuelta, para que no se caiga la cobertura.",
-      "Saca de la airfryer y sírvela con un vaso de leche."
+      "Saca de la airfryer.",
+      "Sírvela con un vaso de leche."
     ]
   ),
   // [0023] snack-fruta-chocolate: título duplicado con breakfast-fruta
@@ -1874,11 +1973,14 @@ export const recipes: Recipe[] = [
     [["apple", 200], ["almonds", 20], ["cocoa_powder", 10], ["soy_milk", 100]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la manzana en gajos, ponla con las almendras y espolvorea el cacao por encima.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta la manzana en gajos.",
+      "Ponla con las almendras.",
+      "Espolvorea el cacao por encima.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 10 minutos en la airfryer a 180 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sírvela con un vaso de bebida de soja."
+      "Saca de la airfryer.",
+      "Sírvela con un vaso de bebida de soja."
     ]
   ),
   recipe(
@@ -1894,7 +1996,8 @@ export const recipes: Recipe[] = [
       "Casca el huevo en un molde apto para airfryer pequeño con el queso.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   // [0023] snack-yogur-fruta: título duplicado con snack-galletas-leche;
@@ -1910,10 +2013,12 @@ export const recipes: Recipe[] = [
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
       "Casca los huevos en un molde apto para airfryer con el queso.",
-      "Corta la patata en dados y pon el pan al lado.",
+      "Corta la patata en dados.",
+      "Pon el pan al lado.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1937,14 +2042,16 @@ export const recipes: Recipe[] = [
     "merienda",
     16,
     ["vegano", "sin_gluten"],
-    [["chickpeas", 150], ["olive_oil", 10]],
+    [["chickpeas", 200], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre los garbanzos, sécalos bien.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Escurre los garbanzos.",
+      "Sécalos bien.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 13 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1956,11 +2063,13 @@ export const recipes: Recipe[] = [
     [["sweet_potato", 200], ["almonds", 20], ["walnuts", 20], ["tofu", 50]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta el boniato en dados y el tofu en trozos y ponlos con las almendras y las nueces por encima.",
+      "Corta el boniato en dados y el tofu en trozos.",
+      "Ponlos con las almendras y las nueces por encima.",
       "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 13 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1972,11 +2081,13 @@ export const recipes: Recipe[] = [
     [["potato", 200], ["cheese", 40], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta la patata en dados y ponla con el queso por encima.",
+      "Corta la patata en dados.",
+      "Ponla con el queso por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -1990,7 +2101,8 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
       "Pon el pan con el plátano y el chocolate por encima en la cesta de la airfryer.",
       "Cocina 6 minutos en la airfryer a 180 °C sin darle la vuelta, para que no se caiga la cobertura.",
-      "Saca de la airfryer y sírvela con un vaso de leche."
+      "Saca de la airfryer.",
+      "Sírvela con un vaso de leche."
     ]
   ),
   recipe(
@@ -2004,10 +2116,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el tofu en dados y el boniato en trozos.",
       "Añade los garbanzos y el tomate.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 12 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2016,14 +2129,16 @@ export const recipes: Recipe[] = [
     "merienda",
     13,
     ["vegano", "sin_gluten"],
-    [["hummus", 80], ["carrot", 150], ["olive_oil", 10]],
+    [["hummus", 80], ["carrot", 150], ["olive_oil", 10], ["chickpeas", 100]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta la zanahoria en bastones.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Escurre los garbanzos.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 10 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   // [0039] MERIENDAS DENSAS (solo activo y muy_activo): el techo era
@@ -2043,7 +2158,8 @@ export const recipes: Recipe[] = [
       "Casca el huevo en un molde apto para airfryer pequeño con el queso por encima.",
       "Cocina 10 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2057,11 +2173,13 @@ export const recipes: Recipe[] = [
     [["potato", 200], ["cheese", 60], ["bacon", 50]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta la patata en dados y ponla con el queso y el bacon por encima.",
+      "Corta la patata en dados.",
+      "Ponla con el queso y el bacon por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2075,11 +2193,14 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["olive_oil", 10], ["cheese", 40]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre los garbanzos, sécalos bien y mézclalos con el aceite.",
+      "Escurre los garbanzos.",
+      "Sécalos bien.",
+      "Mézclalos con el aceite.",
       "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 12 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que queden crujientes por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2096,11 +2217,13 @@ export const recipes: Recipe[] = [
     [["potato", 200], ["egg", 100], ["cheese", 60], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la patata en dados y ponla en la cesta.",
+      "Corta la patata en dados.",
+      "Ponla en la cesta.",
       "Casca el huevo en un molde apto para airfryer con el queso por encima.",
       "Cocina 14 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2120,10 +2243,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el tofu en dados y el boniato en dados.",
       "Escurre los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2137,11 +2261,13 @@ export const recipes: Recipe[] = [
     [["tofu", 150], ["sweet_potato", 200], ["almonds", 20], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta el tofu en dados y el boniato en dados y ponlos con las almendras por encima.",
+      "Corta el tofu en dados y el boniato en dados.",
+      "Ponlos con las almendras por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 14 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2158,11 +2284,13 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["potato", 200], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta la patata en dados y ponla con los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta la patata en dados.",
+      "Ponla con los garbanzos.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 14 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2176,12 +2304,14 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["sweet_potato", 200], ["olive_oil", 10], ["chia", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta el boniato en dados y ponlo con los garbanzos.",
+      "Corta el boniato en dados.",
+      "Ponlo con los garbanzos.",
       "Espolvorea la chía por encima.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 13 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2196,10 +2326,12 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["whole_bread", 60], ["milk", 50], ["butter", 10]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Bate los huevos en un molde apto para airfryer y pon el pan al lado.",
+      "Bate los huevos en un molde apto para airfryer.",
+      "Pon el pan al lado.",
       "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2211,11 +2343,14 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["potato", 200], ["whole_bread", 60], ["milk", 50], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
-      "Corta la patata en dados finos y caliéntalos 4 minutos en el microondas.",
-      "Bate los huevos con la patata ya blanda en un molde apto para airfryer y pon el pan al lado.",
+      "Corta la patata en dados finos.",
+      "Caliéntalos 4 minutos en el microondas.",
+      "Bate los huevos con la patata ya blanda en un molde apto para airfryer.",
+      "Pon el pan al lado.",
       "Cocina 18 minutos en la airfryer a 190 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2224,15 +2359,16 @@ export const recipes: Recipe[] = [
     "cena",
     19,
     ["vegano", "sin_gluten"],
-    [["pumpkin", 240], ["carrot", 180], ["chickpeas", 180], ["olive_oil", 10]],
+    [["pumpkin", 240], ["carrot", 180], ["chickpeas", 200], ["olive_oil", 10], ["lentils", 50]],
     [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta la calabaza y la zanahoria en dados.",
-      "Ponlas con los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlas con los garbanzos y las lentejas.",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2248,7 +2384,8 @@ export const recipes: Recipe[] = [
       "Ponlos con el tomate en la cesta de la airfryer.",
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2265,7 +2402,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2282,7 +2420,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2294,10 +2433,12 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["whole_bread", 60], ["cheese", 40], ["butter", 10]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Casca los huevos en un molde apto para airfryer y pon el pan con queso al lado.",
+      "Casca los huevos en un molde apto para airfryer.",
+      "Pon el pan con queso al lado.",
       "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2314,7 +2455,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2329,7 +2471,8 @@ export const recipes: Recipe[] = [
       "Casca los huevos en un molde apto para airfryer con el bacon en tiras y el queso.",
       "Cocina 12 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2343,11 +2486,12 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta la calabaza y la zanahoria en dados.",
       "Ponlas con los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Espolvorea las semillas de lino por encima.",
       "Cocina 14 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2361,7 +2505,8 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
       "Monta las tostadas con el jamón y el queso y úntalas por fuera con mantequilla en la cesta de la airfryer.",
       "Cocina 9 minutos en la airfryer a 180 °C sin darle la vuelta, para que no se caiga la cobertura.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2377,7 +2522,8 @@ export const recipes: Recipe[] = [
       "Casca los huevos en un molde apto para airfryer con las espinacas y el queso.",
       "Cocina 15 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2391,10 +2537,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el tofu en dados y el boniato en trozos.",
       "Ponlos con el brócoli y los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   recipe(
@@ -2406,12 +2553,14 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["spinach", 100], ["tomato", 150], ["onion", 50], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Escurre y seca los garbanzos.",
+      "Escurre los garbanzos.",
+      "Sécalos bien.",
       "Corta el tomate en gajos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 13 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ]
   ),
   // [0039] CENAS DENSAS (solo activo y muy_activo): el techo era 734
@@ -2435,7 +2584,8 @@ export const recipes: Recipe[] = [
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Comprueba que el huevo cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2455,7 +2605,8 @@ export const recipes: Recipe[] = [
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Comprueba que el huevo cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2469,12 +2620,14 @@ export const recipes: Recipe[] = [
     [["bacon", 80], ["egg", 100], ["potato", 200], ["cheese", 40]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta la patata en dados y ponla con el bacon en la cesta.",
+      "Corta la patata en dados.",
+      "Ponla con el bacon en la cesta.",
       "Casca el huevo en un molde apto para airfryer con el queso por encima.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Comprueba que el huevo cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2490,10 +2643,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
       "Corta el tofu en dados y el boniato en dados.",
       "Escurre los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2507,11 +2661,13 @@ export const recipes: Recipe[] = [
     [["chicken", 150], ["potato", 200], ["bacon", 50], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta el pollo en trozos y la patata en dados y ponlos con el bacon.",
+      "Corta el pollo en trozos y la patata en dados.",
+      "Ponlos con el bacon.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 18 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2525,11 +2681,13 @@ export const recipes: Recipe[] = [
     [["egg", 100], ["cheese", 60], ["potato", 200], ["bacon", 50], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 180 °C durante 3 minutos.",
-      "Corta la patata en dados finos y caliéntalos 4 minutos en el microondas.",
+      "Corta la patata en dados finos.",
+      "Caliéntalos 4 minutos en el microondas.",
       "Bate el huevo con la patata ya blanda, el queso y el bacon en un molde apto para airfryer.",
       "Cocina 14 minutos en la airfryer a 180 °C sin remover ni darle la vuelta.",
       "Comprueba que cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2548,12 +2706,14 @@ export const recipes: Recipe[] = [
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
       "Corta la patata en dados.",
-      "Escurre los garbanzos y casca el huevo en un molde apto para airfryer.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Escurre los garbanzos.",
+      "Casca el huevo en un molde apto para airfryer.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
       "Comprueba que el huevo cuaje antes de sacar de la airfryer.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2567,11 +2727,13 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["potato", 200], ["bacon", 50], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta la patata en dados y ponla con los garbanzos y el bacon.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta la patata en dados.",
+      "Ponla con los garbanzos y el bacon.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2585,12 +2747,14 @@ export const recipes: Recipe[] = [
     [["lentils", 200], ["potato", 200], ["bacon", 50], ["olive_oil", 10], ["flaxseed", 20]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta la patata en dados y ponla con las lentejas y el bacon.",
+      "Corta la patata en dados.",
+      "Ponla con las lentejas y el bacon.",
       "Espolvorea el lino por encima.",
       "Ponlo en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2604,11 +2768,13 @@ export const recipes: Recipe[] = [
     [["chickpeas", 200], ["sweet_potato", 200], ["bacon", 50], ["olive_oil", 10]],
     [
       "Precalienta la airfryer a 200 °C durante 3 minutos.",
-      "Corta el boniato en dados y ponlo con los garbanzos y el bacon.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Corta el boniato en dados.",
+      "Ponlo con los garbanzos y el bacon.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 200 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2628,10 +2794,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el tofu en dados y el boniato en dados.",
       "Escurre los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar.",
+      "Ponlos en la cesta de la airfryer sin amontonar.",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2652,10 +2819,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el tofu en dados y la patata en dados.",
       "Escurre los garbanzos.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2674,7 +2842,8 @@ export const recipes: Recipe[] = [
       "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]
@@ -2690,10 +2859,11 @@ export const recipes: Recipe[] = [
       "Precalienta la airfryer a 190 °C durante 3 minutos.",
       "Corta el boniato en dados.",
       "Escurre los garbanzos y las lentejas.",
-      "Ponlo en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
+      "Ponlos en la cesta de la airfryer sin amontonar (en dos tandas si no cabe).",
       "Cocina 16 minutos en la airfryer a 190 °C.",
       "Agita la cesta de la airfryer a mitad para que se dore por igual.",
-      "Saca de la airfryer y sirve caliente."
+      "Saca de la airfryer.",
+      "Sirve caliente."
     ],
     "mediterranea",
     ["activo", "muy_activo"]

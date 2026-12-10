@@ -888,16 +888,17 @@ describe("dietas restrictivas y techo del catálogo [0021, cifras [0039]]", () =
 //
 // Decisión del usuario (literal): todas las recetas en airfryer, aunque se
 // pierdan sopas, pastas y ensaladas; desayunos bajos porque apenas toma
-// nada en el desayuno. El catálogo tiene 118 recetas: las 68 base
-// ([0022], IDs sin romper para no perder los overrides del calendario)
+// nada en el desayuno. El catálogo tiene 117 recetas: las 67 base
+// ([0022], IDs sin romper para no perder los overrides del calendario;
+// [0041] fusiona snack-garbanzos-aceite en snack-yogurt)
 // más 50 densas por modo ([0039]: 35 en la primera oleada y 15 en la
 // segunda, todas con puerta "activo"/"muy_activo" y tag "alta-energia").
 // El helper recipe() añade el tag "airfryer" automáticamente y cada paso
 // menciona la airfryer con temperatura en °C y minutos.
 
 describe("catálogo airfryer [0022]", () => {
-  it("las 118 recetas tienen el tag airfryer", () => {
-    assert.equal(recipes.length, 118);
+  it("las 117 recetas tienen el tag airfryer", () => {
+    assert.equal(recipes.length, 117);
     for (const recipe of recipes) {
       assert.ok(recipe.tags.includes("airfryer"), `${recipe.id} no tiene el tag airfryer`);
     }
@@ -920,7 +921,15 @@ describe("catálogo airfryer [0022]", () => {
     // cerrada; el microondas que aparece en "Corta ... y caliéntalos
     // 4 minutos en el microondas" es solo el ablandado previo de la
     // patata/boniato, deliberado desde [0036], no el método de cocción.
-    const prepVerbs = /^(Corta|Escurre|Espolvorea|Añade|Mézclalos|Mézclalas|Pela|Sírvela|Ponlos|Ponlas)\b/;
+    // [0041] Al partir los pasos con "y" que quedaban, los fragmentos
+    // resultantes empiezan por más verbos de preparación o de servir
+    // (poner, cortar, secar, servir, formar, montar, aplastar) y por
+    // "Caliéntalos", que es el mismo ablandado previo en microondas de
+    // [0036] (ahora como paso propio, no dentro de "Corta ... y ...").
+    // La lista sigue cerrada y la protección no cambia: el tag, la
+    // temperatura, el test de métodos prohibidos y que cada paso de
+    // cocción o comprobación mencione la airfryer.
+    const prepVerbs = /^(Corta|Escurre|Espolvorea|Añade|Mézclalos|Mézclalas|Pela|Sírvela|Ponlos|Ponlas|Pon|Ponlo|Ponla|Córtalo|Sécalos|Sécalas|Sirve|Sírvelo|Forma|Monta|Aplasta|Caliéntalos)\b/;
     for (const recipe of recipes) {
       assert.ok(recipe.steps.length >= 3, `${recipe.id} debería tener al menos 3 pasos`);
       for (const step of recipe.steps) {
@@ -1029,7 +1038,8 @@ describe("títulos únicos [0023]", () => {
     // snack-yogur-fruta lleva patata (130 g) y menos queso (60 g) que
     // snack-galletas-leche; snack-fruta-chocolate lleva cacao y menos
     // almendras que breakfast-fruta; snack-barrita lleva chía además de
-    // cacao; snack-yogurt es la ración pequeña de media mañana.
+    // cacao; snack-yogurt es la fusión [0041] de los dos garbanzos
+    // crujientes de media mañana (snack-garbanzos-aceite eliminado).
     assert.equal(byId.get("snack-yogur-fruta")?.title, "Tostada en airfryer con huevo, queso y patata");
     assert.equal(byId.get("snack-fruta-chocolate")?.title, "Manzana asada en airfryer con cacao y almendras");
     assert.equal(byId.get("snack-barrita")?.title, "Plátano asado en airfryer con cacao y chía");

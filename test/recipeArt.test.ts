@@ -33,8 +33,8 @@ const MEAL_COLORS: Record<MealType, [string, string]> = {
 };
 
 describe("ilustraciones de plato [0026-C-b]", () => {
-  it("(a) las 118 recetas tienen ilustración: data URI SVG, sin URLs externas, con el color de su hueco", () => {
-    assert.equal(recipes.length, 118);
+  it("(a) las 117 recetas tienen ilustración: data URI SVG, sin URLs externas, con el color de su hueco", () => {
+    assert.equal(recipes.length, 117);
     for (const recipe of recipes) {
       const art = getRecipeCardArt(recipe);
       assert.ok(art.startsWith("data:image/svg+xml"), `${recipe.id}: no es data URI SVG`);

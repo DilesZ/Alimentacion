@@ -11,8 +11,8 @@
 // Wikimedia Commons solo existen para una minoría de platos genéricos
 // (tortilla de patatas, hummus, sardinas...) y ninguna se parece al plato
 // concreto en airfryer ("Pollo en airfryer con boniato, brócoli y pan");
-// curar 118 fotos con licencia, descarga y recorte es trabajo futuro, no
-// de esta pieza. La ilustración cubre las 118 recetas por igual.
+// curar 117 fotos con licencia, descarga y recorte es trabajo futuro, no
+// de esta pieza. La ilustración cubre las 117 recetas por igual.
 //
 // La paleta por hueco es la misma que `buildRecipeCardSvg` en
 // src/data/catalog.ts (galería por pasos); si cambia una, cambia la otra.
@@ -162,7 +162,7 @@ export const getStepArt = (mealType: MealType, firstFoodId: string, stepNumber: 
 
 // Caché por (hueco, pictograma): la misma receta genera la misma
 // ilustración en Inicio, Calendario y Recetas sin re-codificar el SVG en
-// cada render (118 tarjetas en Recetas). Pura y determinista: sin Date,
+// cada render (117 tarjetas en Recetas). Pura y determinista: sin Date,
 // sin Math.random, sin red.
 const cache = new Map<string, string>();
 

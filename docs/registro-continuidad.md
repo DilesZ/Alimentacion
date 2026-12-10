@@ -138,6 +138,30 @@ La [0032] quedó en main (head `b49cde26`, UN solo envío grande por espejo) y e
 - Tipo de cambio: edicion
 - Detalle tecnico: entrada [0033] en los 5 docs con la causa raíz; la técnica anota la corrección en los párrafos A1 (anillo) y A8 (pastilla del hero); el manual aclara que el texto del anillo cabe con margen y que la pastilla separa la fecha de la etiqueta; el README actualiza la línea de validación a 235 tests.
 
+## [0041] 2026-12-10 - Sin recetas duplicadas y vegano-Pasivo en objetivo de proteína
+
+### Contexto previo
+
+La [0040] quedó en main (head `5bc20c04`, UN solo envío grande por espejo) y en vivo el 2026-12-10 (259 tests). El plan cumplía en los 4 modos (Pasivo 2149,9 kcal, 100 %, 30/30 días, 183,39 €; Poco activo 2379 kcal, 100 %, 30/30, 201,53 €; Activo 2690 kcal, 100 %, 30/30, 204,88 €; Muy activo 3070,1 kcal, 100 %, 30/30, 235,52 €), pero quedaban tres cabos: la auditoría de la [0040] dejó sin tocar las recetas casi duplicadas (3 pares con el mismo conjunto de alimentos), la comprobación visual encontró pasos que aún unían dos verbos con «y» (p. ej. «Corta la patata en láminas finas y caliéntalos 8 minutos…»), y el vegano-Pasivo seguía por debajo de su objetivo de proteína (91,1/95 g). David aprobó el alcance completo el 2026-12-10 a las 09:25 CET («Sí, completa»). Base: main HEAD `5bc20c04` ([0040]).
+
+### Cambios realizados
+
+- Archivo: `src/data/catalog.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: DEDUP: `snack-garbanzos-aceite` se elimina (duplicado exacto de `snack-yogurt` en el mismo hueco media_manana: garbanzos 150 g + aceite 10 g); `snack-yogurt` queda como única receta (se conservan sus mejores pasos: menciona el aceite, «Ponlos»). `snack-barrita-leche` (merienda) se queda: distinto hueco, 14d vegano-Pasivo y 20d singluten-Pasivo, mismo patrón que los demás pares entre huecos de la [0039]. La pareja de cenas de tofu-boniato NO se fusiona (712,4 vs 804,4 kcal; garbanzos 100 vs 200 g, tofu 200 vs 150 g; sonda: quitar la de 712 kcal baja el vegano-Muy de 30/30 a 29/30 días ±5 %). La pareja de manzanas se queda (huecos distintos, 150 vs 200 g, ambas usadas). 118 → 117 recetas. PASOS: se parten los 174 pasos con «y» + verbo y los 13 con coma + verbo (misma lista de verbos que `auditoria-0041.ts`); 724 → 905 pasos (media 6,1 → 7,7, máx 8 → 10). Excepciones: «Escurre y seca los garbanzos.» → «Escurre los garbanzos.» + «Sécalos bien.»; «Pon el pan… y reparte…» → segunda parte reescrita con la cesta; los pasos que empiezan por «Al …» no se parten por la coma. «Ponlo» → «Ponlos» en 34 recetas (garbanzos y fruta asada); quedan 28 «Ponlo» fuera del alcance. PROTEÍNA: primera tanda mal medida y revertida (chía en `snack-yogurt` 334 → 383 kcal, uso 20d → 3d; almendras 20 → 30 g en `snack-fruta-seca`, ~548 kcal, uso 11d → 0d; vegano-Pasivo 91,1 → 85,3 g/día). Refuerzos finales: `dinner-sopa` + lentejas 50 g (552,6 → 610,6 kcal; paso «Ponlas con los garbanzos y las lentejas.») y garbanzos 180 → 200 g; `snack-barrita-leche` garbanzos 150 → 200 g (334,4 → 416,4 kcal); `snack-barrita` y `breakfast-soja-cacao` plátano 150 → 100 g + bebida de soja 100 → 200 g (kcal neutro); `snack-hummus-verdura` + garbanzos 100 g y paso «Escurre los garbanzos.» (240 → 446,7 kcal). ALA: intento de mover la chía a `snack-barrita-leche` probado y revertido (98,6 → 92,8 g/día de proteína); el ALA vegano-Pasivo queda en 1,15 g/día (antes 2,23) y el singluten-Pasivo en 1,47 (antes 1,81), por debajo del AI 1,6: contrapartida documentada. Transformación reproducible con `~/workspace/alimentacion-0041/transform-0041.py` (dedup + partido de pasos + «Ponlo» + primeros refuerzos), `transform-0041b.py` (reversiones), `transform-0041c.py` (refuerzos finales), `transform-0041d.py` y `transform-0041d-revert.py` (intento de ALA y reversión); sonda rápida `~/workspace/alimentacion-0041/sonda-proteina.ts` (solo Pasivo base y vegano-Pasivo con uso por receta, ~1 s); auditoría `auditoria-0041.ts` y medidas `medidas-0041.ts` (con sección de proteína por comida en vegano-Pasivo y recuento de pasos con «y»).
+
+- Archivo: `test/generator.test.ts`, `test/recipeArt.test.ts`, `test/recipeMedia.test.ts`, `test/stepGallery.test.ts`, `test/dates.test.ts`
+- Tipo de cambio: edicion
+- Detalle tecnico: `generator.test.ts`: 118 → 117 recetas (también en el comentario del catálogo: 68 → 67 base + 50 densas); la lista cerrada de verbos de preparación/servir se amplía con Pon, Ponlo, Ponla, Córtalo, Sécalos, Sécalas, Sirve, Sírvelo, Forma, Monta, Aplasta y Caliéntalos (todos verbos de preparación o de servir; Caliéntalos es el ablandado previo en microondas de [0036] ahora como paso propio); el comentario de `snack-yogurt` pasa de «la ración pequeña de media mañana» a «la fusión [0041] de los dos garbanzos crujientes de media mañana». Los otros tres: 118 → 117 recetas (`stepGallery`: pasos 5-10, media 7,7; los pasos 7-10 usan la pastilla). `dates.test.ts`: el día 1 pasa de 2148 a 2150 kcal redondeado (2150,5 sin redondear; sube 2,4 kcal por el re-picking tras la fusión y los refuerzos; la media mensual no se mueve, 2150,1 kcal, 100,0 %, 30/30 días ±5 %).
+
+- Archivo: `src/lib/recipeArt.ts`, `src/lib/recipeLinks.ts`, `src/pages/CalendarPage.tsx`, `src/pages/RecipesPage.tsx`
+- Tipo de cambio: edicion
+- Detalle tecnico: comentarios con «118 tarjetas/recetas» actualizados a 117.
+
+- Archivo: `README.md`, `CHANGELOG.md`, `docs/tecnica.md`, `docs/manual-usuario.md`, `docs/registro-continuidad.md`
+- Tipo de cambio: edicion
+- Detalle tecnico: entrada [0041] en los 5 docs con las decisiones por pareja (con el efecto medido en variedad y en el plan), los pasos con «y» antes/después, la proteína vegano-Pasivo antes/después y cómo se consiguió, y la contrapartida del ALA; la técnica añade la sección [0041] (dedup, partido de pasos, lección del generador, ALA); el manual actualiza los conteos (117 recetas, 905 pasos, pasos 7-10 con pastilla); el README actualiza la línea de validación a 259 tests con los anclajes [0041].
+
 ## [0040] 2026-12-10 - Recetas más fáciles y realistas: cada paso una sola acción, tiempos que cuadran, cantidades redondas y proteína repartida
 
 ### Contexto previo
